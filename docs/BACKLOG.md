@@ -143,11 +143,11 @@ Prioritized for: the owner's latest requests.
 
 - **A** – standard model, low – All settings with Shift
   - F-070 – Shift-click (or Shift+Enter) on Settings opens it with every setting shown, also the touch-only ones on a computer
-  - Question: for how long, and is it marked? Recommended: only for that visit to Settings (nothing is saved), with a short line at the top: "Showing all settings"
+  - Decided (owner): only for that visit to Settings; changes made there are saved as usual; a short line at the top: "Showing all settings"
 - **B** – standard model, medium – Arrow keys everywhere on the start screen and in Settings
   - F-071 – on the start screen the arrows also reach the fullscreen and Settings buttons; in Settings up and down move between settings and left and right change the choice
-  - Question: order on the start screen? Recommended: the reading order of the screen: fullscreen, Settings, then 1 Player, 2 Players, High Scores (wrapping around); the highlight still starts on 1 Player, and a selected small button turns yellow like the large ones
-  - Question: left and right on other kinds of settings? Recommended: switches turn off (left) and on (right), Starting Level goes down and up, volume sliders move, key buttons and Save name react to Enter or Space; the focused setting shows the usual focus ring
+  - Decided (owner): a loop 1 Player → 2 Players → High Scores → fullscreen → Settings → 1 Player; the highlight starts on 1 Player, a selected small button turns yellow like the large ones
+  - Decided (owner, as recommended): switches turn off (left) and on (right), Starting Level goes down and up, volume sliders move, key buttons and Save name react to Enter or Space; the focused setting shows the usual focus ring
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
