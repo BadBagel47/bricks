@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-069, F-060 decided — 2026-11-21
+
+Owner: "Kör A rek. Vi behåller båda hold". Settings reordered (sections moved as whole blocks; the touch choices and the left-handed/controller switches now form a "Touch controls" section, shown only with a touch screen; Drop and repeat form "Controls"). F-060 closed: both Hold placements stay, Top first and by default. Local: lint (no new warnings), unit 226, build, browser 28/28, `npm run test:net` 4/4. Firebase emulator suite: CI.
+
 ## F-066, F-067, F-068, B-041 — 2026-11-21
 
 Owner: "Kör alla rek" (Q1–Q6). `src/ui/choice-keys.ts` (`useChoiceKeys`): `data-choice` buttons in a container, `data-selected` drawn yellow, arrows move (wraps), focus moves the highlight too, Enter/Space click the selected choice unless typed into another control, never a repeat, and after a game ends only after 0.7 s; used on the start menu, the pause dialog (Resume last, default), 1 Player Game Over and `MatchResults`. F-067: `holdPlacement` default Top with `holdPlacementVersion: 2` (earlier saves move to Top once), Top listed first. F-068: CSS hides `.touch-controls` without `any-pointer: coarse`; `hasTouchScreen` hides the touch-only settings. B-041: Cancel above Reset, both on their own lines. Tests: new F-066 and F-068 browser tests; the B-014 test now expects a fresh Space after the guard to restart and a repeat not to. Local: lint (no new warnings), unit 226, build, browser 28/28, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.

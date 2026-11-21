@@ -510,9 +510,29 @@ function App() {
         <span className="field-hint">2–16 characters</span>
         <button className="button button-primary" type="submit">Save name</button>
       </form>
-      {/* F-068: touch-only choices show only on devices with a touch screen. */}
+      <h2 className="settings-heading">1 Player</h2>
+      <span className="setting-label">Rules</span>
+      <Segmented label="Rules" value={singlePlayer.rules.preset} options={[{ value: 'classic', label: 'Classic' }, { value: 'modern', label: 'Modern' }, { value: 'custom', label: 'Custom' }]} onChange={(preset) => saveSinglePlayer({ ...singlePlayer, rules: preset === 'custom' && singlePlayer.rules.preset !== 'custom' ? { preset, custom: playRules(singlePlayer.rules) } : { ...singlePlayer.rules, preset } })} />
+      {singlePlayer.rules.preset === 'custom'
+        ? <div className="settings-appear"><div className="setting-group">{RULE_KEYS.map((key) => <label className="toggle-row" key={key}><span>{RULE_LABELS[key]}</span><input checked={singlePlayer.rules.custom[key]} onChange={(event) => saveSinglePlayer({ ...singlePlayer, rules: { preset: 'custom', custom: { ...singlePlayer.rules.custom, [key]: event.target.checked } } })} type="checkbox" /></label>)}</div></div>
+        : <span className="field-hint rules-summary" key={singlePlayer.rules.preset}>{singlePlayer.rules.preset === 'modern' ? '7-bag, wall kicks, lock delay, 3 next pieces, hold, ghost piece and pieces above the board.' : 'As the original NES game.'}</span>}
+      <div className="setting-group">
+        <Stepper label="Starting Level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
+      </div>
+      <h2 className="settings-heading">Display</h2>
+      <span className="setting-label">Block colors</span>
+      <Segmented label="Block colors" value={personal.blockColors} options={[{ value: 'level', label: 'Retro' }, { value: 'tones', label: 'Tones' }, { value: 'classic', label: 'Vivid' }]} onChange={(blockColors) => savePersonal({ ...personal, blockColors })} />
+      <ColorPreview colors={personal.blockColors} level={singlePlayer.startLevel} />
+      <h2 className="settings-heading">Audio</h2>
+      <div className="setting-group">
+      <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
+      <label className="audio-volume"><span>Music volume</span><input aria-label="Music volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, musicVolume: Number(event.target.value) })} type="range" value={personal.musicVolume} /><output>{personal.musicVolume}%</output></label>
+      <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
+      <label className="audio-volume"><span>Effects volume</span><input aria-label="Effects volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, effectsVolume: Number(event.target.value) })} type="range" value={personal.effectsVolume} /><output>{personal.effectsVolume}%</output></label>
+      </div>
+      {/* F-069: touch controls together, only on devices with a touch screen (F-068). */}
       {touchScreen && <>
-      <span className="setting-label" id="touch-controls-label">Touch controls</span>
+      <h2 className="settings-heading">Touch controls</h2>
       <Segmented label="Touch controls" value={personal.mobileControlMethod} options={[{ value: 'dpad', label: 'Buttons' }, { value: 'swipe', label: 'Swipe' }]} onChange={(mobileControlMethod) => savePersonal({ ...personal, mobileControlMethod })} />
       {personal.mobileControlMethod === 'dpad' && <div className="settings-appear">
         <span className="setting-label">Rotate buttons</span>
@@ -524,37 +544,19 @@ function App() {
         <TouchPreview rotateButtons={personal.rotateButtons} dropMode={personal.dropMode} leftHanded={personal.leftHandedControls} holdEnabled={playRules(singlePlayer.rules).hold} holdPlacement={personal.holdPlacement} />
         <button className="back-button layout-edit-button" type="button" onClick={() => setView('layout')}>Edit layout</button>
       </div>}
+      <div className="setting-group">
+      <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
+      <label className="toggle-row"><span>Hide touch controls when a controller is connected</span><input checked={personal.hideTouchControlsWhenController} onChange={(event) => savePersonal({ ...personal, hideTouchControlsWhenController: event.target.checked })} type="checkbox" /></label>
+      </div>
       </>}
+      {/* F-069: controls for every device (touch, keyboard and controller). */}
+      <h2 className="settings-heading">Controls</h2>
       <span className="setting-label">Drop</span>
       <Segmented label="Drop" value={personal.dropMode} options={[{ value: 'drop', label: 'Drop' }, { value: 'hard', label: 'Hard Drop' }, { value: 'both', label: 'Both' }]} onChange={(dropMode) => savePersonal({ ...personal, dropMode, hardDropEnabled: hardDropAllowed(dropMode) })} />
       <span className="setting-label">Repeat delay</span>
       <Segmented label="Repeat delay" value={personal.repeatDelay} options={[{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }, { value: 'long', label: 'Long' }]} onChange={(repeatDelay) => savePersonal({ ...personal, repeatDelay })} />
       <span className="setting-label">Repeat speed</span>
       <Segmented label="Repeat speed" value={personal.repeatSpeed} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={(repeatSpeed) => savePersonal({ ...personal, repeatSpeed })} />
-      {touchScreen && <div className="setting-group">
-      <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
-      <label className="toggle-row"><span>Hide touch controls when a controller is connected</span><input checked={personal.hideTouchControlsWhenController} onChange={(event) => savePersonal({ ...personal, hideTouchControlsWhenController: event.target.checked })} type="checkbox" /></label>
-      </div>}
-      <h2 className="settings-heading">Display</h2>
-      <span className="setting-label">Block colors</span>
-      <Segmented label="Block colors" value={personal.blockColors} options={[{ value: 'level', label: 'Retro' }, { value: 'tones', label: 'Tones' }, { value: 'classic', label: 'Vivid' }]} onChange={(blockColors) => savePersonal({ ...personal, blockColors })} />
-      <ColorPreview colors={personal.blockColors} level={singlePlayer.startLevel} />
-      <h2 className="settings-heading">1 Player</h2>
-      <span className="setting-label">Rules</span>
-      <Segmented label="Rules" value={singlePlayer.rules.preset} options={[{ value: 'classic', label: 'Classic' }, { value: 'modern', label: 'Modern' }, { value: 'custom', label: 'Custom' }]} onChange={(preset) => saveSinglePlayer({ ...singlePlayer, rules: preset === 'custom' && singlePlayer.rules.preset !== 'custom' ? { preset, custom: playRules(singlePlayer.rules) } : { ...singlePlayer.rules, preset } })} />
-      {singlePlayer.rules.preset === 'custom'
-        ? <div className="settings-appear"><div className="setting-group">{RULE_KEYS.map((key) => <label className="toggle-row" key={key}><span>{RULE_LABELS[key]}</span><input checked={singlePlayer.rules.custom[key]} onChange={(event) => saveSinglePlayer({ ...singlePlayer, rules: { preset: 'custom', custom: { ...singlePlayer.rules.custom, [key]: event.target.checked } } })} type="checkbox" /></label>)}</div></div>
-        : <span className="field-hint rules-summary" key={singlePlayer.rules.preset}>{singlePlayer.rules.preset === 'modern' ? '7-bag, wall kicks, lock delay, 3 next pieces, hold, ghost piece and pieces above the board.' : 'As the original NES game.'}</span>}
-      <div className="setting-group">
-        <Stepper label="Starting Level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
-      </div>
-      <h2 className="settings-heading">Audio</h2>
-      <div className="setting-group">
-      <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
-      <label className="audio-volume"><span>Music volume</span><input aria-label="Music volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, musicVolume: Number(event.target.value) })} type="range" value={personal.musicVolume} /><output>{personal.musicVolume}%</output></label>
-      <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
-      <label className="audio-volume"><span>Effects volume</span><input aria-label="Effects volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, effectsVolume: Number(event.target.value) })} type="range" value={personal.effectsVolume} /><output>{personal.effectsVolume}%</output></label>
-      </div>
       <h2 className="settings-heading">Keyboard</h2>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
         <span>{ACTION_LABELS[action]}</span>

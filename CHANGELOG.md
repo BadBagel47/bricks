@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-21, F-069)
+- F-069: Settings in a clearer order: Personal, 1 Player, Display, Audio, Touch controls (touch screens only), Controls (Drop and key repeat), Keyboard, Controller, Connection, Privacy.
+
 ### Changed (2026-11-21, F-066 – F-068, B-041)
 - F-066: the arrow keys move the yellow highlight on the start screen, the pause dialog and the result screens; Enter and Space choose. Resume is now at the bottom of the pause dialog.
 - F-067: the Hold button setting lists Top first and uses it by default.
