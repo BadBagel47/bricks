@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-066 | Feature | Keyboard on the start screen, the result screens and the pause dialog: the arrow keys move the large yellow highlight between the choices, Enter and Space choose; in the pause dialog Resume moves to the bottom (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Built for the test (2026-11-20): Settings → Hold button, Bottom (default) / Top; shown with Split, two rotate buttons and Hold on; with one rotate button or Row, Hold stays where it was. Waits for the owner's choice on the phone, then the other placement is removed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
@@ -130,9 +131,17 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after F-065)
+## Proposed runs (2026-11-21, after F-066 was added)
 
-Nothing ready to propose. Waiting for the owner: F-060 (which Hold placement stays; both are in Settings → Hold button for the test).
+Prioritized for: the owner's latest request.
+
+- **A** – standard model, medium – Choose with the arrow keys
+  - F-066 – on the start screen, the result screens and the pause dialog the yellow highlight follows the arrow keys and Enter or Space chooses; Resume moves to the bottom of the pause dialog
+  - Question: which result screens? Recommended: both the 1 Player Game Over and the 2 Players result screen
+  - Question: Space right after a game ends (a held Space from the last hard drop once restarted the game, B-006/B-014)? Recommended: Space chooses only when pressed anew after the screen has been open a moment, as Enter today
+  - Question: where does the highlight start, and what do the arrows cover? Recommended: on the first choice (1 Player, Play Again, Rematch, and Resume in the pause dialog); the arrows move between the large choices only, the Music and Sound switches in the pause dialog stay reachable with Tab
+
+Waiting for the owner: F-060 (which Hold placement stays; both are in Settings → Hold button for the test).
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
