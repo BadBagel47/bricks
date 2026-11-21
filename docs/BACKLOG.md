@@ -2,8 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| F-069 | Feature | Review the order and grouping of Settings after the recent changes (owner, 2026-11-21): today the touch controls, Drop and key repeat sit under Personal next to the player name | Medium | Proposed (2026-11-21, owner) | Standard |
-| F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Built for the test (2026-11-20): Settings → Hold button, Bottom (default) / Top; shown with Split, two rotate buttons and Hold on; with one rotate button or Row, Hold stays where it was. Waits for the owner's choice on the phone, then the other placement is removed | Standard |
+| F-069 | Feature | Review the order and grouping of Settings after the recent changes (owner, 2026-11-21): today the touch controls, Drop and key repeat sit under Personal next to the player name | Medium | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, run A) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -13,6 +12,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Done (2026-11-21, owner: "Vi behåller båda hold"): both placements stay in Settings → Hold button, Top first and by default (F-067) | Standard |
 | F-067 | Feature | Settings → Hold button: Top is the default and is listed first (left), Bottom second (owner, 2026-11-21) | Low | Done (2026-11-21): Top is listed first and is the default; every saved Bottom moved to Top once (Q4), Bottom can be chosen again (Q5: both stay) | Standard |
 | F-066 | Feature | Keyboard on the start screen, the result screens and the pause dialog: the arrow keys move the large yellow highlight between the choices, Enter and Space choose; in the pause dialog Resume moves to the bottom (owner, 2026-11-21) | Medium | Done (2026-11-21): start screen, pause dialog, 1 Player Game Over and the 2 Players result screen: the arrow keys move the yellow highlight (it wraps, and follows Tab focus), Enter or Space chooses; after a game ends only a new press after 0.7 s counts, never a held key; Resume is last in the pause dialog and highlighted when it opens | Standard |
 | F-068 | Feature | Hide the touch controls on devices where they cannot be used (no touch screen), e.g. a computer window narrower than 900 px, which shows them today (owner, 2026-11-21) | Medium | Done (2026-11-21): devices without a touch screen never show the touch controls (any window size) nor the touch-only settings (Buttons/Swipe, rotate buttons, Hold button, preview, Edit layout, left-handed, hide with controller); Drop and repeat stay; the Pause button stays for mouse users | Standard |
@@ -142,8 +142,6 @@ Prioritized for: the owner's latest request.
 - **A** – standard model, medium – Settings in a clearer order
   - F-069 – Settings grouped by what they are for, with the most used first
   - Question: the new order? Recommended: Personal (player name) · 1 Player (rules, starting level) · Display (block colors) · Audio · Touch controls (Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout, left-handed, hide with a controller; only with a touch screen) · Controls (Drop, repeat delay and speed; all devices) · Keyboard · Controller · Connection · Privacy
-
-Waiting for the owner: F-060 (whether Bottom is removed now that Top is the default, or both stay).
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
