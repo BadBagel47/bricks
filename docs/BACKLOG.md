@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-068 | Feature | Hide the touch controls on devices where they cannot be used (no touch screen), e.g. a computer window narrower than 900 px, which shows them today (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-067 | Feature | Settings → Hold button: Top is the default and is listed first (left), Bottom second (owner, 2026-11-21) | Low | Proposed (2026-11-21, owner) | Standard |
 | F-066 | Feature | Keyboard on the start screen, the result screens and the pause dialog: the arrow keys move the large yellow highlight between the choices, Enter and Space choose; in the pause dialog Resume moves to the bottom (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Built for the test (2026-11-20): Settings → Hold button, Bottom (default) / Top; shown with Split, two rotate buttons and Hold on; with one rotate button or Row, Hold stays where it was. Waits for the owner's choice on the phone, then the other placement is removed | Standard |
@@ -144,6 +145,10 @@ Prioritized for: the owner's latest requests.
   - Question: which result screens? Recommended: both the 1 Player Game Over and the 2 Players result screen
   - Question: Space right after a game ends? Recommended: Space chooses only when pressed anew after the screen has been open a moment, as Enter today
   - Question: where does the highlight start, and what do the arrows cover? Recommended: on the first choice (1 Player, Play Again, Rematch, and Resume in the pause dialog); the arrows move between the large choices only
+
+- **C** – standard model, medium – Touch controls only where they can be used
+  - F-068 – the game shows the touch controls only on devices with a touch screen; a computer without one never shows them, whatever the window size (wide touch screens with a mouse stay as decided in B-039)
+  - Question: also in Settings? Recommended: on devices without a touch screen the touch-only choices (Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout) are hidden; Drop and the repeat settings stay, as they also apply to the keyboard
 
 Waiting for the owner: F-060 (whether Bottom is removed now that Top is the default, or both stay).
 

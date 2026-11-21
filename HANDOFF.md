@@ -48,6 +48,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Rules (2026-11-20, F-046, F-052 – F-055):** Classic / Modern / Custom in Settings → 1 Player, Modern by default; Modern = 7-bag, SRS wall kicks, lock delay, 3 next pieces, Hold, ghost piece; Custom shows the switches only when chosen and starts from the preset chosen before (Q7 a); one high-score list with a Classic/Modern/Custom label (Q5); Cloudflare matches choose Classic or Modern, Firebase stays Classic (Q4). Modern scoring (T-spins, combos) parked as F-058.
 - **Design and animations (2026-11-20, standing):** every new or changed element follows Bricks' design and animations; ask the owner when unsure (project rule in `AGENTS.md`).
 - **Settings removed (2026-11-20, F-048, F-049):** no Game effects or Interface animations setting; only the system's reduced-motion choice turns animations off.
+- **Touch controls only where usable (2026-11-21, F-068, owner):** hide the touch controls on devices where they cannot be used.
 - **Hold button Top by default (2026-11-21, F-067, owner):** in Settings → Hold button, Top is the default and is listed first.
 - **Arrow keys in menus (2026-11-21, F-066, owner):** on the start screen, the result screen and the pause dialog the arrow keys move the large yellow highlight and Enter or Space chooses; Resume goes to the bottom of the pause dialog.
 - **Keyboard keys (2026-11-21, F-065, owner):** ↑ also rotates clockwise and Shift also holds by default; every keyboard action can have a second key.
