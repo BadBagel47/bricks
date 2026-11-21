@@ -50,6 +50,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Settings removed (2026-11-20, F-048, F-049):** no Game effects or Interface animations setting; only the system's reduced-motion choice turns animations off.
 - **Touch controls only where usable (2026-11-21, F-068, owner):** hide the touch controls on devices where they cannot be used.
 - **Runs A–D of 2026-11-21 ("Kör alla rek"):** F-067: everyone with Bottom saved moves to Top once (Q4) and Bottom stays available (Q5, F-060 not decided); F-066: both result screens (1 Player Game Over and the 2 Players result) (Q1), Space chooses only when pressed anew after the screen has been open a moment (Q2), the highlight starts on the first choice and the arrows move between the large choices only (Q3); F-068: on devices without a touch screen the touch-only choices in Settings are hidden too, Drop and repeat stay (Q6).
+- **Shift-click shows all settings (2026-11-21, F-070, owner)** and **arrow keys reach Settings/fullscreen and work in Settings, left/right change multi-part choices (2026-11-21, F-071, owner).**
 - **Both Hold placements stay (2026-11-21, F-060, owner):** "Vi behåller båda hold": Top (default) and Bottom remain choices.
 - **Settings order (2026-11-21, F-069, Q1 with recommendation):** Personal · 1 Player · Display · Audio · Touch controls (touch screens only) · Controls (Drop, repeat) · Keyboard · Controller · Connection · Privacy.
 - **Hold button Top by default (2026-11-21, F-067, owner):** in Settings → Hold button, Top is the default and is listed first.

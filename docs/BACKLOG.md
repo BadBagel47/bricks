@@ -2,6 +2,8 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-070 | Feature | Shift-click on the Settings button shows every setting, also those hidden on this device (e.g. the touch-only ones on a computer without a touch screen) (owner, 2026-11-21) | Low | Proposed (2026-11-21, owner) | Standard |
+| F-071 | Feature | Arrow keys reach the Settings and fullscreen buttons on the start screen, and work in Settings: up and down move between settings, left and right change choices with two or three parts (such as Rules) (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -135,9 +137,17 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after F-069)
+## Proposed runs (2026-11-21, after F-070 and F-071 were added)
 
-Nothing ready to propose.
+Prioritized for: the owner's latest requests.
+
+- **A** – standard model, low – All settings with Shift
+  - F-070 – Shift-click (or Shift+Enter) on Settings opens it with every setting shown, also the touch-only ones on a computer
+  - Question: for how long, and is it marked? Recommended: only for that visit to Settings (nothing is saved), with a short line at the top: "Showing all settings"
+- **B** – standard model, medium – Arrow keys everywhere on the start screen and in Settings
+  - F-071 – on the start screen the arrows also reach the fullscreen and Settings buttons; in Settings up and down move between settings and left and right change the choice
+  - Question: order on the start screen? Recommended: the reading order of the screen: fullscreen, Settings, then 1 Player, 2 Players, High Scores (wrapping around); the highlight still starts on 1 Player, and a selected small button turns yellow like the large ones
+  - Question: left and right on other kinds of settings? Recommended: switches turn off (left) and on (right), Starting Level goes down and up, volume sliders move, key buttons and Save name react to Enter or Space; the focused setting shows the usual focus ring
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
