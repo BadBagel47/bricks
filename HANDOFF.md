@@ -52,6 +52,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Hold button Top by default (2026-11-21, F-067, owner):** in Settings → Hold button, Top is the default and is listed first.
 - **Arrow keys in menus (2026-11-21, F-066, owner):** on the start screen, the result screen and the pause dialog the arrow keys move the large yellow highlight and Enter or Space chooses; Resume goes to the bottom of the pause dialog.
 - **Keyboard keys (2026-11-21, F-065, owner):** ↑ also rotates clockwise and Shift also holds by default; every keyboard action can have a second key.
+- **↑ rotates clockwise (2026-11-21, owner):** "Vi kör det som är vanligast": ↑ stays clockwise, as in most modern games; players who prefer counterclockwise move it in Settings → Keyboard.
 - **Second keys in Settings (2026-11-21, F-065, Q1 with recommendation):** Settings → Keyboard shows two key buttons per action, the second can be cleared; players who changed their keys keep them and get ↑ and Shift as second keys only where those are free.
 - **Modern scoring (2026-11-21, F-058, owner):** "lägg in, men inte på som standard": available, but off by default and not part of Modern.
 - **Game end with pieces above the board (2026-11-21, F-057, Q1 with recommendation):** the game ends when a piece locks with any part above the board, or a new piece has no room to appear above it; the board stays 20 rows. A switch in Custom too.
