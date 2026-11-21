@@ -49,6 +49,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Design and animations (2026-11-20, standing):** every new or changed element follows Bricks' design and animations; ask the owner when unsure (project rule in `AGENTS.md`).
 - **Settings removed (2026-11-20, F-048, F-049):** no Game effects or Interface animations setting; only the system's reduced-motion choice turns animations off.
 - **Keyboard keys (2026-11-21, F-065, owner):** ↑ also rotates clockwise and Shift also holds by default; every keyboard action can have a second key.
+- **Second keys in Settings (2026-11-21, F-065, Q1 with recommendation):** Settings → Keyboard shows two key buttons per action, the second can be cleared; players who changed their keys keep them and get ↑ and Shift as second keys only where those are free.
 - **Modern scoring (2026-11-21, F-058, owner):** "lägg in, men inte på som standard": available, but off by default and not part of Modern.
 - **Game end with pieces above the board (2026-11-21, F-057, Q1 with recommendation):** the game ends when a piece locks with any part above the board, or a new piece has no room to appear above it; the board stays 20 rows. A switch in Custom too.
 - **Modern scoring only in 1 Player (2026-11-21, F-058, Q2 with recommendation):** a switch under Custom (off in Classic and Modern, off when Custom starts); matches and Battle garbage unchanged.
