@@ -735,3 +735,22 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .key-clear{position:absolute;top:-7px;right:-7px;width:20px;height:20px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel-3);color:var(--soft);font-size:13px;line-height:1;cursor:pointer;animation:tile-in 200ms cubic-bezier(.2,.9,.3,1.25) both}
 .key-clear::after{content:'';position:absolute;inset:-10px}
 @media(hover:hover){.key-clear:hover{border-color:var(--accent);color:var(--text)}}
+
+/* B-041: while a key or button is being chosen, Cancel sits on its own line under the list,
+   apart from the Reset link below it. */
+.cancel-capture{display:flex;width:max-content;margin-top:12px}
+.reset-button{display:block}
+
+/* F-068: devices without a touch screen never show the touch controls, whatever the window size
+   (the layout editor shows them on purpose; the Pause button stays for mouse users). */
+@media not (any-pointer:coarse){
+  .touch-controls{display:none!important}
+  .layout-editing .touch-controls{display:flex!important}
+}
+
+/* F-066: the large yellow highlight follows the selected choice (arrow keys); the choice that is
+   yellow by default looks like the others while another one is selected. */
+.choices [data-choice]{transition:background 150ms,color 150ms,border-color 150ms,transform 120ms}
+.choices [data-choice][data-selected]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.choices .button-primary[data-choice]:not([data-selected]),.choices .mode-card.single-player:not([data-selected]){background:var(--panel-2);color:var(--text);border:1px solid var(--line)}
+.result-card .overlay-link[data-choice]{width:100%;min-height:54px;border-radius:16px;margin-top:10px}

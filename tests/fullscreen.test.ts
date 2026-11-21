@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { FULLSCREEN_KEY, fullscreenActive, rememberFullscreen, rememberedFullscreen, restoreFullscreenOnFirstInput, runsAsInstalledApp } from '../src/ui/fullscreen.ts'
+import { FULLSCREEN_KEY, fullscreenActive, rememberFullscreen, rememberedFullscreen, hasTouchScreen, restoreFullscreenOnFirstInput, runsAsInstalledApp } from '../src/ui/fullscreen.ts'
 import type { FullscreenDocument } from '../src/ui/fullscreen.ts'
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -75,4 +75,11 @@ test('F-064: the installed home-screen app is recognised by its display mode, a 
   assert.equal(runsAsInstalledApp({}, fakeDocument()), false)
   const tab = fakeDocument(); tab.active = true
   assert.equal(runsAsInstalledApp(display('fullscreen'), tab), false, 'a browser tab in page fullscreen keeps its button')
+})
+
+test('F-068: a touch screen is recognised by a coarse pointer or touch points', () => {
+  assert.equal(hasTouchScreen({ matchMedia: () => ({ matches: true }) }), true)
+  assert.equal(hasTouchScreen({ matchMedia: () => ({ matches: false }), navigator: { maxTouchPoints: 5 } }), true)
+  assert.equal(hasTouchScreen({ matchMedia: () => ({ matches: false }), navigator: { maxTouchPoints: 0 } }), false)
+  assert.equal(hasTouchScreen({}), false)
 })

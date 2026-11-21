@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-066, F-067, F-068, B-041 — 2026-11-21
+
+Owner: "Kör alla rek" (Q1–Q6). `src/ui/choice-keys.ts` (`useChoiceKeys`): `data-choice` buttons in a container, `data-selected` drawn yellow, arrows move (wraps), focus moves the highlight too, Enter/Space click the selected choice unless typed into another control, never a repeat, and after a game ends only after 0.7 s; used on the start menu, the pause dialog (Resume last, default), 1 Player Game Over and `MatchResults`. F-067: `holdPlacement` default Top with `holdPlacementVersion: 2` (earlier saves move to Top once), Top listed first. F-068: CSS hides `.touch-controls` without `any-pointer: coarse`; `hasTouchScreen` hides the touch-only settings. B-041: Cancel above Reset, both on their own lines. Tests: new F-066 and F-068 browser tests; the B-014 test now expects a fresh Space after the guard to restart and a repeat not to. Local: lint (no new warnings), unit 226, build, browser 28/28, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
 ## F-065 — 2026-11-21
 
 Owner: "Ja, lägg in att upp vrider också, och att skift är hold. Kan vi lägga in så att man kan lägga in ett extra val per funktion med tangentbordet?" and "Kör A rek". `KeyboardBindings` gains `second` (null or a key per action); `normalizeCode` treats left/right Shift, Ctrl, Alt and Meta as one key; `actionForCode` checks first then second keys; `remapKey(…, slot)` refuses any key in use (message names the action); `clearSecondKey`; `parseBindings` keeps saved second keys and gives saved maps from before ↑ and Shift only where free. Settings → Keyboard: two key buttons per action, + for an empty second key, × to remove one. Local: lint (no new warnings), unit 225, build, browser 26/26 (new: ↑ rotates, Shift holds, a second key is set, refused when taken, used in the game and removed), `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.

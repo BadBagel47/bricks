@@ -17,3 +17,6 @@ The optional Swipe layout uses a tap for clockwise rotation, horizontal swipes f
 The app polls the browser Gamepad API. Standard mappings use D-pad left/right/down, A/B for rotation, X for Hard Drop, Y for Hold and Start for Pause. The left analog stick also moves and soft-drops. Button assignments can be remapped and reset in Personal Settings. A connection status is shown during play; disconnecting returns control to keyboard or touch without interrupting the game.
 
 Browser, operating-system and device support varies. Gamepad polling and touch behavior need verification on physical hardware in addition to the automated mapping and gesture tests.
+
+
+Since F-066 the start screen, the pause dialog and the result screens can be used with the arrow keys (they move the yellow highlight) and Enter or Space. Since F-068 the touch controls appear only on devices with a touch screen.

@@ -6,6 +6,14 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-21, F-066 – F-068, B-041)
+- F-066: the arrow keys move the yellow highlight on the start screen, the pause dialog and the result screens; Enter and Space choose. Resume is now at the bottom of the pause dialog.
+- F-067: the Hold button setting lists Top first and uses it by default.
+- F-068: devices without a touch screen no longer show the touch controls or the touch-only settings.
+
+### Fixed (2026-11-21, B-041)
+- B-041: Cancel no longer sits right next to "Reset keyboard controls" while a key is being chosen.
+
 ### Added (2026-11-21, F-065)
 - F-065: a second key per keyboard action in Settings → Keyboard; by default ↑ also rotates clockwise and Shift also holds.
 

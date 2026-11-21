@@ -2,10 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| B-041 | Bug | Settings → Keyboard (and Controller): while a new key is being chosen, Cancel appears right next to "Reset keyboard controls" on the same line, touching it (owner screenshot, 2026-11-21). Cause: both are inline buttons in the text flow with no space between them | Low | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, runs A–D) | Standard |
-| F-068 | Feature | Hide the touch controls on devices where they cannot be used (no touch screen), e.g. a computer window narrower than 900 px, which shows them today (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, runs A–D) | Standard |
-| F-067 | Feature | Settings → Hold button: Top is the default and is listed first (left), Bottom second (owner, 2026-11-21) | Low | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, runs A–D) | Standard |
-| F-066 | Feature | Keyboard on the start screen, the result screens and the pause dialog: the arrow keys move the large yellow highlight between the choices, Enter and Space choose; in the pause dialog Resume moves to the bottom (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, runs A–D) | Standard |
+| F-069 | Feature | Review the order and grouping of Settings after the recent changes (owner, 2026-11-21): today the touch controls, Drop and key repeat sit under Personal next to the player name | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Built for the test (2026-11-20): Settings → Hold button, Bottom (default) / Top; shown with Split, two rotate buttons and Hold on; with one rotate button or Row, Hold stays where it was. Waits for the owner's choice on the phone, then the other placement is removed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
@@ -16,6 +13,10 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-067 | Feature | Settings → Hold button: Top is the default and is listed first (left), Bottom second (owner, 2026-11-21) | Low | Done (2026-11-21): Top is listed first and is the default; every saved Bottom moved to Top once (Q4), Bottom can be chosen again (Q5: both stay) | Standard |
+| F-066 | Feature | Keyboard on the start screen, the result screens and the pause dialog: the arrow keys move the large yellow highlight between the choices, Enter and Space choose; in the pause dialog Resume moves to the bottom (owner, 2026-11-21) | Medium | Done (2026-11-21): start screen, pause dialog, 1 Player Game Over and the 2 Players result screen: the arrow keys move the yellow highlight (it wraps, and follows Tab focus), Enter or Space chooses; after a game ends only a new press after 0.7 s counts, never a held key; Resume is last in the pause dialog and highlighted when it opens | Standard |
+| F-068 | Feature | Hide the touch controls on devices where they cannot be used (no touch screen), e.g. a computer window narrower than 900 px, which shows them today (owner, 2026-11-21) | Medium | Done (2026-11-21): devices without a touch screen never show the touch controls (any window size) nor the touch-only settings (Buttons/Swipe, rotate buttons, Hold button, preview, Edit layout, left-handed, hide with controller); Drop and repeat stay; the Pause button stays for mouse users | Standard |
+| B-041 | Bug | Settings → Keyboard (and Controller): while a new key is being chosen, Cancel appears right next to "Reset keyboard controls" on the same line, touching it (owner screenshot, 2026-11-21). Cause: both are inline buttons in the text flow with no space between them | Low | Done (2026-11-21): Cancel on its own line under the list, the Reset link below it (keyboard and controller) | Standard |
 | F-065 | Feature | Keyboard: a second key per action, and new default second keys: ↑ also rotates clockwise (besides X) and Shift also holds (besides C) (owner, 2026-11-21, after comparing with the usual defaults of modern games) | Medium | Done (2026-11-21): Settings → Keyboard shows a first and a second key per action (an empty second key shows +, a set one can be removed with ×); ↑ rotates clockwise and Shift holds by default as second keys (either Shift); players who had changed their keys keep them and get ↑ and Shift only where free; a key already in use is refused with a message naming its action | Standard |
 | F-057 | Feature | Pieces appear in hidden rows above the board, as in modern games (fewer losses at the very top). Part of the Modern rules (owner, 2026-11-21): on in Modern, off in Classic, own switch in Custom; Cloudflare matches with Modern too | Low | Done (2026-11-21): Modern rule (Custom switch "Pieces above the board"): a new piece without room at the top appears one or two rows higher, above the board; the game ends when a piece locks with any part above the board, or there is no room above either. Cloudflare matches with Modern use it; Classic and Firebase matches unchanged. Normal play looks as before (pieces still appear at the top when there is room) | Strong |
 | F-058 | Feature | Modern scoring: T-spins, combos and back-to-back, and their garbage in Battle. Rewards advanced play and changes 2 Players, so kept out of Modern for now. Owner 2026-11-21: add it, but not on by default (not part of Modern) | Low | Done (2026-11-21): Custom switch "Modern scoring", off by default (also when Custom starts from Modern), 1 Player only: T-spins, back-to-back and combos as in today's guideline games, × (level + 1); matches and Battle garbage unchanged. No on-screen callout for a T-spin or combo yet | Standard |
@@ -134,25 +135,13 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after F-067 was added)
+## Proposed runs (2026-11-21, after F-066 – F-068 and B-041)
 
-Prioritized for: the owner's latest requests.
+Prioritized for: the owner's latest request.
 
-- **A** – standard model, low – Hold button: Top first and by default
-  - F-067 – in Settings → Hold button, Top is listed first (left) and is the default
-  - Question: players who have Bottom saved today (everyone so far, since it was the default)? Recommended: move everyone to Top once, as when Split became the default; anyone can choose Bottom again
-- **B** – standard model, medium – Choose with the arrow keys
-  - F-066 – on the start screen, the result screens and the pause dialog the yellow highlight follows the arrow keys and Enter or Space chooses; Resume moves to the bottom of the pause dialog
-  - Question: which result screens? Recommended: both the 1 Player Game Over and the 2 Players result screen
-  - Question: Space right after a game ends? Recommended: Space chooses only when pressed anew after the screen has been open a moment, as Enter today
-  - Question: where does the highlight start, and what do the arrows cover? Recommended: on the first choice (1 Player, Play Again, Rematch, and Resume in the pause dialog); the arrows move between the large choices only
-
-- **C** – standard model, medium – Touch controls only where they can be used
-  - F-068 – the game shows the touch controls only on devices with a touch screen; a computer without one never shows them, whatever the window size (wide touch screens with a mouse stay as decided in B-039)
-  - Question: also in Settings? Recommended: on devices without a touch screen the touch-only choices (Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout) are hidden; Drop and the repeat settings stay, as they also apply to the keyboard
-
-- **D** – standard model, low – Cancel apart from Reset
-  - B-041 – while a key is being chosen, Cancel sits on its own line directly under the key list, with the usual spacing, and the Reset link below it (keyboard and controller)
+- **A** – standard model, medium – Settings in a clearer order
+  - F-069 – Settings grouped by what they are for, with the most used first
+  - Question: the new order? Recommended: Personal (player name) · 1 Player (rules, starting level) · Display (block colors) · Audio · Touch controls (Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout, left-handed, hide with a controller; only with a touch screen) · Controls (Drop, repeat delay and speed; all devices) · Keyboard · Controller · Connection · Privacy
 
 Waiting for the owner: F-060 (whether Bottom is removed now that Top is the default, or both stay).
 

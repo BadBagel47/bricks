@@ -89,3 +89,9 @@ export function runsAsInstalledApp(win: DisplayWindow, doc: FullscreenDocument):
     return false
   }
 }
+
+/** F-068: whether the device has a touch screen at all (touch-only settings and controls depend on it). */
+export function hasTouchScreen(win: { matchMedia?: (query: string) => { matches: boolean }; navigator?: { maxTouchPoints?: number } }): boolean {
+  try { if (win.matchMedia?.('(any-pointer: coarse)').matches) return true } catch { /* fall through */ }
+  return (win.navigator?.maxTouchPoints ?? 0) > 0
+}

@@ -331,12 +331,10 @@ test('a new game clears keys held during the previous Game Over', async () => {
   await page.waitForTimeout(100)
   assert.equal(await page.getByRole('dialog', { name: 'Game over' }).count(), 1)
   await page.waitForTimeout(700)
-  // Space never restarts from the game-over dialog, however long it keeps being pressed (B-014).
-  await page.keyboard.press('Space')
-  await page.waitForTimeout(100)
-  assert.equal(await page.getByRole('dialog', { name: 'Game over' }).count(), 1)
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Game over')
-  await page.getByRole('button', { name: 'Play Again', exact: true }).click()
+  // F-066 (owner, 2026-11-21): a new Space press after a moment chooses the highlighted Play Again;
+  // a held (repeating) key never does (B-014).
+  await page.keyboard.down('Space'); await page.keyboard.down('Space') // the second one is a repeat
+  await page.keyboard.up('Space')
   await page.waitForTimeout(300)
   assert.equal(await minX(page), 3)
   await page.keyboard.up('ArrowRight')
@@ -405,7 +403,7 @@ test('leaving Game Over cancels the remaining effect notes before returning to t
 // F-060: Split is checked with both Hold placements under test (below the orange rotate button, top corner).
 for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 667 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 800, height: 600 }]) for (const holdPlacement of ['bottom', 'top']) {
   test(`layout ${viewport.width} × ${viewport.height}, Hold ${holdPlacement}: complete board and largest touch controls fit`, async () => {
-    const page = await open({ viewport, personal: { touchButtonSize: 72, holdPlacement }, singlePlayer: { holdEnabled: true } })
+    const page = await open({ viewport, personal: { touchButtonSize: 72, holdPlacement, holdPlacementVersion: 2 }, singlePlayer: { holdEnabled: true } })
     await start(page)
     const dimensions = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, scrollHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth }))
     assert.ok(dimensions.scrollHeight <= dimensions.height + 1, JSON.stringify(dimensions))
@@ -573,4 +571,51 @@ test('F-065: second keys: Up rotates, Shift holds, a chosen second key works and
   await settings(page)
   await page.getByRole('button', { name: 'Remove the second key for move left' }).click()
   await page.locator('.binding-row').filter({ hasText: 'Move left' }).first().getByRole('button', { name: 'Move left, second key: none' }).waitFor()
+})
+
+// F-068: a computer without a touch screen never shows the touch controls or the touch-only settings.
+test('F-068: no touch screen: no touch controls in a narrow window, no touch-only settings', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 }, touch: false })
+  await start(page)
+  assert.equal(await page.getByRole('region', { name: 'Touch controls' }).isVisible(), false)
+  assert.equal(await page.getByRole('button', { name: 'Pause', exact: true }).isVisible(), true, 'Pause stays for the mouse')
+  await mainMenu(page)
+  await settings(page)
+  await page.getByRole('radiogroup', { name: 'Drop' }).waitFor() // the Settings view is shown
+  assert.equal(await page.getByRole('radiogroup', { name: 'Touch controls' }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Edit layout', exact: true }).count(), 0)
+  assert.equal(await page.getByLabel('Left-handed layout', { exact: true }).count(), 0)
+  assert.equal(await page.getByRole('radiogroup', { name: 'Drop' }).count(), 1, 'Drop also applies to the keyboard')
+  assert.equal(await page.getByRole('radiogroup', { name: 'Repeat delay' }).count(), 1)
+})
+
+// F-066: the arrow keys move the yellow highlight; Enter and Space choose; Resume is last in the pause dialog.
+test('F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over', async () => {
+  const page = await open()
+  const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.textContent.trim()))
+  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  assert.deepEqual(await selected(), ['1 Player'])
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['High Scores'])
+  await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['1 Player'], 'the highlight wraps around')
+  await page.keyboard.press('Space')
+  await page.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).waitFor()
+  await page.keyboard.press('KeyP')
+  const pause = page.getByRole('dialog', { name: 'Paused' })
+  await pause.waitFor()
+  const buttons = await pause.getByRole('button').allTextContents()
+  assert.equal(buttons.at(-1), 'Resume', 'Resume is at the bottom')
+  assert.deepEqual(await selected(), ['Resume'])
+  await page.keyboard.press('Enter')
+  await pause.waitFor({ state: 'detached' })
+  await finish(page)
+  assert.deepEqual(await selected(), ['Play Again'])
+  await page.keyboard.press('Space') // right after the game ended: ignored
+  assert.equal(await page.getByRole('dialog', { name: 'Game over' }).count(), 1)
+  await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['Main Menu'])
+  await page.waitForTimeout(800)
+  await page.keyboard.press('Space')
+  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
 })

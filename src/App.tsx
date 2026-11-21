@@ -16,6 +16,7 @@ import { actionsForSwipe } from './input/swipe.ts'
 import { actionAllowed, hardDropAllowed, softDropAllowed } from './input/drop-mode.ts'
 import { HoldBox, NextQueue, Playfield, PiecePreview, TouchControls, TouchPreview } from './ui/GameViews.tsx'
 import { LayoutEditor } from './ui/LayoutEditor.tsx'
+import { useChoiceKeys } from './ui/choice-keys.ts'
 import { LoadErrorBoundary } from './ui/LoadErrorBoundary.tsx'
 import { importOrReload, takeReopen } from './ui/reload-after-update.ts'
 import { ColorPreview, Segmented, Stepper } from './ui/SettingsControls.tsx'
@@ -30,7 +31,7 @@ import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { crossFade } from './ui/motion.ts'
 import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
 import type { PlayRules } from './play-rules.ts'
-import { enterFullscreen, exitFullscreen, fullscreenActive, fullscreenSupported, rememberFullscreen, restoreFullscreenOnFirstInput, runsAsInstalledApp } from './ui/fullscreen.ts'
+import { enterFullscreen, exitFullscreen, fullscreenActive, fullscreenSupported, rememberFullscreen, hasTouchScreen, restoreFullscreenOnFirstInput, runsAsInstalledApp } from './ui/fullscreen.ts'
 
 const USERNAME_KEY = 'bricks.username'
 const CONTROLS_KEY = 'bricks.controls.v1'
@@ -100,6 +101,7 @@ function App() {
   function chooseBackend(value: Backend) { saveBackend(value); crossFade(() => setBackend(value)) } // F-043: cross-fades like other screen changes
   // F-064: the installed home-screen app is always fullscreen, so it shows no fullscreen button.
   const [canFullscreen] = useState(() => fullscreenSupported(document) && !runsAsInstalledApp(window, document))
+  const [touchScreen] = useState(() => hasTouchScreen(window))
   const [isFullscreen, setIsFullscreen] = useState(() => fullscreenActive(document))
   useEffect(() => {
     const update = () => setIsFullscreen(fullscreenActive(document))
@@ -122,6 +124,11 @@ function App() {
   const [resultRank, setResultRank] = useState<number | null>(null)
   const [isNewRecord, setIsNewRecord] = useState(false)
   const [game, setGame] = useState<GameState>(() => createGame())
+  // F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over.
+  const menuChoices = useRef<HTMLDivElement>(null), pauseChoices = useRef<HTMLElement>(null), gameOverChoices = useRef<HTMLElement>(null)
+  useChoiceKeys(menuChoices, { active: view === 'menu' })
+  useChoiceKeys(pauseChoices, { active: view === 'game' && game.status === 'paused' })
+  useChoiceKeys(gameOverChoices, { active: view === 'game' && game.status === 'gameOver', guardMs: GAME_OVER_INPUT_GUARD_MS })
   const [gameSession, setGameSession] = useState(0)
   const previousViewRef = useRef(view)
   const gameRef = useRef(game)
@@ -503,6 +510,8 @@ function App() {
         <span className="field-hint">2–16 characters</span>
         <button className="button button-primary" type="submit">Save name</button>
       </form>
+      {/* F-068: touch-only choices show only on devices with a touch screen. */}
+      {touchScreen && <>
       <span className="setting-label" id="touch-controls-label">Touch controls</span>
       <Segmented label="Touch controls" value={personal.mobileControlMethod} options={[{ value: 'dpad', label: 'Buttons' }, { value: 'swipe', label: 'Swipe' }]} onChange={(mobileControlMethod) => savePersonal({ ...personal, mobileControlMethod })} />
       {personal.mobileControlMethod === 'dpad' && <div className="settings-appear">
@@ -510,21 +519,22 @@ function App() {
         <Segmented label="Rotate buttons" value={personal.rotateButtons} options={[{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]} onChange={(rotateButtons) => savePersonal({ ...personal, rotateButtons })} />
         {personal.rotateButtons === 'two' && playRules(singlePlayer.rules).hold && <div className="settings-appear">
           <span className="setting-label">Hold button</span>
-          <Segmented label="Hold button" value={personal.holdPlacement} options={[{ value: 'bottom', label: 'Bottom' }, { value: 'top', label: 'Top' }]} onChange={(holdPlacement) => savePersonal({ ...personal, holdPlacement })} />
+          <Segmented label="Hold button" value={personal.holdPlacement} options={[{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }]} onChange={(holdPlacement) => savePersonal({ ...personal, holdPlacement })} />
         </div>}
         <TouchPreview rotateButtons={personal.rotateButtons} dropMode={personal.dropMode} leftHanded={personal.leftHandedControls} holdEnabled={playRules(singlePlayer.rules).hold} holdPlacement={personal.holdPlacement} />
         <button className="back-button layout-edit-button" type="button" onClick={() => setView('layout')}>Edit layout</button>
       </div>}
+      </>}
       <span className="setting-label">Drop</span>
       <Segmented label="Drop" value={personal.dropMode} options={[{ value: 'drop', label: 'Drop' }, { value: 'hard', label: 'Hard Drop' }, { value: 'both', label: 'Both' }]} onChange={(dropMode) => savePersonal({ ...personal, dropMode, hardDropEnabled: hardDropAllowed(dropMode) })} />
       <span className="setting-label">Repeat delay</span>
       <Segmented label="Repeat delay" value={personal.repeatDelay} options={[{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }, { value: 'long', label: 'Long' }]} onChange={(repeatDelay) => savePersonal({ ...personal, repeatDelay })} />
       <span className="setting-label">Repeat speed</span>
       <Segmented label="Repeat speed" value={personal.repeatSpeed} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={(repeatSpeed) => savePersonal({ ...personal, repeatSpeed })} />
-      <div className="setting-group">
+      {touchScreen && <div className="setting-group">
       <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
       <label className="toggle-row"><span>Hide touch controls when a controller is connected</span><input checked={personal.hideTouchControlsWhenController} onChange={(event) => savePersonal({ ...personal, hideTouchControlsWhenController: event.target.checked })} type="checkbox" /></label>
-      </div>
+      </div>}
       <h2 className="settings-heading">Display</h2>
       <span className="setting-label">Block colors</span>
       <Segmented label="Block colors" value={personal.blockColors} options={[{ value: 'level', label: 'Retro' }, { value: 'tones', label: 'Tones' }, { value: 'classic', label: 'Vivid' }]} onChange={(blockColors) => savePersonal({ ...personal, blockColors })} />
@@ -557,9 +567,9 @@ function App() {
           </span>
         </span>
       </div>)}</div>
-      <button className="reset-button" onClick={resetKeyboardBindings}>Reset keyboard controls</button>
       {captureError && <p className="notice" role="status" key={captureError}>{captureError}</p>}
       {capture && <button className="back-button cancel-capture" onClick={() => { setCapture(null); setCaptureError('') }}>Cancel</button>}
+      <button className="reset-button" onClick={resetKeyboardBindings}>Reset keyboard controls</button>
       <h2 className="settings-heading">Controller</h2>
       <p className="controller-status">{controllerStatus}</p>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
@@ -625,32 +635,33 @@ function App() {
     <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{gameAnnouncement}</p>
     <p className="control-hint" aria-label="Keyboard controls">{keyLabel(bindings.moveLeft)} {keyLabel(bindings.moveRight)} Move · {softDropAllowed(personal.dropMode) ? `${keyLabel(bindings.softDrop)} Soft drop · ` : ''}{keyLabel(bindings.rotateCounterclockwise)} {keyLabel(bindings.rotateClockwise)} Rotate · {hardDropAllowed(personal.dropMode) ? `${keyLabel(bindings.hardDrop)} Hard drop` : 'Hard Drop off'}{game.holdEnabled ? ` · ${keyLabel(bindings.hold)} Hold` : ''} · {keyLabel(bindings.pause)} / Esc Pause</p>
     </main>
-    {game.status === 'paused' && createPortal(<div className="game-overlay"><section className="overlay-card pause-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title"><h1 id="overlay-title">Paused</h1>
+    {game.status === 'paused' && createPortal(<div className="game-overlay"><section className="overlay-card pause-card choices" role="dialog" aria-modal="true" aria-labelledby="overlay-title" ref={pauseChoices}><h1 id="overlay-title">Paused</h1>
       <p className="pause-stats">Score <b>{game.score.toLocaleString()}</b> · Level <b>{String(game.level).padStart(2, '0')}</b> · Lines <b>{game.lines}</b></p>
-      <button className="button button-primary" autoFocus onClick={() => apply('resume')}>Resume</button>
       <div className="pause-audio">
         <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
         <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
       </div>
-      <div className="pause-actions"><button className="secondary-card" onClick={() => void beginGame()}>Restart</button><button className="secondary-card" onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
+      <div className="pause-actions"><button className="secondary-card" data-choice onClick={() => void beginGame()}>Restart</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
+      {/* F-066: Resume at the bottom, highlighted when the dialog opens. */}
+      <button className="button button-primary" autoFocus data-choice data-choice-default onClick={() => apply('resume')}>Resume</button>
     </section></div>, document.body)}
-    {game.status === 'gameOver' && createPortal(<div className="game-overlay"><section className="overlay-card result-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title" onKeyDown={(event) => { if (event.key === 'Enter' && event.target === event.currentTarget.querySelector('h1')) playAgain() }}>
+    {game.status === 'gameOver' && createPortal(<div className="game-overlay"><section className="overlay-card result-card choices" role="dialog" aria-modal="true" aria-labelledby="overlay-title" ref={gameOverChoices}>
       <header className="result-card-head"><h1 id="overlay-title" tabIndex={-1}>Game over</h1>{isNewRecord ? <p className="record-badge">New record</p> : resultRank ? <p className="record-badge rank">#{resultRank} on your list</p> : null}</header>
       {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
       <div className="final-score"><span>Final score</span><strong>{game.score.toLocaleString()}</strong></div>
       <div className="result-stats"><div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div><div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Best</span><strong>{bestScore === null ? '—' : bestScore.toLocaleString()}</strong></div></div>
       <HighscoreTable records={highscores.slice(0, 5)} compact highlight={runIdRef.current} />
-      <button className="button button-primary" onClick={playAgain}>Play Again</button><button className="overlay-link" onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
+      <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="overlay-link" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
   </>
 
   return <main className="shell menu-shell">
     <header className="topbar menu-topbar"><button className="player-name player-name-button" aria-label="Change player name" onClick={() => { setDraft(username); setView('settings') }}>Playing as <strong>{username}</strong></button><div className="menu-tools">{canFullscreen && <button aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} aria-pressed={isFullscreen} className="settings-button fullscreen-button" data-fullscreen-toggle onClick={() => void toggleFullscreen()}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{isFullscreen ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg></button>}<button aria-label="Open personal settings" className="settings-button" onClick={() => { setDraft(username); setView('settings') }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.2" fill="currentColor" /><circle cx="15" cy="17" r="2.2" fill="currentColor" /></svg><span>Settings</span></button></div></header>
     <section className="menu-content">
       <div className="hero-copy"><Brand hero /><h1 tabIndex={-1}>Make room for one more.</h1></div>
-      <div className="menu-actions" aria-label="Main menu">
-        <button className="mode-card single-player" onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
-        <button className="mode-card" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
-        <button className="secondary-card menu-secondary" onClick={() => setView('highScores')}>High Scores</button>
+      <div className="menu-actions choices" aria-label="Main menu" ref={menuChoices}>
+        <button className="mode-card single-player" data-choice data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
+        <button className="mode-card" data-choice onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
+        <button className="secondary-card menu-secondary" data-choice onClick={() => setView('highScores')}>High Scores</button>
         {notice && <p className="notice menu-notice" role="status">{notice}</p>}
       </div>
     </section>

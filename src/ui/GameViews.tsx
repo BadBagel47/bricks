@@ -79,7 +79,7 @@ const ICONS = {
   hardDrop: <><path d="M6 5l6 6 6-6" /><path d="M6 11l6 6 6-6" /><path d="M5 21h14" /></>,
 }
 
-export function TouchControls({ method, buttonSize, leftHanded, dropMode, enabled, apply, rotateButtons = 'two', holdEnabled = false, holdAvailable = true, holdPlacement = 'bottom', repeat = DEFAULT_REPEAT, custom = null }: {
+export function TouchControls({ method, buttonSize, leftHanded, dropMode, enabled, apply, rotateButtons = 'two', holdEnabled = false, holdAvailable = true, holdPlacement = 'top', repeat = DEFAULT_REPEAT, custom = null }: {
   method: 'dpad' | 'swipe'; buttonSize: number; leftHanded: boolean; holdEnabled?: boolean; holdAvailable?: boolean; dropMode: DropMode; enabled: boolean; apply: (action: GameAction) => void; rotateButtons?: 'one' | 'two'; holdPlacement?: HoldPlacement; repeat?: RepeatTiming; custom?: CustomLayout | null
 }) {
   const two = rotateButtons === 'two'
@@ -111,7 +111,7 @@ function placeStyle(place: GroupPlace | undefined): CSSProperties | undefined {
 }
 
 /** Small static copy of the touch buttons for the Settings preview (F-023). */
-export function TouchPreview({ rotateButtons, dropMode, leftHanded, holdEnabled = false, holdPlacement = 'bottom' }: { rotateButtons: 'one' | 'two'; dropMode: DropMode; leftHanded: boolean; holdEnabled?: boolean; holdPlacement?: HoldPlacement }) {
+export function TouchPreview({ rotateButtons, dropMode, leftHanded, holdEnabled = false, holdPlacement = 'top' }: { rotateButtons: 'one' | 'two'; dropMode: DropMode; leftHanded: boolean; holdEnabled?: boolean; holdPlacement?: HoldPlacement }) {
   const icon = (paths: ReactNode, kind = '') => <span className={`preview-key${kind}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{paths}</svg></span>
   const two = rotateButtons === 'two'
   const ccw = two && icon(ICONS.counterclockwise, ' secondary'), cw = icon(ICONS.clockwise, ' primary')
