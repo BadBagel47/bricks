@@ -4,7 +4,7 @@ The engine receives the same action names from every input method: movement, sof
 
 ## Keyboard
 
-Arrow keys move and soft-drop; Z/X rotate; Space Hard Drops; C Holds; P or Escape pauses. Movement and soft drop repeat while held. Personal Settings allows conflict-checked remapping and Reset to Defaults.
+Arrow keys move and soft-drop; Z/X rotate (↑ also rotates clockwise); Space Hard Drops; C Holds (Shift also holds); P or Escape pauses. Since F-065 every action has a first key and an optional second key, both remappable in Settings → Keyboard (the second can be removed); left and right Shift, Ctrl, Alt and Meta count as one key. Movement and soft drop repeat while held. Personal Settings allows conflict-checked remapping and Reset to Defaults.
 
 ## Touch
 

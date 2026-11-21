@@ -727,3 +727,11 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .load-error .overlay-card{animation:card-in 260ms cubic-bezier(.2,.8,.2,1) both}
 .load-error h1{margin:0 0 8px;font-size:24px}
 .load-error p{margin:0 0 4px;color:var(--soft)}
+
+/* F-065: a first and an optional second key per action; an empty second key shows +. */
+.binding-keys{display:flex;align-items:center;gap:8px}
+.second-key{position:relative;display:inline-flex}
+.key-button.key-empty{color:var(--muted);border-style:dashed}
+.key-clear{position:absolute;top:-7px;right:-7px;width:20px;height:20px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel-3);color:var(--soft);font-size:13px;line-height:1;cursor:pointer;animation:tile-in 200ms cubic-bezier(.2,.9,.3,1.25) both}
+.key-clear::after{content:'';position:absolute;inset:-10px}
+@media(hover:hover){.key-clear:hover{border-color:var(--accent);color:var(--text)}}

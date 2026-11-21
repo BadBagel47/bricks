@@ -7,8 +7,8 @@ import type { CSSProperties, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from './engine/index.ts'
 import type { GameAction, GameEvent, GameState } from './engine/index.ts'
-import { ACTION_LABELS, actionForCode, DEFAULT_BINDINGS, INPUT_ACTIONS, isRepeatable, keyLabel, parseBindings, remapKey } from './input/keyboard.ts'
-import type { InputAction, KeyboardBindings } from './input/keyboard.ts'
+import { ACTION_LABELS, actionForCode, clearSecondKey, DEFAULT_BINDINGS, INPUT_ACTIONS, isRepeatable, keyLabel, parseBindings, remapKey } from './input/keyboard.ts'
+import type { InputAction, KeyboardBindings, KeySlot } from './input/keyboard.ts'
 import { DEFAULT_GAMEPAD_BINDINGS, gamepadActions, gamepadButtonLabel, parseGamepadBindings, remapGamepadButton } from './input/gamepad.ts'
 import type { GamepadBindings } from './input/gamepad.ts'
 import { HeldInputs, repeatTiming } from './input/repeat.ts'
@@ -86,7 +86,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [gameAnnouncement, setGameAnnouncement] = useState('')
   const [bindings, setBindings] = useState<KeyboardBindings>(readControls)
-  const [capture, setCapture] = useState<InputAction | null>(null)
+  const [capture, setCapture] = useState<{ action: InputAction; slot: KeySlot } | null>(null)
   const [captureError, setCaptureError] = useState('')
   const [gamepadBindings, setGamepadBindings] = useState<GamepadBindings>(readGamepadControls)
   const [gamepadCapture, setGamepadCapture] = useState<InputAction | null>(null)
@@ -291,7 +291,7 @@ function App() {
   function resetKeyboardBindings() {
     setCapture(null)
     setCaptureError('')
-    const defaults = { ...DEFAULT_BINDINGS }
+    const defaults = { ...DEFAULT_BINDINGS, second: { ...DEFAULT_BINDINGS.second } }
     setBindings(defaults)
     bindingsRef.current = defaults
     try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(defaults)) }
@@ -461,7 +461,7 @@ function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       event.preventDefault()
       try {
-        const next = remapKey(bindingsRef.current, capture, event.code)
+        const next = remapKey(bindingsRef.current, capture.action, event.code, capture.slot)
         setBindings(next)
         bindingsRef.current = next
         localStorage.setItem(CONTROLS_KEY, JSON.stringify(next))
@@ -548,7 +548,14 @@ function App() {
       <h2 className="settings-heading">Keyboard</h2>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
         <span>{ACTION_LABELS[action]}</span>
-        <button className="key-button" onClick={() => { setCapture(action); setCaptureError('') }}>{capture === action ? 'Press a key…' : keyLabel(bindings[action])}</button>
+        {/* F-065: a first and an optional second key per action. */}
+        <span className="binding-keys">
+          <button className="key-button" aria-label={`${ACTION_LABELS[action]}: ${keyLabel(bindings[action])}`} onClick={() => { setCapture({ action, slot: 0 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 0 ? 'Press a key…' : keyLabel(bindings[action])}</button>
+          <span className="second-key">
+            <button className={`key-button${bindings.second[action] ? '' : ' key-empty'}`} aria-label={`${ACTION_LABELS[action]}, second key: ${bindings.second[action] ? keyLabel(bindings.second[action]) : 'none'}`} onClick={() => { setCapture({ action, slot: 1 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 1 ? 'Press a key…' : bindings.second[action] ? keyLabel(bindings.second[action]) : '+'}</button>
+            {bindings.second[action] && !(capture?.action === action && capture.slot === 1) && <button className="key-clear" aria-label={`Remove the second key for ${ACTION_LABELS[action].toLowerCase()}`} onClick={() => { const next = clearSecondKey(bindings, action); setBindings(next); bindingsRef.current = next; try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(next)) } catch { setNotice('Your browser could not save this setting.') } }}>×</button>}
+          </span>
+        </span>
       </div>)}</div>
       <button className="reset-button" onClick={resetKeyboardBindings}>Reset keyboard controls</button>
       {captureError && <p className="notice" role="status" key={captureError}>{captureError}</p>}

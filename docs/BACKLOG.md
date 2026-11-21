@@ -2,7 +2,6 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| F-065 | Feature | Keyboard: a second key per action, and new default second keys: ↑ also rotates clockwise (besides X) and Shift also holds (besides C) (owner, 2026-11-21, after comparing with the usual defaults of modern games) | Medium | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, run A) | Standard |
 | F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Built for the test (2026-11-20): Settings → Hold button, Bottom (default) / Top; shown with Split, two rotate buttons and Hold on; with one rotate button or Row, Hold stays where it was. Waits for the owner's choice on the phone, then the other placement is removed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
@@ -13,6 +12,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-065 | Feature | Keyboard: a second key per action, and new default second keys: ↑ also rotates clockwise (besides X) and Shift also holds (besides C) (owner, 2026-11-21, after comparing with the usual defaults of modern games) | Medium | Done (2026-11-21): Settings → Keyboard shows a first and a second key per action (an empty second key shows +, a set one can be removed with ×); ↑ rotates clockwise and Shift holds by default as second keys (either Shift); players who had changed their keys keep them and get ↑ and Shift only where free; a key already in use is refused with a message naming its action | Standard |
 | F-057 | Feature | Pieces appear in hidden rows above the board, as in modern games (fewer losses at the very top). Part of the Modern rules (owner, 2026-11-21): on in Modern, off in Classic, own switch in Custom; Cloudflare matches with Modern too | Low | Done (2026-11-21): Modern rule (Custom switch "Pieces above the board"): a new piece without room at the top appears one or two rows higher, above the board; the game ends when a piece locks with any part above the board, or there is no room above either. Cloudflare matches with Modern use it; Classic and Firebase matches unchanged. Normal play looks as before (pieces still appear at the top when there is room) | Strong |
 | F-058 | Feature | Modern scoring: T-spins, combos and back-to-back, and their garbage in Battle. Rewards advanced play and changes 2 Players, so kept out of Modern for now. Owner 2026-11-21: add it, but not on by default (not part of Modern) | Low | Done (2026-11-21): Custom switch "Modern scoring", off by default (also when Custom starts from Modern), 1 Player only: T-spins, back-to-back and combos as in today's guideline games, × (level + 1); matches and Battle garbage unchanged. No on-screen callout for a T-spin or combo yet | Standard |
 | B-040 | Bug | Sometimes the whole screen turns black when 2 Players is tapped (owner, 2026-11-21). Cause found: the 2 Players screens are loaded only when first opened, as separate code files whose names change with every published version; a page (or home-screen app) opened before a new version was published asks for the old file, which is gone, and the error removes the whole app. Reproduced by making that file missing. Happens after each publish until the page is reloaded | High | Done (2026-11-21): a missing 2 Players file reloads the page once by itself and 2 Players opens again in the new version; if it still cannot be loaded within a minute (e.g. offline), "Could not load 2 Players" with Try again and Main menu shows instead of a black screen. Tested by making the file missing once and permanently. The first time after this fix is published an already open old page can still go black once (it does not have the fix yet) | Standard |
@@ -130,15 +130,9 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after F-065 was added)
+## Proposed runs (2026-11-21, after F-065)
 
-Prioritized for: the owner's latest request.
-
-- **A** – standard model, medium – Two keys per action
-  - F-065 – every keyboard action can have a second key; ↑ rotates clockwise and Shift holds by default as second keys
-  - Question: how is the second key set? Recommended: in Settings → Keyboard each action gets two key buttons side by side (the second can also be cleared); players who changed their keys keep them and get ↑ and Shift as second keys only where those are free
-
-Waiting for the owner: F-060 (which Hold placement stays; both are in Settings → Hold button for the test).
+Nothing ready to propose. Waiting for the owner: F-060 (which Hold placement stays; both are in Settings → Hold button for the test).
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 

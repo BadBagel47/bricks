@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-11-21, F-065)
+- F-065: a second key per keyboard action in Settings → Keyboard; by default ↑ also rotates clockwise and Shift also holds.
+
 ### Added (2026-11-21, F-057, F-058)
 - F-057: Modern rule "Pieces above the board": when the top is full, a new piece can appear above the board instead of ending the game at once; a piece that locks above the board ends it. Also a Custom switch and in Cloudflare matches with Modern.
 - F-058: Custom switch "Modern scoring" (off by default, 1 Player): T-spins, back-to-back and combos score as in modern games.

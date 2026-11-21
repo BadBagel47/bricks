@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-065 — 2026-11-21
+
+Owner: "Ja, lägg in att upp vrider också, och att skift är hold. Kan vi lägga in så att man kan lägga in ett extra val per funktion med tangentbordet?" and "Kör A rek". `KeyboardBindings` gains `second` (null or a key per action); `normalizeCode` treats left/right Shift, Ctrl, Alt and Meta as one key; `actionForCode` checks first then second keys; `remapKey(…, slot)` refuses any key in use (message names the action); `clearSecondKey`; `parseBindings` keeps saved second keys and gives saved maps from before ↑ and Shift only where free. Settings → Keyboard: two key buttons per action, + for an empty second key, × to remove one. Local: lint (no new warnings), unit 225, build, browser 26/26 (new: ↑ rotates, Shift holds, a second key is set, refused when taken, used in the game and removed), `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
 ## F-057, F-058 — 2026-11-21
 
 Owner: "Kör A och B rek" (Q1: the game ends when a piece locks with any part above the board or a new piece has no room above it; Q2: modern scoring in 1 Player only). Engine: `GameRules.spawnAbove` and `modernScoring`, `HIDDEN_ROWS`, `collides(board, piece, above)`, spawn one or two rows higher when blocked, lock-out ends the game, `modernClearPoints`, state `combo` / `backToBack` / `lastRotated`, `bonus` event; Battle garbage respects pieces above the board; views draw only visible cells; checkpoint validation updated (the Firebase checkpoint grows to about 1,020 characters, limit 8,192). Play rules: `above` (Modern) and `scoring` (never in a preset), labels in Custom, Modern summary text. Spec and `docs/ENGINE.md` updated. Local: lint (no new warnings), unit 223 (new: blocked top in Classic vs Modern, lock-out, checkpoint with a piece above the board; scoring table, T-spin double from a real rotation, plain double without), build, browser 25/25, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
