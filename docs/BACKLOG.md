@@ -2,8 +2,6 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| F-070 | Feature | Shift-click on the Settings button shows every setting, also those hidden on this device (e.g. the touch-only ones on a computer without a touch screen) (owner, 2026-11-21) | Low | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, runs A and B) | Standard |
-| F-071 | Feature | Arrow keys reach the Settings and fullscreen buttons on the start screen, and work in Settings: up and down move between settings, left and right change choices with two or three parts (such as Rules) (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner); Pågår (2026-11-21, session ccr-15c9b6e3-or4w1x, runs A and B) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -13,6 +11,8 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-070 | Feature | Shift-click on the Settings button shows every setting, also those hidden on this device (e.g. the touch-only ones on a computer without a touch screen) (owner, 2026-11-21) | Low | Done (2026-11-21): Shift-click or Shift+Enter on Settings shows every setting with "Showing all settings" at the top, only for that visit; changes there are saved as usual | Standard |
+| F-071 | Feature | Arrow keys reach the Settings and fullscreen buttons on the start screen, and work in Settings: up and down move between settings, left and right change choices with two or three parts (such as Rules) (owner, 2026-11-21) | Medium | Done (2026-11-21): start screen loop 1 Player → 2 Players → High Scores → fullscreen → Settings (small buttons turn yellow when highlighted); in Settings up/down move between settings, left/right change multi-part choices, switches (off/on), the starting level, sliders, and move between the keys of an action; not while a key is being chosen | Standard |
 | F-069 | Feature | Review the order and grouping of Settings after the recent changes (owner, 2026-11-21): today the touch controls, Drop and key repeat sit under Personal next to the player name | Medium | Done (2026-11-21): Personal · 1 Player · Display · Audio · Touch controls (touch screens only: Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout, left-handed, hide with a controller) · Controls (Drop, repeat delay and speed) · Keyboard · Controller · Connection · Privacy | Standard |
 | F-060 | Feature | Hold button placement (Split). Owner (2026-11-20, with screenshots): try two placements on the phone, both with more space between the rotate buttons than today: (1) Hold at the bottom, to the right of the left rotate button and centred under the orange (right) rotate button; (2) sketch B: Hold in the free top corner of the rotate area, above the left rotate button and to the left of the orange one. Both mirrored for left-handed. Both are to be made switchable for the test; the loser is removed afterwards. Do not invent new placements | Low | Done (2026-11-21, owner: "Vi behåller båda hold"): both placements stay in Settings → Hold button, Top first and by default (F-067) | Standard |
 | F-067 | Feature | Settings → Hold button: Top is the default and is listed first (left), Bottom second (owner, 2026-11-21) | Low | Done (2026-11-21): Top is listed first and is the default; every saved Bottom moved to Top once (Q4), Bottom can be chosen again (Q5: both stay) | Standard |
@@ -137,17 +137,9 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after F-070 and F-071 were added)
+## Proposed runs (2026-11-21, after F-070 and F-071)
 
-Prioritized for: the owner's latest requests.
-
-- **A** – standard model, low – All settings with Shift
-  - F-070 – Shift-click (or Shift+Enter) on Settings opens it with every setting shown, also the touch-only ones on a computer
-  - Decided (owner): only for that visit to Settings; changes made there are saved as usual; a short line at the top: "Showing all settings"
-- **B** – standard model, medium – Arrow keys everywhere on the start screen and in Settings
-  - F-071 – on the start screen the arrows also reach the fullscreen and Settings buttons; in Settings up and down move between settings and left and right change the choice
-  - Decided (owner): a loop 1 Player → 2 Players → High Scores → fullscreen → Settings → 1 Player; the highlight starts on 1 Player, a selected small button turns yellow like the large ones
-  - Decided (owner, as recommended): switches turn off (left) and on (right), Starting Level goes down and up, volume sliders move, key buttons and Save name react to Enter or Space; the focused setting shows the usual focus ring
+Nothing ready to propose.
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 

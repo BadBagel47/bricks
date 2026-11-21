@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-070, F-071 — 2026-11-21
+
+Owner: Q1 only for that visit and changes saved; Q2 the loop 1 Player → 2 Players → High Scores → fullscreen → Settings; Q3 as recommended; "Kör A och B". `useChoiceKeys` orders choices by the number in `data-choice` and passes Shift on when Enter/Space choose; the whole start screen is the choice container. `showAllSettings` (set by a Shift-click on Settings, cleared when leaving) also shows the touch-only section with a note. `src/ui/settings-keys.ts` (`useSettingsKeys`): rows in reading order (segmented choices, switches, sliders, the stepper, key rows, single buttons and fields); up/down move, left/right change or move within a row; paused while a key or button is being chosen. Tests: new browser test (loop, Shift+Enter, rows, choice and switch by arrows, saved hidden setting, normal next visit); the F-066 test follows the longer loop. Local: lint (no new warnings), unit 226, build, browser 29/29, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
 ## F-069, F-060 decided — 2026-11-21
 
 Owner: "Kör A rek. Vi behåller båda hold". Settings reordered (sections moved as whole blocks; the touch choices and the left-handed/controller switches now form a "Touch controls" section, shown only with a touch screen; Drop and repeat form "Controls"). F-060 closed: both Hold placements stay, Top first and by default. Local: lint (no new warnings), unit 226, build, browser 28/28, `npm run test:net` 4/4. Firebase emulator suite: CI.

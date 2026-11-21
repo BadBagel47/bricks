@@ -13,7 +13,9 @@ export function useChoiceKeys(container: RefObject<HTMLElement | null>, { guardM
     const root = container.current
     if (!active || !root) return
     const openedAt = performance.now()
-    const choices = () => [...root.querySelectorAll<HTMLElement>('[data-choice]')].filter((el) => !(el as HTMLButtonElement).disabled)
+    // F-071: `data-choice` may give a number to order the loop differently from the page.
+    const order = (el: HTMLElement) => Number(el.dataset.choice) || 0
+    const choices = () => [...root.querySelectorAll<HTMLElement>('[data-choice]')].filter((el) => !(el as HTMLButtonElement).disabled).sort((a, b) => order(a) - order(b))
     const selected = () => choices().findIndex((el) => el.hasAttribute('data-selected'))
     const select = (index: number, focus: boolean) => {
       const list = choices()
@@ -41,7 +43,8 @@ export function useChoiceKeys(container: RefObject<HTMLElement | null>, { guardM
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault(); event.stopImmediatePropagation()
       if (event.repeat || performance.now() - openedAt < guardMs) return
-      choices()[Math.max(0, selected())]?.click()
+      // Shift is passed on (F-070: Shift+Enter on Settings shows every setting).
+      choices()[Math.max(0, selected())]?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: event.shiftKey }))
     }
     // A focused button would also act on Space when the key is released; that is handled above.
     function onKeyUp(event: KeyboardEvent) { if (event.key === ' ' && ours(event.target) && (event.target as HTMLElement | null)?.hasAttribute?.('data-choice')) event.preventDefault() }

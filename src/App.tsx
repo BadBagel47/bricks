@@ -17,6 +17,7 @@ import { actionAllowed, hardDropAllowed, softDropAllowed } from './input/drop-mo
 import { HoldBox, NextQueue, Playfield, PiecePreview, TouchControls, TouchPreview } from './ui/GameViews.tsx'
 import { LayoutEditor } from './ui/LayoutEditor.tsx'
 import { useChoiceKeys } from './ui/choice-keys.ts'
+import { useSettingsKeys } from './ui/settings-keys.ts'
 import { LoadErrorBoundary } from './ui/LoadErrorBoundary.tsx'
 import { importOrReload, takeReopen } from './ui/reload-after-update.ts'
 import { ColorPreview, Segmented, Stepper } from './ui/SettingsControls.tsx'
@@ -102,6 +103,10 @@ function App() {
   // F-064: the installed home-screen app is always fullscreen, so it shows no fullscreen button.
   const [canFullscreen] = useState(() => fullscreenSupported(document) && !runsAsInstalledApp(window, document))
   const [touchScreen] = useState(() => hasTouchScreen(window))
+  const [showAllSettings, setShowAllSettings] = useState(false)
+  // F-071: arrow keys in Settings (not while a key or button is being chosen).
+  const settingsRef = useRef<HTMLElement>(null)
+  useSettingsKeys(settingsRef, { active: view === 'settings', paused: Boolean(capture || gamepadCapture) })
   const [isFullscreen, setIsFullscreen] = useState(() => fullscreenActive(document))
   useEffect(() => {
     const update = () => setIsFullscreen(fullscreenActive(document))
@@ -125,7 +130,7 @@ function App() {
   const [isNewRecord, setIsNewRecord] = useState(false)
   const [game, setGame] = useState<GameState>(() => createGame())
   // F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over.
-  const menuChoices = useRef<HTMLDivElement>(null), pauseChoices = useRef<HTMLElement>(null), gameOverChoices = useRef<HTMLElement>(null)
+  const menuChoices = useRef<HTMLElement>(null), pauseChoices = useRef<HTMLElement>(null), gameOverChoices = useRef<HTMLElement>(null)
   useChoiceKeys(menuChoices, { active: view === 'menu' })
   useChoiceKeys(pauseChoices, { active: view === 'game' && game.status === 'paused' })
   useChoiceKeys(gameOverChoices, { active: view === 'game' && game.status === 'gameOver', guardMs: GAME_OVER_INPUT_GUARD_MS })
@@ -500,9 +505,11 @@ function App() {
     ? <NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backendSwitch={chooseBackend} />
     : <MultiplayerScreen preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backendSwitch={chooseBackend} />}</Suspense></LoadErrorBoundary>
 
-  if (view === 'settings') return <main className="shell">
-    <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setView('menu') }} />
+  if (view === 'settings') return <main className="shell" ref={settingsRef}>
+    <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu') }} />
     <section className="settings-card">
+      {/* F-070: Shift-click on Settings shows every setting for this visit. */}
+      {showAllSettings && <p className="notice settings-all" role="status">Showing all settings</p>}
       <h2 className="settings-heading">Personal</h2>
       <form className="name-form" onSubmit={saveUsername}>
         <label htmlFor="username">Player name</label>
@@ -531,7 +538,7 @@ function App() {
       <label className="audio-volume"><span>Effects volume</span><input aria-label="Effects volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, effectsVolume: Number(event.target.value) })} type="range" value={personal.effectsVolume} /><output>{personal.effectsVolume}%</output></label>
       </div>
       {/* F-069: touch controls together, only on devices with a touch screen (F-068). */}
-      {touchScreen && <>
+      {(touchScreen || showAllSettings) && <>
       <h2 className="settings-heading">Touch controls</h2>
       <Segmented label="Touch controls" value={personal.mobileControlMethod} options={[{ value: 'dpad', label: 'Buttons' }, { value: 'swipe', label: 'Swipe' }]} onChange={(mobileControlMethod) => savePersonal({ ...personal, mobileControlMethod })} />
       {personal.mobileControlMethod === 'dpad' && <div className="settings-appear">
@@ -656,14 +663,14 @@ function App() {
       <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="overlay-link" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
   </>
 
-  return <main className="shell menu-shell">
-    <header className="topbar menu-topbar"><button className="player-name player-name-button" aria-label="Change player name" onClick={() => { setDraft(username); setView('settings') }}>Playing as <strong>{username}</strong></button><div className="menu-tools">{canFullscreen && <button aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} aria-pressed={isFullscreen} className="settings-button fullscreen-button" data-fullscreen-toggle onClick={() => void toggleFullscreen()}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{isFullscreen ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg></button>}<button aria-label="Open personal settings" className="settings-button" onClick={() => { setDraft(username); setView('settings') }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.2" fill="currentColor" /><circle cx="15" cy="17" r="2.2" fill="currentColor" /></svg><span>Settings</span></button></div></header>
+  return <main className="shell menu-shell choices" ref={menuChoices}>
+    <header className="topbar menu-topbar"><button className="player-name player-name-button" aria-label="Change player name" onClick={() => { setShowAllSettings(false); setDraft(username); setView('settings') }}>Playing as <strong>{username}</strong></button><div className="menu-tools">{canFullscreen && <button aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} aria-pressed={isFullscreen} className="settings-button fullscreen-button" data-fullscreen-toggle data-choice="4" onClick={() => void toggleFullscreen()}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{isFullscreen ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg></button>}<button aria-label="Open personal settings" className="settings-button" data-choice="5" onClick={(event) => { setShowAllSettings(event.shiftKey); setDraft(username); setView('settings') }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.2" fill="currentColor" /><circle cx="15" cy="17" r="2.2" fill="currentColor" /></svg><span>Settings</span></button></div></header>
     <section className="menu-content">
       <div className="hero-copy"><Brand hero /><h1 tabIndex={-1}>Make room for one more.</h1></div>
-      <div className="menu-actions choices" aria-label="Main menu" ref={menuChoices}>
-        <button className="mode-card single-player" data-choice data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
-        <button className="mode-card" data-choice onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
-        <button className="secondary-card menu-secondary" data-choice onClick={() => setView('highScores')}>High Scores</button>
+      <div className="menu-actions" aria-label="Main menu">
+        <button className="mode-card single-player" data-choice="1" data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
+        <button className="mode-card" data-choice="2" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
+        <button className="secondary-card menu-secondary" data-choice="3" onClick={() => setView('highScores')}>High Scores</button>
         {notice && <p className="notice menu-notice" role="status">{notice}</p>}
       </div>
     </section>

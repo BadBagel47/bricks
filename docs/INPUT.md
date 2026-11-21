@@ -20,3 +20,5 @@ Browser, operating-system and device support varies. Gamepad polling and touch b
 
 
 Since F-066 the start screen, the pause dialog and the result screens can be used with the arrow keys (they move the yellow highlight) and Enter or Space. Since F-068 the touch controls appear only on devices with a touch screen.
+
+Since F-071 the arrow keys also reach the fullscreen and Settings buttons on the start screen (loop: 1 Player, 2 Players, High Scores, fullscreen, Settings) and work in Settings: up and down move between settings, left and right change them. Shift-click or Shift+Enter on Settings shows every setting for that visit (F-070).

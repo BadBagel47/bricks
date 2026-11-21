@@ -754,3 +754,8 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .choices [data-choice][data-selected]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .choices .button-primary[data-choice]:not([data-selected]),.choices .mode-card.single-player:not([data-selected]){background:var(--panel-2);color:var(--text);border:1px solid var(--line)}
 .result-card .overlay-link[data-choice]{width:100%;min-height:54px;border-radius:16px;margin-top:10px}
+
+/* F-070: the note while every setting is shown. */
+.settings-all{margin:0 0 6px}
+/* F-071: the small top-bar buttons turn yellow like the large choices when the highlight is on them. */
+.menu-topbar .settings-button[data-selected]{color:var(--accent-ink)}
