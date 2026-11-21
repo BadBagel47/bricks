@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-041 | Bug | Settings → Keyboard (and Controller): while a new key is being chosen, Cancel appears right next to "Reset keyboard controls" on the same line, touching it (owner screenshot, 2026-11-21). Cause: both are inline buttons in the text flow with no space between them | Low | Proposed (2026-11-21, owner) | Standard |
 | F-068 | Feature | Hide the touch controls on devices where they cannot be used (no touch screen), e.g. a computer window narrower than 900 px, which shows them today (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-067 | Feature | Settings → Hold button: Top is the default and is listed first (left), Bottom second (owner, 2026-11-21) | Low | Proposed (2026-11-21, owner) | Standard |
 | F-066 | Feature | Keyboard on the start screen, the result screens and the pause dialog: the arrow keys move the large yellow highlight between the choices, Enter and Space choose; in the pause dialog Resume moves to the bottom (owner, 2026-11-21) | Medium | Proposed (2026-11-21, owner) | Standard |
@@ -149,6 +150,9 @@ Prioritized for: the owner's latest requests.
 - **C** – standard model, medium – Touch controls only where they can be used
   - F-068 – the game shows the touch controls only on devices with a touch screen; a computer without one never shows them, whatever the window size (wide touch screens with a mouse stay as decided in B-039)
   - Question: also in Settings? Recommended: on devices without a touch screen the touch-only choices (Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout) are hidden; Drop and the repeat settings stay, as they also apply to the keyboard
+
+- **D** – standard model, low – Cancel apart from Reset
+  - B-041 – while a key is being chosen, Cancel sits on its own line directly under the key list, with the usual spacing, and the Reset link below it (keyboard and controller)
 
 Waiting for the owner: F-060 (whether Bottom is removed now that Top is the default, or both stay).
 
