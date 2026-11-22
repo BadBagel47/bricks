@@ -18,6 +18,7 @@ import { HoldBox, NextQueue, Playfield, PiecePreview, TouchControls, TouchPrevie
 import { LayoutEditor } from './ui/LayoutEditor.tsx'
 import { useChoiceKeys } from './ui/choice-keys.ts'
 import { useSettingsKeys } from './ui/settings-keys.ts'
+import { useHeadlineFitsLogo } from './ui/fit-headline.ts'
 import { LoadErrorBoundary } from './ui/LoadErrorBoundary.tsx'
 import { importOrReload, takeReopen } from './ui/reload-after-update.ts'
 import { ColorPreview, Segmented, Stepper } from './ui/SettingsControls.tsx'
@@ -134,6 +135,9 @@ function App() {
   useChoiceKeys(menuChoices, { active: view === 'menu' })
   useChoiceKeys(pauseChoices, { active: view === 'game' && game.status === 'paused' })
   useChoiceKeys(gameOverChoices, { active: view === 'game' && game.status === 'gameOver', guardMs: GAME_OVER_INPUT_GUARD_MS })
+  // B-043: the start screen headline follows the logo's width.
+  const heroCopy = useRef<HTMLDivElement>(null)
+  useHeadlineFitsLogo(heroCopy, view === 'menu')
   const [gameSession, setGameSession] = useState(0)
   const previousViewRef = useRef(view)
   const gameRef = useRef(game)
@@ -668,7 +672,7 @@ function App() {
   return <main className="shell menu-shell choices" ref={menuChoices}>
     <header className="topbar menu-topbar"><button className="player-name player-name-button" aria-label="Change player name" onClick={() => { setShowAllSettings(false); setDraft(username); setView('settings') }}>Playing as <strong>{username}</strong></button><div className="menu-tools">{canFullscreen && <button aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} aria-pressed={isFullscreen} className="settings-button fullscreen-button" data-fullscreen-toggle data-choice="4" onClick={() => void toggleFullscreen()}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{isFullscreen ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg></button>}<button aria-label="Open personal settings" className="settings-button" data-choice="5" onClick={(event) => { setShowAllSettings(event.shiftKey); setDraft(username); setView('settings') }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.2" fill="currentColor" /><circle cx="15" cy="17" r="2.2" fill="currentColor" /></svg><span>Settings</span></button></div></header>
     <section className="menu-content">
-      <div className="hero-copy"><Brand hero /><h1 tabIndex={-1}>Make room for one more.</h1></div>
+      <div className="hero-copy" ref={heroCopy}><Brand hero /><h1 tabIndex={-1}>Make room for one more</h1></div>
       <div className="menu-actions" aria-label="Main menu">
         <button className="mode-card single-player" data-choice="1" data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
         <button className="mode-card" data-choice="2" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>

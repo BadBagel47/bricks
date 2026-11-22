@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-043 — 2026-11-22
+
+Owner: screenshots (narrow window: headline wider than the logo; wide side-by-side layout: two lines; middle size right), "Ta bort punkten också", "Kör A". The project ships no web font, so each device draws the headline in its own system font; `src/ui/fit-headline.ts` measures it on the device (at 100 px) and sets the size so it matches the logo's width (16–72 px), again when the logo changes size; `white-space: nowrap`. Headline without full stop; the project rule in `AGENTS.md` updated (owner's request). New browser tests at three sizes. Local: lint (no new warnings), unit 226, build, browser 33/33, `npm run test:net` 4/4. Firebase emulator suite: CI.
+
 ## B-042 — 2026-11-22
 
 Owner: "Kör A". The name inputs are `player-name` / `settings-player-name` with `autocomplete="off"`, `data-1p-ignore`, `data-lpignore`, `data-bwignore`, `data-form-type="other"`; their forms are marked too. New browser test checks the markers. Not tried with a real password manager here. Local: lint (no new warnings), unit 226, build, browser 30/30, `npm run test:net` 4/4. Firebase emulator suite: CI.

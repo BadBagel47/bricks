@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-11-22, B-043)
+- B-043: the start screen headline "Make room for one more" (now without a full stop) is exactly as wide as the logo and on one line in every window size.
+
 ### Fixed (2026-11-22, B-042)
 - B-042: password managers such as 1Password no longer wake up when the Player name field gets focus (for example when moving through Settings with the arrow keys).
 

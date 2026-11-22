@@ -759,3 +759,6 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .settings-all{margin:0 0 6px}
 /* F-071: the small top-bar buttons turn yellow like the large choices when the highlight is on them. */
 .menu-topbar .settings-button[data-selected]{color:var(--accent-ink)}
+
+/* B-043: the start screen headline is as wide as the logo (sized on the device) and on one line. */
+.hero-copy h1{white-space:nowrap}

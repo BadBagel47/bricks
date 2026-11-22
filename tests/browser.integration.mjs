@@ -394,7 +394,7 @@ test('leaving Game Over cancels the remaining effect notes before returning to t
     window.__audio.menuToneCount = window.__audio.tones
   }, { capture: true, once: true }))
   await exit.click()
-  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   await page.waitForTimeout(500)
   assert.equal(await page.evaluate(() => window.__audio.activeTones), 0)
   assert.equal(await page.evaluate(() => window.__audio.tones), await page.evaluate(() => window.__audio.menuToneCount))
@@ -536,7 +536,7 @@ test('B-040: a missing 2 Players file reloads once and opens 2 Players; if it st
   await alert.getByRole('heading', { name: 'Could not load 2 Players', exact: true }).waitFor({ timeout: 15000 })
   assert.equal(await alert.getByRole('button', { name: 'Try again', exact: true }).isVisible(), true)
   await alert.getByRole('button', { name: 'Main menu', exact: true }).click()
-  await page2.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  await page2.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   errors.splice(0) // the missing files and the 2 Players backends (not running here) report errors by design
 })
 
@@ -593,7 +593,7 @@ test('F-068: no touch screen: no touch controls in a narrow window, no touch-onl
 test('F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over', async () => {
   const page = await open()
   const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.textContent.trim()))
-  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   assert.deepEqual(await selected(), ['1 Player'])
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')
   assert.deepEqual(await selected(), ['High Scores'])
@@ -618,7 +618,7 @@ test('F-066: arrow keys, Enter and Space on the start screen, the pause dialog a
   assert.deepEqual(await selected(), ['Main Menu'])
   await page.waitForTimeout(800)
   await page.keyboard.press('Space')
-  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
 })
 
 // F-070: Shift-click on Settings shows every setting for that visit; changes there are saved.
@@ -626,7 +626,7 @@ test('F-066: arrow keys, Enter and Space on the start screen, the pause dialog a
 test('F-070, F-071: Shift-click shows all settings; arrow keys on the start screen and in Settings', async () => {
   const page = await open({ viewport: { width: 1280, height: 800 }, touch: false })
   const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.getAttribute('aria-label') ?? e.textContent.trim()))
-  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   await page.keyboard.press('ArrowUp')
   assert.deepEqual(await selected(), ['Open personal settings'], 'up from 1 Player reaches Settings')
   await page.keyboard.press('ArrowUp')
@@ -671,3 +671,19 @@ test('B-042: the player name field is marked as not a login field', async () => 
   assert.deepEqual(await field.evaluate((el) => [el.id, el.getAttribute('autocomplete'), el.hasAttribute('data-1p-ignore'), el.getAttribute('data-lpignore'), el.getAttribute('data-bwignore')]), ['settings-player-name', 'off', true, 'true', 'true'])
   assert.equal(await page.locator('#username').count(), 0)
 })
+
+// B-043: the start screen headline is as wide as the logo and on one line, at every window size.
+for (const viewport of [{ width: 420, height: 900 }, { width: 1280, height: 800 }, { width: 820, height: 1180 }]) {
+  test(`B-043: headline as wide as the logo, one line, ${viewport.width} × ${viewport.height}`, async () => {
+    const page = await open({ viewport })
+    const heading = page.getByRole('heading', { name: 'Make room for one more', exact: true })
+    await heading.waitFor()
+    const m = await heading.evaluate((h) => {
+      const range = document.createRange(); range.selectNodeContents(h)
+      const text = range.getBoundingClientRect(), logo = document.querySelector('.hero-copy .brand-hero').getBoundingClientRect()
+      return { text: text.width, height: text.height, logo: logo.width, fontSize: parseFloat(getComputedStyle(h).fontSize) }
+    })
+    assert.ok(Math.abs(m.text - m.logo) <= 2, `as wide as the logo: ${JSON.stringify(m)}`)
+    assert.ok(m.height < m.fontSize * 1.6, `one line: ${JSON.stringify(m)}`)
+  })
+}

@@ -92,9 +92,9 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); admin https://bricks-operating.l8p1.workers.dev/admin/ (Worker from `feature/operating-controls`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-11-22: B-043 start screen headline as wide as the logo, one line, no full stop.
   - 2026-11-22: B-042 password managers leave the player name field alone.
   - 2026-11-21: F-070 Shift-click shows all settings, F-071 arrow keys on the start screen and in Settings.
-  - 2026-11-21: F-069 Settings in a clearer order; F-060 closed (both Hold placements stay).
   - 2026-11-21: F-061 own touch layout (Settings → Edit layout, Reset); F-059 Row touch layout removed.
   - 2026-11-21: F-056 Repeat delay and Repeat speed settings for held buttons.
 - Waiting on the owner: F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
