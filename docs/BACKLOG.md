@@ -2,7 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| B-042 | Bug | Settings: arrowing down (F-071) reaches the Player name field and 1Password wakes up and asks to unlock (owner, 2026-11-21). Cause: the field is called `username` inside a small form with a submit button, which password managers take for a login form; focusing it (by arrow, Tab or click) triggers them. Same field on the first-visit name screen | Medium | Proposed (2026-11-21, owner) | Standard |
+| B-043 | Bug | Start screen headline "Make room for one more." does not follow the logo: in a narrow window it is wider than the logo and the buttons (owner screenshot 1), and in the wide side-by-side layout it wraps onto two lines (screenshot 3); the middle size is right (screenshot 2) (owner, 2026-11-22) | Medium | Proposed (2026-11-22, owner) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -12,6 +12,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-042 | Bug | Settings: arrowing down (F-071) reaches the Player name field and 1Password wakes up and asks to unlock (owner, 2026-11-21). Cause: the field is called `username` inside a small form with a submit button, which password managers take for a login form; focusing it (by arrow, Tab or click) triggers them. Same field on the first-visit name screen | Medium | Done (2026-11-22): the Player name field (name screen and Settings) no longer has the id `username`, and it and its form are marked as not a login field (autocomplete off, data-1p-ignore, data-lpignore, data-bwignore, data-form-type other). Not tried with 1Password here | Standard |
 | F-070 | Feature | Shift-click on the Settings button shows every setting, also those hidden on this device (e.g. the touch-only ones on a computer without a touch screen) (owner, 2026-11-21) | Low | Done (2026-11-21): Shift-click or Shift+Enter on Settings shows every setting with "Showing all settings" at the top, only for that visit; changes there are saved as usual | Standard |
 | F-071 | Feature | Arrow keys reach the Settings and fullscreen buttons on the start screen, and work in Settings: up and down move between settings, left and right change choices with two or three parts (such as Rules) (owner, 2026-11-21) | Medium | Done (2026-11-21): start screen loop 1 Player → 2 Players → High Scores → fullscreen → Settings (small buttons turn yellow when highlighted); in Settings up/down move between settings, left/right change multi-part choices, switches (off/on), the starting level, sliders, and move between the keys of an action; not while a key is being chosen | Standard |
 | F-069 | Feature | Review the order and grouping of Settings after the recent changes (owner, 2026-11-21): today the touch controls, Drop and key repeat sit under Personal next to the player name | Medium | Done (2026-11-21): Personal · 1 Player · Display · Audio · Touch controls (touch screens only: Buttons or Swipe, rotate buttons, Hold button, preview, Edit layout, left-handed, hide with a controller) · Controls (Drop, repeat delay and speed) · Keyboard · Controller · Connection · Privacy | Standard |
@@ -138,12 +139,12 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after B-042 was found)
+## Proposed runs (2026-11-22, after B-043 was found)
 
 Prioritized for: visible faults first.
 
-- **A** – standard model, low – Password managers leave the name field alone
-  - B-042 – the Player name field is renamed and marked as not a login field (also the attributes 1Password, LastPass and Bitwarden look for), on the name screen and in Settings, so focusing it no longer wakes a password manager; it stays reachable with the arrow keys
+- **A** – standard model, low – Headline as wide as the logo
+  - B-043 – the headline's size follows the logo, so it is never wider than the logo and stays on one line in every layout (as in the owner's second screenshot)
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 

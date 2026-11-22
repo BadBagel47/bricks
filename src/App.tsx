@@ -491,9 +491,10 @@ function App() {
     <section className="welcome-card" aria-labelledby="welcome-title">
       <Brand hero />
       <h1 id="welcome-title" tabIndex={-1}>Enter your name</h1>
-      <form className="name-form" onSubmit={saveUsername}>
-        <label htmlFor="username">Player name</label>
-        <div className="name-field"><input autoComplete="nickname" autoFocus id="username" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} /><span className="name-count" aria-hidden="true">{draft.length}/16</span></div>
+      <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
+        <label htmlFor="player-name">Player name</label>
+        {/* B-042: not a login field, so password managers leave it alone. */}
+        <div className="name-field"><input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" autoFocus id="player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} /><span className="name-count" aria-hidden="true">{draft.length}/16</span></div>
         <span className="field-hint">2–16 characters</span>
         {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
         <button className="button button-primary" type="submit">Continue</button>
@@ -511,9 +512,10 @@ function App() {
       {/* F-070: Shift-click on Settings shows every setting for this visit. */}
       {showAllSettings && <p className="notice settings-all" role="status">Showing all settings</p>}
       <h2 className="settings-heading">Personal</h2>
-      <form className="name-form" onSubmit={saveUsername}>
-        <label htmlFor="username">Player name</label>
-        <input id="username" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
+      <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
+        <label htmlFor="settings-player-name">Player name</label>
+        {/* B-042: not a login field, so password managers leave it alone. */}
+        <input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" id="settings-player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
         <span className="field-hint">2–16 characters</span>
         <button className="button button-primary" type="submit">Save name</button>
       </form>

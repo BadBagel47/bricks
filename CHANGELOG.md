@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-11-22, B-042)
+- B-042: password managers such as 1Password no longer wake up when the Player name field gets focus (for example when moving through Settings with the arrow keys).
+
 ### Added (2026-11-21, F-070, F-071)
 - F-070: Shift-click (or Shift+Enter) on Settings shows every setting for that visit, also those hidden on this device.
 - F-071: the arrow keys also reach the fullscreen and Settings buttons on the start screen, and work in Settings (up and down between settings, left and right to change them).

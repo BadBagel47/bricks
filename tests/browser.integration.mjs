@@ -661,3 +661,13 @@ test('F-070, F-071: Shift-click shows all settings; arrow keys on the start scre
   assert.equal(await page.getByRole('radiogroup', { name: 'Touch controls' }).count(), 0)
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.personal.v1')).mobileControlMethod), 'swipe')
 })
+
+// B-042: the player name field does not look like a login field to password managers.
+test('B-042: the player name field is marked as not a login field', async () => {
+  const page = await open()
+  await settings(page)
+  const field = page.getByLabel('Player name', { exact: true })
+  await field.waitFor()
+  assert.deepEqual(await field.evaluate((el) => [el.id, el.getAttribute('autocomplete'), el.hasAttribute('data-1p-ignore'), el.getAttribute('data-lpignore'), el.getAttribute('data-bwignore')]), ['settings-player-name', 'off', true, 'true', 'true'])
+  assert.equal(await page.locator('#username').count(), 0)
+})
