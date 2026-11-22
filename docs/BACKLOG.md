@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-042 | Bug | Settings: arrowing down (F-071) reaches the Player name field and 1Password wakes up and asks to unlock (owner, 2026-11-21). Cause: the field is called `username` inside a small form with a submit button, which password managers take for a login form; focusing it (by arrow, Tab or click) triggers them. Same field on the first-visit name screen | Medium | Proposed (2026-11-21, owner) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -137,9 +138,12 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-21, after F-070 and F-071)
+## Proposed runs (2026-11-21, after B-042 was found)
 
-Nothing ready to propose.
+Prioritized for: visible faults first.
+
+- **A** – standard model, low – Password managers leave the name field alone
+  - B-042 – the Player name field is renamed and marked as not a login field (also the attributes 1Password, LastPass and Bitwarden look for), on the name screen and in Settings, so focusing it no longer wakes a password manager; it stays reachable with the arrow keys
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
