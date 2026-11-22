@@ -2,7 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| F-072 | Feature | Split touch controls: Hard Drop becomes a wide bar as low as the Hold button, at the same height on the screen as Hold, and as wide as the three buttons below it (left, soft drop, right) (owner, 2026-11-22, still having trouble with Hard Drop on touch) | High | Proposed (2026-11-22, owner) | Standard |
+| F-072 | Feature | Split touch controls: Hard Drop becomes a wide bar as low as the Hold button, at the same height on the screen as Hold, and as wide as the three buttons below it (left, soft drop, right) (owner, 2026-11-22, still having trouble with Hard Drop on touch) | High | Proposed (2026-11-22, owner); Pågår (2026-11-22, session ccr-15c9b6e3-or4w1x, run A) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
