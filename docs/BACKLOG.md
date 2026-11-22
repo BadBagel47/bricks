@@ -2,7 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| B-043 | Bug | Start screen headline "Make room for one more." does not follow the logo: in a narrow window it is wider than the logo and the buttons (owner screenshot 1), and in the wide side-by-side layout it wraps onto two lines (screenshot 3); the middle size is right (screenshot 2) (owner, 2026-11-22) | Medium | Proposed (2026-11-22, owner) | Standard |
+| B-043 | Bug | Start screen headline "Make room for one more." does not follow the logo: in a narrow window it is wider than the logo and the buttons (owner screenshot 1), and in the wide side-by-side layout it wraps onto two lines (screenshot 3); the middle size is right (screenshot 2) (owner, 2026-11-22). Also: the headline loses its full stop: "Make room for one more" (owner, 2026-11-22: "Ta bort punkten också") | Medium | Proposed (2026-11-22, owner) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -144,7 +144,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 Prioritized for: visible faults first.
 
 - **A** – standard model, low – Headline as wide as the logo
-  - B-043 – the headline's size follows the logo, so it is never wider than the logo and stays on one line in every layout (as in the owner's second screenshot)
+  - B-043 – the headline's size follows the logo, so it is never wider than the logo and stays on one line in every layout (as in the owner's second screenshot); the full stop goes: "Make room for one more" (the project rule in AGENTS.md is updated to the new wording)
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
