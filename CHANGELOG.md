@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-22, F-072)
+- F-072: Hard Drop on the touch controls is a wide bar, as low as the Hold button and as wide as the three buttons below it, level with Hold when Hold sits at the top; more space to the arrows.
+
 ### Fixed (2026-11-22, B-043)
 - B-043: the start screen headline "Make room for one more" (now without a full stop) is exactly as wide as the logo and on one line in every window size.
 

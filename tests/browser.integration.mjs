@@ -430,6 +430,12 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 667 
       const rotate = await controls.getByRole('button', { name: 'Rotate clockwise', exact: true }).boundingBox()
       if (holdPlacement === 'bottom') assert.ok(Math.abs(hold.x + hold.width / 2 - rotate.x - rotate.width / 2) <= 1 && hold.y >= rotate.y + rotate.height, 'Hold is centred below the orange rotate button')
       else assert.ok(hold.x + hold.width <= rotate.x && hold.y <= rotate.y + 1, 'Hold is in the top corner beside the orange rotate button')
+      // F-072: Hard Drop is a bar as low as Hold and as wide as the three buttons below it; level with Hold at the top.
+      const drop = await controls.getByRole('button', { name: 'Hard drop', exact: true }).boundingBox()
+      const left = await controls.getByRole('button', { name: 'Move left', exact: true }).boundingBox()
+      const right = await controls.getByRole('button', { name: 'Move right', exact: true }).boundingBox()
+      assert.ok(Math.abs(drop.height - hold.height) <= 1 && Math.abs(drop.x - left.x) <= 1 && Math.abs(drop.x + drop.width - right.x - right.width) <= 1, `Hard Drop bar: ${JSON.stringify({ drop, hold, left, right })}`)
+      if (holdPlacement === 'top') assert.ok(Math.abs(drop.y - hold.y) <= 1, 'the bar is level with Hold')
       const logo = await page.locator('.game-topbar>.brand').boundingBox()
       const pause = await page.getByRole('button', { name: 'Pause', exact: true }).boundingBox()
       const side = await page.locator('.next-panel').boundingBox()

@@ -762,3 +762,17 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 
 /* B-043: the start screen headline is as wide as the logo (sized on the device) and on one line. */
 .hero-copy h1{white-space:nowrap}
+
+/* F-072: with both drops, Hard Drop is a bar as low as the Hold button and as wide as the three
+   buttons below it. With Hold at the top of the rotate buttons the bar sits level with it (the gap
+   to the arrows grows to match); otherwise it stays at the top of the pad. */
+.touch-pad:not(.single)>.touch-button:nth-child(1){grid-column:1/4;width:auto;height:max(44px,calc(var(--touch-size) * .75));--hit-l:-12px;--hit-r:-12px}
+.touch-pad:not(.single)>.touch-button:nth-child(1) svg{width:auto;height:58%}
+.touch-pad:not(.single):has(>.touch-hold)>.touch-button:nth-child(1){grid-column:2/4}
+.left-handed .touch-pad:not(.single):has(>.touch-hold)>.touch-button:nth-child(1){grid-column:1/3}
+.touch-split.hold-in-rotate:has(.hold-top) .touch-pad:not(.single){row-gap:calc(var(--touch-size) * 1.1 + 8px - max(44px, var(--touch-size) * .75))}
+.touch-split.hold-in-rotate:has(.hold-top) .touch-pad:not(.single)>.touch-button:nth-child(n+2):not(.touch-hold){--hit-t:calc((var(--touch-size) * 1.1 + 8px - max(44px, var(--touch-size) * .75)) * -1)}
+.touch-preview .touch-pad:not(.single)>:nth-child(1){grid-column:1/4;width:auto;height:27px}
+.touch-preview .touch-pad:not(.single)>:nth-child(1) svg{width:auto;height:60%}
+.touch-preview .touch-pad:not(.single):has(>.touch-hold)>:nth-child(1){grid-column:2/4}
+.touch-preview.left-handed .touch-pad:not(.single):has(>.touch-hold)>:nth-child(1){grid-column:1/3}

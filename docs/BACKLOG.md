@@ -2,7 +2,6 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| F-072 | Feature | Split touch controls: Hard Drop becomes a wide bar as low as the Hold button, at the same height on the screen as Hold, and as wide as the three buttons below it (left, soft drop, right) (owner, 2026-11-22, still having trouble with Hard Drop on touch) | High | Proposed (2026-11-22, owner); Pågår (2026-11-22, session ccr-15c9b6e3-or4w1x, run A) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -12,6 +11,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-072 | Feature | Split touch controls: Hard Drop becomes a wide bar as low as the Hold button, at the same height on the screen as Hold, and as wide as the three buttons below it (left, soft drop, right) (owner, 2026-11-22, still having trouble with Hard Drop on touch) | High | Done (2026-11-22): with both drops Hard Drop is a bar as low as Hold (at least 44 px) and as wide as left, soft drop and right; with Hold at the top it is level with Hold (the gap to the arrows grows from about 14 to 27 px on a 390 px phone and belongs to the arrows); with Hold at the bottom or none it sits at the top of the pad; with Hold in the pad (one rotate button) it spans the two other columns. Needs the owner's thumb | Standard |
 | B-043 | Bug | Start screen headline "Make room for one more." does not follow the logo: in a narrow window it is wider than the logo and the buttons (owner screenshot 1), and in the wide side-by-side layout it wraps onto two lines (screenshot 3); the middle size is right (screenshot 2) (owner, 2026-11-22). Also: the headline loses its full stop: "Make room for one more" (owner, 2026-11-22: "Ta bort punkten också") | Medium | Done (2026-11-22): the headline reads "Make room for one more", stays on one line and is sized on the device (its own system font) to exactly the logo's width in every layout; checked at 320 × 568, 390 × 844, 420 × 900, 800 × 900, 820 × 1180, 1000 × 800 and 1280 × 800 | Standard |
 | B-042 | Bug | Settings: arrowing down (F-071) reaches the Player name field and 1Password wakes up and asks to unlock (owner, 2026-11-21). Cause: the field is called `username` inside a small form with a submit button, which password managers take for a login form; focusing it (by arrow, Tab or click) triggers them. Same field on the first-visit name screen | Medium | Done (2026-11-22): the Player name field (name screen and Settings) no longer has the id `username`, and it and its form are marked as not a login field (autocomplete off, data-1p-ignore, data-lpignore, data-bwignore, data-form-type other). Not tried with 1Password here | Standard |
 | F-070 | Feature | Shift-click on the Settings button shows every setting, also those hidden on this device (e.g. the touch-only ones on a computer without a touch screen) (owner, 2026-11-21) | Low | Done (2026-11-21): Shift-click or Shift+Enter on Settings shows every setting with "Showing all settings" at the top, only for that visit; changes there are saved as usual | Standard |
@@ -140,14 +140,9 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-22, after F-072 was added)
+## Proposed runs (2026-11-22, after F-072)
 
-Prioritized for: the owner's latest request.
-
-- **A** – standard model, medium – Hard Drop as a wide bar
-  - F-072 – Hard Drop is drawn as a bar as low as the Hold button and as wide as the three buttons below it, level with Hold, with the gap to the arrows kept
-  - Question: where does the bar go when Hold sits at the bottom, or when there is no Hold button (Classic, one rotate button)? Recommended: at the top of the pad as today, as low as Hold would be
-  - Question: with only one drop button (Drop or Hard Drop chosen) the pad is one row today; change that too? Recommended: no, only the layout with both drops changes
+Nothing ready to propose.
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
