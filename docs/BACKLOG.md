@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-073 | Feature | A more interesting and nicer 2 Players lobby (owner, 2026-11-23: "Vi provar 1-7", sketch first): (1) the two players face each other as cards with a brick tile of their initial and VS between; (2) rivalry: the head-to-head record of the two in the lobby; (3) the invitation (code tiles, copy, QR) large while waiting, shrinking to a small code chip once the opponent is in; (4) a large Start Match button, and for the guest a clear "Waiting for the host to start"; (5) Score Duel and Battle as two cards with a small picture and one line of rules; (6) both press Ready before the match can start; (7) faint falling bricks behind the lobby | Medium | Sketch (2026-11-23, owner) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
