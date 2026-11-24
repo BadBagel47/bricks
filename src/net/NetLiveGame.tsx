@@ -7,7 +7,6 @@ import { actionForCode } from '../input/keyboard.ts'
 import { gamepadActions } from '../input/gamepad.ts'
 import type { InputAction } from '../input/keyboard.ts'
 import { HeldInputs, repeatTiming } from '../input/repeat.ts'
-import { actionsForSwipe } from '../input/swipe.ts'
 import { actionAllowed } from '../input/drop-mode.ts'
 import { HoldBox, NextQueue, PiecePreview, Playfield, TouchControls } from '../ui/GameViews.tsx'
 import { lineClearEffect } from '../ui/board-effects.ts'
@@ -140,10 +139,12 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     }
     if (transition.events.some(event => event.type === 'linesCleared' || event.type === 'gameOver')) setAnnouncement(transition.state.status === 'gameOver' ? 'Game over.' : `${transition.state.score} points. ${transition.state.lines} lines.`)
   }
-  function apply(action: GameAction) {
-    if (controlsBlocked.current || action === 'pause' || action === 'resume' || !actionAllowed(action, personal.dropMode)) return
-    if (battleGame) { commit(battleGame.advanceTo(clock.frame(performance.now()))); commit(battleGame.action(action)) }
-    else commit(dispatch(current.current, action))
+  /** Returns true when the piece locked (B-044: a swipe then stops). */
+  function apply(action: GameAction): boolean {
+    if (controlsBlocked.current || action === 'pause' || action === 'resume' || !actionAllowed(action, personal.dropMode)) return false
+    const transitions = battleGame ? [battleGame.advanceTo(clock.frame(performance.now())), battleGame.action(action)] : [dispatch(current.current, action)]
+    transitions.forEach(commit)
+    return transitions.some(transition => transition.events.some(event => event.type === 'locked'))
   }
   const applyRef = useRef(apply)
   const commitRef = useRef(commit)
@@ -356,7 +357,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
         {battleGame && <div className="incoming-meter" role="img" aria-label={`Incoming garbage: ${pending} ${pending === 1 ? 'row' : 'rows'}`}><span style={{ height: `${Math.min(pending, 20) * 5}%` }} /></div>}
         <section className="own-board" aria-label="Your game">
           <h2 className="visually-hidden">{round.ownName}</h2>
-          <Playfield game={game} ghost={round.settings.rules === 'modern' && !finished} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe' && !finished} onSwipe={(from, to, board) => actionsForSwipe(from, to, board).forEach(action => apply(action))} />
+          <Playfield game={game} ghost={round.settings.rules === 'modern' && !finished} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe' && !finished} onSwipe={apply} />
           <dl className="live-stats visually-hidden"><div><dt>Score</dt><dd>{game.score.toLocaleString()}</dd></div><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
           <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? 'Game over' : 'Playing'}</p>
         </section>

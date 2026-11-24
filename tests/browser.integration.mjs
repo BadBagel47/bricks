@@ -315,10 +315,22 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   const board = await page.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).boundingBox()
   const initial = await minX(page)
   const point = { x: board.x + board.width / 2, y: board.y + board.height / 2 }
+  // B-044: a slow drag moves the piece while the finger is still down, one column per cell.
+  const cell = board.width / 10
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - 50, y: point.y }] })
+  for (let step = 1; step <= 8; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - cell * 1.3 * step / 8, y: point.y }] })
+    await page.waitForTimeout(30)
+  }
+  assert.equal(await minX(page), initial - 1, 'the piece moved before the finger was lifted')
+  await page.waitForTimeout(150)
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  assert.equal(await minX(page), initial - 1)
+  assert.equal(await minX(page), initial - 1, 'a slow release adds nothing')
+  // A quick flick sends it to the wall.
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  for (let step = 1; step <= 3; step++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - cell * 0.8 * step, y: point.y }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  assert.equal(await minX(page), 0, 'a flick goes all the way')
 })
 
 test('a new game clears keys held during the previous Game Over', async () => {

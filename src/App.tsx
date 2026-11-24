@@ -12,7 +12,6 @@ import type { InputAction, KeyboardBindings, KeySlot } from './input/keyboard.ts
 import { DEFAULT_GAMEPAD_BINDINGS, gamepadActions, gamepadButtonLabel, parseGamepadBindings, remapGamepadButton } from './input/gamepad.ts'
 import type { GamepadBindings } from './input/gamepad.ts'
 import { HeldInputs, repeatTiming } from './input/repeat.ts'
-import { actionsForSwipe } from './input/swipe.ts'
 import { actionAllowed, hardDropAllowed, softDropAllowed } from './input/drop-mode.ts'
 import { HoldBox, NextQueue, Playfield, PiecePreview, TouchControls, TouchPreview } from './ui/GameViews.tsx'
 import { LayoutEditor } from './ui/LayoutEditor.tsx'
@@ -285,10 +284,12 @@ function App() {
     }
   }
 
-  function apply(action: GameAction) {
-    if (!actionAllowed(action, personal.dropMode)) return
+  /** Returns true when the piece locked (B-044: a swipe then stops). */
+  function apply(action: GameAction): boolean {
+    if (!actionAllowed(action, personal.dropMode)) return false
     const transition = dispatch(gameRef.current, action)
     commitGame(transition.state, transition.events)
+    return transition.events.some(event => event.type === 'locked')
   }
 
   function savePersonal(next: PersonalSettings) {
@@ -642,7 +643,7 @@ function App() {
         <div className={levelUp ? 'level-up' : undefined} key={`level-${levelUp}`}><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
         <div><span>Lines</span><strong>{game.lines}</strong></div>
       </aside>
-      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={(start, end, board) => actionsForSwipe(start, end, board).forEach(apply)} />
+      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={apply} />
       <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
     </section>
     {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={72} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} custom={personal.customLayout} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={game.status === 'playing'} apply={apply} />}

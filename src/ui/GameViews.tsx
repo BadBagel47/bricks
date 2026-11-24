@@ -10,20 +10,34 @@ import type { BlockColors } from './level-palettes.ts'
 import { previewShape } from './piece-preview.ts'
 import type { ClearEffect } from './board-effects.ts'
 import { hardDropAllowed, softDropAllowed } from '../input/drop-mode.ts'
+import { SwipeTracker } from '../input/swipe.ts'
 import type { DropMode } from '../input/drop-mode.ts'
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-interface SwipePoint { readonly x: number; readonly y: number }
 
 function blockVars(type: PieceType | 'G', level: number, colors: BlockColors): CSSProperties {
   const style = blockStyle(type, level, colors)
   return { '--cell-fill': style.fill, '--cell-ring': style.ring ?? 'transparent', '--cell-color': style.ring ?? style.fill } as CSSProperties
 }
 
-export function Playfield({ game, swipeMode, onSwipe, ghost = false, colors = 'level', clear = null, thump = 0 }: { game: Pick<GameState, 'board' | 'active' | 'level'>; swipeMode: boolean; onSwipe: (start: SwipePoint, end: SwipePoint, board: { left: number; width: number }) => void; ghost?: boolean; colors?: BlockColors; clear?: ClearEffect | null; thump?: number }) {
+export function Playfield({ game, swipeMode, onSwipe, ghost = false, colors = 'level', clear = null, thump = 0 }: { game: Pick<GameState, 'board' | 'active' | 'level'>; swipeMode: boolean; onSwipe: (action: GameAction) => boolean | void; ghost?: boolean; colors?: BlockColors; clear?: ClearEffect | null; thump?: number }) {
   const cells: Cell[] = game.board.flatMap((row) => [...row])
   const ghosts = new Set<number>()
-  const swipeStart = useRef<SwipePoint | null>(null)
+  // B-044: the piece follows the finger; `onSwipe` returns true once the piece has locked.
+  const swipe = useRef<{ tracker: SwipeTracker; pointer: number } | null>(null)
+  const swipePiece = useRef(game.active)
+  useEffect(() => {
+    const before = swipePiece.current
+    swipePiece.current = game.active
+    // A new piece (another type, or back at the top) ends the swipe for the old one (B-044 Q2).
+    if (swipe.current && before && (!game.active || game.active.type !== before.type || game.active.y < before.y)) swipe.current.tracker.stop()
+  }, [game.active])
+  const sendSwipe = (actions: readonly GameAction[]) => {
+    for (const action of actions) {
+      if (swipe.current?.tracker.done) return
+      if (onSwipe(action) === true) swipe.current?.tracker.stop()
+    }
+  }
   const root = useRef<HTMLDivElement>(null)
   const activeCells = new Set<number>()
   if (game.active) {
@@ -55,9 +69,22 @@ export function Playfield({ game, swipeMode, onSwipe, ghost = false, colors = 'l
   }, [thump])
   const ghostStyle = game.active ? blockVars(game.active.type, game.level, colors) : undefined
   return <div ref={root} className={`playfield${swipeMode ? ' swipe-active' : ''}`} role="img" aria-label="Game board, 10 columns by 20 rows"
-    onPointerDown={(event) => { if (swipeMode && event.pointerType !== 'mouse') { swipeStart.current = { x: event.clientX, y: event.clientY }; event.currentTarget.setPointerCapture(event.pointerId) } }}
-    onPointerUp={(event) => { if (!swipeMode || !swipeStart.current) return; const rect = event.currentTarget.getBoundingClientRect(); onSwipe(swipeStart.current, { x: event.clientX, y: event.clientY }, { left: rect.left, width: rect.width }); swipeStart.current = null }}
-    onPointerCancel={() => { swipeStart.current = null }}>
+    onPointerDown={(event) => {
+      if (!swipeMode || event.pointerType === 'mouse' || swipe.current) return
+      const rect = event.currentTarget.getBoundingClientRect()
+      swipe.current = { tracker: new SwipeTracker({ x: event.clientX, y: event.clientY }, event.timeStamp, { left: rect.left, width: rect.width }), pointer: event.pointerId }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }}
+    onPointerMove={(event) => { if (swipe.current?.pointer === event.pointerId) sendSwipe(swipe.current.tracker.move({ x: event.clientX, y: event.clientY }, event.timeStamp)) }}
+    onPointerUp={(event) => {
+      const current = swipe.current
+      if (current?.pointer !== event.pointerId) return
+      const actions = current.tracker.end({ x: event.clientX, y: event.clientY }, event.timeStamp)
+      // The tracker is done after `end`; send its last actions as if it were still running.
+      swipe.current = null
+      for (const action of actions) if (onSwipe(action) === true) break
+    }}
+    onPointerCancel={(event) => { if (swipe.current?.pointer === event.pointerId) swipe.current = null }}>
     {cells.map((type, index) => type
       ? <div className="board-cell filled" key={index} style={blockVars(type, game.level, colors)} />
       : <div className={`board-cell${ghosts.has(index) ? ' ghost' : ''}`} key={index} style={ghosts.has(index) ? ghostStyle : undefined} />)}
@@ -97,7 +124,7 @@ export function TouchControls({ method, buttonSize, leftHanded, dropMode, enable
   const holdInRotate = Boolean(hold) && two
   const padHold = holdInRotate ? false : hold
   return <section className={`touch-controls${leftHanded ? ' left-handed' : ''}${method === 'dpad' ? ' touch-split' : ''}${single ? ' single-drop' : ''}${method === 'dpad' && holdInRotate ? ' hold-in-rotate' : ''}${method === 'dpad' && custom ? ' touch-custom' : ''}`} style={{ '--preferred-touch-size': `${buttonSize}px`, '--touch-count': count } as CSSProperties} aria-label="Touch controls">
-    {method === 'swipe' ? <p className="swipe-instructions">Tap the left half to rotate ↺ and the right half to rotate ↻ · Swipe left/right to move{softDropAllowed(dropMode) ? ' · Swipe down to soft drop' : ''}{hardDropAllowed(dropMode) ? ' · Swipe up to hard drop' : ''}</p>
+    {method === 'swipe' ? <p className="swipe-instructions">Tap the left half to rotate ↺ and the right half to rotate ↻ · Drag left/right to move, flick to go all the way{softDropAllowed(dropMode) ? ' · Drag down to soft drop' : ''}{hardDropAllowed(dropMode) ? ' · Flick down or swipe up to hard drop' : ''}</p>
       : <>
         {single ? <div className={`touch-pad single${padHold ? ' with-hold' : ''}`} style={placeStyle(custom?.pad)}>{left}{down || drop}{right}{padHold}</div> : <div className="touch-pad" style={placeStyle(custom?.pad)}>{drop}{left}{down}{right}{padHold}</div>}
         <div className={`touch-rotate${two ? ' two' : ''}${holdInRotate ? ` with-hold hold-${holdPlacement}` : ''}`} style={placeStyle(custom?.rotate)}>{ccw}{cw}{holdInRotate && hold}</div>
