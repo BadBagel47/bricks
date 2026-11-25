@@ -32,14 +32,13 @@ afterEach(async () => {
 })
 after(async () => { await browser?.close(); server?.kill('SIGTERM') })
 
-async function open({ viewport = { width: 1280, height: 800 }, personal = {}, singlePlayer = {} } = {}) {
-  const context = await browser.newContext({ viewport, hasTouch: true })
+async function open({ viewport = { width: 1280, height: 800 }, personal = {}, singlePlayer = {}, mobile = false, touch = true } = {}) {
+  const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: mobile })
   contexts.push(context)
   // Gameplay regression tests use an explicitly open admission response when
   // the production build has an operating origin. Access behavior has its own
   // real HTTP/browser suite; never contact a live backend from these checks.
   const admissionHeaders = { 'Access-Control-Allow-Origin': baseURL, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Request', 'Content-Type': 'application/json' }
-  await context.route('**/api/play/solo', route => route.fulfill({ status: 200, headers: admissionHeaders, body: '{"allowed":true}' }))
   await context.route('**/api/access', route => route.fulfill({ status: 200, headers: admissionHeaders, body: JSON.stringify({ config: { version: 1, revision: 1, single: { mode: 'on', expiresAt: null }, multi: { mode: 'on', expiresAt: null } }, serverTime: Date.now() }) }))
   await context.addInitScript(({ personal, singlePlayer }) => {
     // Deterministic piece stream, simulated controller hardware, and real Web Audio instrumentation.
@@ -223,16 +222,32 @@ test('keyboard shortcuts work without making the game board focusable', async ()
 test('settings and mappings survive reload; leaving capture does not intercept gameplay', async () => {
   const page = await open()
   await settings(page)
-  await page.getByLabel('Hard Drop', { exact: true }).uncheck()
-  await page.getByLabel('Hold Piece', { exact: true }).check()
+  await page.getByRole('radio', { name: 'Drop', exact: true }).click()
+  // F-060: the Hold button's place (test choice) shows with Split, two rotate buttons and Hold on.
+  await page.getByRole('radiogroup', { name: 'Hold button' }).getByRole('radio', { name: 'Top', exact: true }).click()
+  await page.locator('.touch-preview .touch-rotate.hold-top .touch-hold').waitFor()
+  // F-056: key repeat choices are kept.
+  await page.getByRole('radiogroup', { name: 'Repeat delay' }).getByRole('radio', { name: 'Short', exact: true }).click()
+  await page.getByRole('radiogroup', { name: 'Repeat speed' }).getByRole('radio', { name: 'Fast', exact: true }).click()
+  // F-046: Custom starts from Modern; turning one rule off is kept.
+  await page.getByRole('radio', { name: 'Custom', exact: true }).click()
+  await page.getByLabel('Ghost piece', { exact: true }).uncheck()
   for (let step = 0; step < 4; step++) await page.getByRole('button', { name: 'Raise starting level', exact: true }).click()
   const left = page.locator('.binding-row').filter({ hasText: 'Move left' }).first()
-  await left.getByRole('button').click(); await page.keyboard.press('a')
+  await left.getByRole('button').first().click(); await page.keyboard.press('a')
   await page.reload(); await settings(page)
-  assert.equal(await page.getByLabel('Hard Drop', { exact: true }).isChecked(), false)
-  assert.equal(await page.getByLabel('Hold Piece', { exact: true }).isChecked(), true)
+  assert.equal(await page.getByRole('radio', { name: 'Drop', exact: true }).getAttribute('aria-checked'), 'true')
+  assert.equal(await page.getByRole('radio', { name: 'Custom', exact: true }).getAttribute('aria-checked'), 'true')
+  assert.equal(await page.getByLabel('Ghost piece', { exact: true }).isChecked(), false)
+  assert.equal(await page.getByLabel('Hold', { exact: true }).isChecked(), true)
   assert.equal(await page.getByLabel('Starting Level', { exact: true }).textContent(), '04')
-  await page.locator('.binding-row').filter({ hasText: 'Soft drop' }).first().getByRole('button').click()
+  assert.equal(await page.getByRole('radiogroup', { name: 'Hold button' }).getByRole('radio', { name: 'Top', exact: true }).getAttribute('aria-checked'), 'true')
+  assert.equal(await page.getByRole('radiogroup', { name: 'Repeat delay' }).getByRole('radio', { name: 'Short', exact: true }).getAttribute('aria-checked'), 'true')
+  assert.equal(await page.getByRole('radiogroup', { name: 'Repeat speed' }).getByRole('radio', { name: 'Fast', exact: true }).getAttribute('aria-checked'), 'true')
+  await page.getByRole('radio', { name: 'One', exact: true }).click()
+  assert.equal(await page.getByRole('radiogroup', { name: 'Hold button' }).count(), 0, 'with one rotate button Hold stays in the pad')
+  await page.getByRole('radio', { name: 'Two', exact: true }).click()
+  await page.locator('.binding-row').filter({ hasText: 'Soft drop' }).first().getByRole('button').first().click()
   await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
   await start(page)
   const initial = await minX(page)
@@ -299,10 +314,22 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   const board = await page.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).boundingBox()
   const initial = await minX(page)
   const point = { x: board.x + board.width / 2, y: board.y + board.height / 2 }
+  // B-044: a slow drag moves the piece while the finger is still down, one column per cell.
+  const cell = board.width / 10
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - 50, y: point.y }] })
+  for (let step = 1; step <= 8; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - cell * 1.3 * step / 8, y: point.y }] })
+    await page.waitForTimeout(30)
+  }
+  assert.equal(await minX(page), initial - 1, 'the piece moved before the finger was lifted')
+  await page.waitForTimeout(150)
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  assert.equal(await minX(page), initial - 1)
+  assert.equal(await minX(page), initial - 1, 'a slow release adds nothing')
+  // A quick flick sends it to the wall.
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  for (let step = 1; step <= 3; step++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - cell * 0.8 * step, y: point.y }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  assert.equal(await minX(page), 0, 'a flick goes all the way')
 })
 
 test('a new game clears keys held during the previous Game Over', async () => {
@@ -315,7 +342,10 @@ test('a new game clears keys held during the previous Game Over', async () => {
   await page.waitForTimeout(100)
   assert.equal(await page.getByRole('dialog', { name: 'Game over' }).count(), 1)
   await page.waitForTimeout(700)
-  await page.getByRole('button', { name: 'Play Again', exact: true }).click()
+  // F-066 (owner, 2026-11-21): a new Space press after a moment chooses the highlighted Play Again;
+  // a held (repeating) key never does (B-014).
+  await page.keyboard.down('Space'); await page.keyboard.down('Space') // the second one is a repeat
+  await page.keyboard.up('Space')
   await page.waitForTimeout(300)
   assert.equal(await minX(page), 3)
   await page.keyboard.up('ArrowRight')
@@ -375,15 +405,16 @@ test('leaving Game Over cancels the remaining effect notes before returning to t
     window.__audio.menuToneCount = window.__audio.tones
   }, { capture: true, once: true }))
   await exit.click()
-  await page.getByRole('heading', { name: 'Make room for one more.' }).waitFor()
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   await page.waitForTimeout(500)
   assert.equal(await page.evaluate(() => window.__audio.activeTones), 0)
   assert.equal(await page.evaluate(() => window.__audio.tones), await page.evaluate(() => window.__audio.menuToneCount))
 })
 
-for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 667 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 800, height: 600 }]) {
-  test(`layout ${viewport.width} × ${viewport.height}: complete board and largest touch controls fit`, async () => {
-    const page = await open({ viewport, personal: { touchButtonSize: 72 }, singlePlayer: { holdEnabled: true } })
+// F-060: Split is checked with both Hold placements under test (below the orange rotate button, top corner).
+for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 667 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 800, height: 600 }]) for (const holdPlacement of ['bottom', 'top']) {
+  test(`layout ${viewport.width} × ${viewport.height}, Hold ${holdPlacement}: complete board and largest touch controls fit`, async () => {
+    const page = await open({ viewport, personal: { touchButtonSize: 72, holdPlacement, holdPlacementVersion: 2 }, singlePlayer: { holdEnabled: true } })
     await start(page)
     const dimensions = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, scrollHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth }))
     assert.ok(dimensions.scrollHeight <= dimensions.height + 1, JSON.stringify(dimensions))
@@ -392,18 +423,284 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 667 
     assert.ok(board.y >= 0 && board.y + board.height <= viewport.height)
     const controls = page.getByRole('region', { name: 'Touch controls' })
     if (await controls.isVisible()) {
-      const controlBox = await controls.boundingBox()
-      assert.ok(controlBox.y >= board.y + board.height)
+      // Below the board, or (Split on short landscape screens, F-041) beside it.
+      const boxes = []
       for (const button of await controls.getByRole('button').all()) {
         const box = await button.boundingBox()
-        assert.ok(box.width >= 44 && box.height >= 44)
+        for (const other of boxes) assert.ok(box.x >= other.x + other.width || other.x >= box.x + box.width || box.y >= other.y + other.height || other.y >= box.y + box.height, `two touch buttons overlap: ${JSON.stringify([box, other])}`)
+        boxes.push(box)
+        const least = 44
+        assert.ok(box.width >= least && box.height >= least, `a touch button is too small: ${JSON.stringify(box)}`)
+        assert.ok(box.y >= board.y + board.height || box.x + box.width <= board.x || box.x >= board.x + board.width, `a touch button overlaps the board: ${JSON.stringify(box)}`)
         assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height)
       }
+    }
+    if (viewport.width < viewport.height) {
+      // F-060: Hold sits with the rotate buttons; F-063: the top bar follows the columns below it.
+      const hold = await controls.getByRole('button', { name: 'Hold', exact: true }).boundingBox()
+      const rotate = await controls.getByRole('button', { name: 'Rotate clockwise', exact: true }).boundingBox()
+      if (holdPlacement === 'bottom') assert.ok(Math.abs(hold.x + hold.width / 2 - rotate.x - rotate.width / 2) <= 1 && hold.y >= rotate.y + rotate.height, 'Hold is centred below the orange rotate button')
+      else assert.ok(hold.x + hold.width <= rotate.x && hold.y <= rotate.y + 1, 'Hold is in the top corner beside the orange rotate button')
+      // F-072: Hard Drop is a bar as low as Hold and as wide as the three buttons below it; level with Hold at the top.
+      const drop = await controls.getByRole('button', { name: 'Hard drop', exact: true }).boundingBox()
+      const left = await controls.getByRole('button', { name: 'Move left', exact: true }).boundingBox()
+      const right = await controls.getByRole('button', { name: 'Move right', exact: true }).boundingBox()
+      assert.ok(Math.abs(drop.height - hold.height) <= 1 && Math.abs(drop.x - left.x) <= 1 && Math.abs(drop.x + drop.width - right.x - right.width) <= 1, `Hard Drop bar: ${JSON.stringify({ drop, hold, left, right })}`)
+      if (holdPlacement === 'top') assert.ok(Math.abs(drop.y - hold.y) <= 1, 'the bar is level with Hold')
+      const logo = await page.locator('.game-topbar>.brand').boundingBox()
+      const pause = await page.getByRole('button', { name: 'Pause', exact: true }).boundingBox()
+      const side = await page.locator('.next-panel').boundingBox()
+      assert.ok(Math.abs(logo.x + logo.width / 2 - board.x - board.width / 2) <= 1.5, 'the logo is centred over the board')
+      assert.ok(logo.x >= board.x - 1 && logo.x + logo.width <= board.x + board.width + 1, 'the logo fits over the board')
+      assert.ok(Math.abs(pause.x - side.x) <= 1 && Math.abs(pause.width - side.width) <= 1, 'Pause is as wide as the side column, above it')
     }
     await checkGameTabCycle(page)
     if (process.env.BRICKS_SCREENSHOT_DIR) {
       mkdirSync(process.env.BRICKS_SCREENSHOT_DIR, { recursive: true })
-      await page.screenshot({ path: `${process.env.BRICKS_SCREENSHOT_DIR}/${viewport.width}x${viewport.height}.png` })
+      await page.screenshot({ path: `${process.env.BRICKS_SCREENSHOT_DIR}/${viewport.width}x${viewport.height}-${holdPlacement}.png` })
     }
+  })
+}
+
+// B-039: touch screens wider than 900 px without a mouse (iPad in landscape) get the touch controls
+// and Pause beside or below the board; a computer with a mouse keeps them hidden.
+for (const mobileControlMethod of ['dpad', 'swipe']) {
+  test(`B-039: iPad in landscape, ${mobileControlMethod}: touch controls and Pause fit beside or below the board`, async () => {
+    const viewport = { width: 1180, height: 820 }
+    const page = await open({ viewport, mobile: true, personal: { mobileControlMethod } })
+    await start(page)
+    const controls = page.getByRole('region', { name: 'Touch controls' })
+    assert.equal(await controls.isVisible(), true)
+    assert.equal(await page.getByRole('button', { name: 'Pause', exact: true }).isVisible(), true)
+    const board = await page.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).boundingBox()
+    const dimensions = await page.evaluate(() => ({ scrollHeight: document.documentElement.scrollHeight, height: innerHeight }))
+    assert.ok(dimensions.scrollHeight <= dimensions.height + 1, JSON.stringify(dimensions))
+    for (const button of await controls.getByRole('button').all()) {
+      const box = await button.boundingBox()
+      assert.ok(box.width >= 44 && box.height >= 44, `a touch button is too small: ${JSON.stringify(box)}`)
+      assert.ok(box.y >= board.y + board.height || box.x + box.width <= board.x || box.x >= board.x + board.width, `a touch button overlaps the board: ${JSON.stringify(box)}`)
+      assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height)
+    }
+  })
+}
+test('B-039: a computer with a mouse keeps the touch controls hidden', async () => {
+  const page = await open({ touch: false })
+  await start(page)
+  assert.equal(await page.getByRole('region', { name: 'Touch controls' }).isVisible(), false)
+})
+
+// F-061: the player's own layout: drag a button group, resize one, set the board height, use it
+// in the game (the moved buttons still work), and Reset returns to the standard layout.
+test('F-061: own touch layout is edited, used in the game and reset', async () => {
+  const viewport = { width: 390, height: 844 }
+  const page = await open({ viewport, mobile: true })
+  await start(page)
+  const groups = () => page.evaluate(() => Object.fromEntries(['.touch-pad', '.touch-rotate', '.playfield'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return [s, { x: b.left, y: b.top, w: b.width, h: b.height }] })))
+  const standard = await groups()
+  await mainMenu(page)
+  await settings(page)
+  await page.getByRole('button', { name: 'Edit layout', exact: true }).click()
+  const frames = page.getByRole('group', { name: /drag to move/ })
+  await frames.nth(1).waitFor()
+  await page.waitForTimeout(400) // the frames animate in
+  const rotate = await frames.nth(1).boundingBox()
+  await page.mouse.move(rotate.x + rotate.width / 2, rotate.y + rotate.height / 2)
+  await page.mouse.down(); await page.mouse.move(rotate.x + rotate.width / 2 - 40, rotate.y + rotate.height / 2 - 80, { steps: 6 }); await page.mouse.up()
+  const pad = await frames.nth(0).boundingBox()
+  await page.mouse.move(pad.x + pad.width - 2, pad.y + pad.height - 2)
+  await page.mouse.down(); await page.mouse.move(pad.x + pad.width + 30, pad.y + pad.height + 10, { steps: 6 }); await page.mouse.up()
+  await page.getByLabel('Board height', { exact: true }).fill('80')
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
+  await start(page)
+  const custom = await groups()
+  assert.ok(custom['.touch-rotate'].y < standard['.touch-rotate'].y - 60 && custom['.touch-rotate'].x < standard['.touch-rotate'].x - 25, `the rotate buttons moved: ${JSON.stringify([standard, custom])}`)
+  assert.ok(custom['.touch-pad'].w > standard['.touch-pad'].w, 'the pad grew')
+  assert.ok(Math.abs(custom['.playfield'].w - standard['.playfield'].w * 0.8) <= 2, 'the board is 80 % of its standard size')
+  const dimensions = await page.evaluate(() => ({ scrollHeight: document.documentElement.scrollHeight, height: innerHeight }))
+  assert.ok(dimensions.scrollHeight <= dimensions.height + 1, JSON.stringify(dimensions))
+  // A moved button still works: rotating changes the piece's cells.
+  const before = await cells(page)
+  const button = await page.getByRole('region', { name: 'Touch controls' }).getByRole('button', { name: 'Rotate clockwise', exact: true }).boundingBox()
+  await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2)
+  await page.waitForTimeout(100)
+  assert.notDeepEqual(await cells(page), before)
+  await mainMenu(page)
+  await settings(page)
+  await page.getByRole('button', { name: 'Edit layout', exact: true }).click()
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.personal.v1')).customLayout), null)
+  await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
+  await start(page)
+  const reset = await groups()
+  for (const key of Object.keys(standard)) for (const p of ['x', 'y', 'w', 'h']) assert.ok(Math.abs(reset[key][p] - standard[key][p]) <= 1, `${key} is back in its standard place`)
+})
+
+// B-040: after a new version is published, an older open page cannot load the 2 Players files.
+test('B-040: a missing 2 Players file reloads once and opens 2 Players; if it stays missing a message shows', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 }, mobile: true })
+  let missing = 1
+  await page.context().route(/assets\/(NetMultiplayer|MultiplayerScreen)-.*\.js$/, route => missing-- > 0 ? route.fulfill({ status: 404, body: 'Not found' }) : route.continue())
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('heading', { name: '2 Players', exact: true }).waitFor({ timeout: 15000 })
+  assert.ok(await page.evaluate(() => document.getElementById('root').children.length > 0), 'not a black screen')
+  // Still missing after the reload: a message with Try again and Main menu.
+  const page2 = await open({ viewport: { width: 390, height: 844 }, mobile: true })
+  await page2.context().route(/assets\/(NetMultiplayer|MultiplayerScreen)-.*\.js$/, route => route.fulfill({ status: 404, body: 'Not found' }))
+  await page2.getByRole('button', { name: '2 Players', exact: true }).click()
+  const alert = page2.getByRole('alert')
+  await alert.getByRole('heading', { name: 'Could not load 2 Players', exact: true }).waitFor({ timeout: 15000 })
+  assert.equal(await alert.getByRole('button', { name: 'Try again', exact: true }).isVisible(), true)
+  await alert.getByRole('button', { name: 'Main menu', exact: true }).click()
+  await page2.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  errors.splice(0) // the missing files and the 2 Players backends (not running here) report errors by design
+})
+
+// F-065: ↑ also rotates and Shift also holds by default; a second key can be set and removed.
+test('F-065: second keys: Up rotates, Shift holds, a chosen second key works and can be removed', async () => {
+  const page = await open({ singlePlayer: { holdEnabled: true } })
+  await start(page)
+  const before = await cells(page)
+  await page.keyboard.press('ArrowUp')
+  assert.notDeepEqual(await cells(page), before, '↑ rotates')
+  const held = await page.locator('.hold-box .piece-preview').count()
+  await page.keyboard.press('ShiftRight')
+  assert.equal(await page.locator('.hold-box .piece-preview').count(), held + 1, 'Shift holds (either Shift)')
+  await mainMenu(page)
+  await settings(page)
+  const row = page.locator('.binding-row').filter({ hasText: 'Move left' }).first()
+  await row.getByRole('button', { name: 'Move left, second key: none' }).click()
+  await page.keyboard.press('KeyA')
+  await row.getByRole('button', { name: 'Move left, second key: A' }).waitFor()
+  // A key that is already in use is refused with a message.
+  await page.locator('.binding-row').filter({ hasText: 'Move right' }).first().getByRole('button', { name: 'Move right, second key: none' }).click()
+  await page.keyboard.press('KeyA')
+  await page.getByText('A is already assigned to move left', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.reload(); await settings(page)
+  await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
+  await start(page)
+  const x = await minX(page)
+  await page.keyboard.press('KeyA')
+  assert.equal(await minX(page), x - 1, 'the second key moves left')
+  await mainMenu(page)
+  await settings(page)
+  await page.getByRole('button', { name: 'Remove the second key for move left' }).click()
+  await page.locator('.binding-row').filter({ hasText: 'Move left' }).first().getByRole('button', { name: 'Move left, second key: none' }).waitFor()
+})
+
+// F-068: a computer without a touch screen never shows the touch controls or the touch-only settings.
+test('F-068: no touch screen: no touch controls in a narrow window, no touch-only settings', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 }, touch: false })
+  await start(page)
+  assert.equal(await page.getByRole('region', { name: 'Touch controls' }).isVisible(), false)
+  assert.equal(await page.getByRole('button', { name: 'Pause', exact: true }).isVisible(), true, 'Pause stays for the mouse')
+  await mainMenu(page)
+  await settings(page)
+  await page.getByRole('radiogroup', { name: 'Drop' }).waitFor() // the Settings view is shown
+  assert.equal(await page.getByRole('radiogroup', { name: 'Touch controls' }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Edit layout', exact: true }).count(), 0)
+  assert.equal(await page.getByLabel('Left-handed layout', { exact: true }).count(), 0)
+  assert.equal(await page.getByRole('radiogroup', { name: 'Drop' }).count(), 1, 'Drop also applies to the keyboard')
+  assert.equal(await page.getByRole('radiogroup', { name: 'Repeat delay' }).count(), 1)
+})
+
+// F-066: the arrow keys move the yellow highlight; Enter and Space choose; Resume is last in the pause dialog.
+test('F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over', async () => {
+  const page = await open()
+  const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.textContent.trim()))
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  assert.deepEqual(await selected(), ['1 Player'])
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['High Scores'])
+  // F-071: the loop continues through fullscreen and Settings back to 1 Player.
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['1 Player'], 'the highlight wraps around')
+  await page.keyboard.press('Space')
+  await page.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).waitFor()
+  await page.keyboard.press('KeyP')
+  const pause = page.getByRole('dialog', { name: 'Paused' })
+  await pause.waitFor()
+  const buttons = await pause.getByRole('button').allTextContents()
+  assert.equal(buttons.at(-1), 'Resume', 'Resume is at the bottom')
+  assert.deepEqual(await selected(), ['Resume'])
+  await page.keyboard.press('Enter')
+  await pause.waitFor({ state: 'detached' })
+  await finish(page)
+  assert.deepEqual(await selected(), ['Play Again'])
+  await page.keyboard.press('Space') // right after the game ended: ignored
+  assert.equal(await page.getByRole('dialog', { name: 'Game over' }).count(), 1)
+  await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['Main Menu'])
+  await page.waitForTimeout(800)
+  await page.keyboard.press('Space')
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+})
+
+// F-070: Shift-click on Settings shows every setting for that visit; changes there are saved.
+// F-071: the arrows reach fullscreen and Settings on the start screen, and work in Settings.
+test('F-070, F-071: Shift-click shows all settings; arrow keys on the start screen and in Settings', async () => {
+  const page = await open({ viewport: { width: 1280, height: 800 }, touch: false })
+  const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.getAttribute('aria-label') ?? e.textContent.trim()))
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  await page.keyboard.press('ArrowUp')
+  assert.deepEqual(await selected(), ['Open personal settings'], 'up from 1 Player reaches Settings')
+  await page.keyboard.press('ArrowUp')
+  assert.match((await selected())[0], /fullscreen/i)
+  await page.keyboard.press('ArrowUp')
+  assert.deepEqual(await selected(), ['High Scores'])
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')
+  assert.deepEqual(await selected(), ['Open personal settings'])
+  await page.keyboard.down('Shift'); await page.keyboard.press('Enter'); await page.keyboard.up('Shift')
+  await page.getByText('Showing all settings', { exact: true }).waitFor()
+  await page.getByRole('radiogroup', { name: 'Touch controls' }).waitFor()
+  // Arrow keys: down to the Rules choice, then right changes it.
+  const focusedText = () => page.evaluate(() => document.activeElement?.textContent ?? '')
+  for (let i = 0; i < 30 && (await focusedText()) !== 'Modern'; i++) await page.keyboard.press('ArrowDown')
+  assert.equal(await focusedText(), 'Modern', 'Rules is reached with down')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getByRole('radio', { name: 'Custom', exact: true }).getAttribute('aria-checked'), 'true', 'right changes the choice')
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await page.getByRole('radio', { name: 'Modern', exact: true }).getAttribute('aria-checked'), 'true')
+  // A switch: down to Music, left turns it off, right on.
+  for (let i = 0; i < 30 && !(await page.evaluate(() => document.activeElement?.closest('.toggle-row')?.textContent === 'Music')); i++) await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await page.getByLabel('Music', { exact: true }).isChecked(), false)
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getByLabel('Music', { exact: true }).isChecked(), true)
+  // A hidden setting changed while all are shown is saved.
+  await page.getByRole('radio', { name: 'Swipe', exact: true }).click()
+  await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
+  await page.getByRole('button', { name: 'Open personal settings' }).click()
+  await page.getByRole('radiogroup', { name: 'Drop' }).waitFor()
+  assert.equal(await page.getByText('Showing all settings', { exact: true }).count(), 0, 'only for that visit')
+  assert.equal(await page.getByRole('radiogroup', { name: 'Touch controls' }).count(), 0)
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.personal.v1')).mobileControlMethod), 'swipe')
+})
+
+// B-042: the player name field does not look like a login field to password managers.
+test('B-042: the player name field is marked as not a login field', async () => {
+  const page = await open()
+  await settings(page)
+  const field = page.getByLabel('Player name', { exact: true })
+  await field.waitFor()
+  assert.deepEqual(await field.evaluate((el) => [el.id, el.getAttribute('autocomplete'), el.hasAttribute('data-1p-ignore'), el.getAttribute('data-lpignore'), el.getAttribute('data-bwignore')]), ['settings-player-name', 'off', true, 'true', 'true'])
+  assert.equal(await page.locator('#username').count(), 0)
+})
+
+// B-043: the start screen headline is as wide as the logo and on one line, at every window size.
+for (const viewport of [{ width: 420, height: 900 }, { width: 1280, height: 800 }, { width: 820, height: 1180 }]) {
+  test(`B-043: headline as wide as the logo, one line, ${viewport.width} × ${viewport.height}`, async () => {
+    const page = await open({ viewport })
+    const heading = page.getByRole('heading', { name: 'Make room for one more', exact: true })
+    await heading.waitFor()
+    const m = await heading.evaluate((h) => {
+      const range = document.createRange(); range.selectNodeContents(h)
+      const text = range.getBoundingClientRect(), logo = document.querySelector('.hero-copy .brand-hero').getBoundingClientRect()
+      return { text: text.width, height: text.height, logo: logo.width, fontSize: parseFloat(getComputedStyle(h).fontSize) }
+    })
+    assert.ok(Math.abs(m.text - m.logo) <= 2, `as wide as the logo: ${JSON.stringify(m)}`)
+    assert.ok(m.height < m.fontSize * 1.6, `one line: ${JSON.stringify(m)}`)
   })
 }

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { archiveOwner, battleHighscores, duelHighscores, headToHead, OWNER_STORAGE_KEY, readResults, RESULT_STORAGE_KEY, RESULTS_CHANGED } from './results.ts'
 import type { MatchResult } from './results.ts'
 import './results.css'
+import { useChoiceKeys } from '../ui/choice-keys.ts'
 
 const OUTCOME_LABEL = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const
 
@@ -41,13 +42,16 @@ export function MultiplayerHighscores({ mode, onPlay, limit = 10, heading = true
   </section>
 }
 
-export function MatchResults({ result, uid, saving, saveError, actionError, busy, onRetrySave, onLobby, onMenu }: { result: MatchResult; uid: string; saving: boolean; saveError: string; actionError: string; busy: boolean; onRetrySave: () => void; onLobby: () => void; onMenu: () => void }) {
+export function MatchResults({ result, uid, saving, saveError, actionError, busy, onRetrySave, onLobby, onMenu, connection }: { result: MatchResult; uid: string; saving: boolean; saveError: string; actionError: string; busy: boolean; onRetrySave: () => void; onLobby: () => void; onMenu: () => void; connection?: string }) {
   const screen = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [archive, setArchive] = useState<MatchResult[]>([])
   const own = result.players.find(player => player.uid === uid)!
   const other = result.players.find(player => player.uid !== uid)!
   const battle = result.mode === 'battle'
+  // F-066: the arrow keys move the yellow highlight between Rematch and Main Menu; Enter or Space chooses
+  // (only a new press after a moment, so a held key from the last piece does nothing).
+  useChoiceKeys(screen, { guardMs: 700 })
   useLayoutEffect(() => {
     heading.current?.focus()
     function tab(event: KeyboardEvent) {
@@ -73,7 +77,7 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     : own.outcome === 'draw' ? 'Equal scores' : `${own.outcome === 'win' ? 'Ahead' : 'Behind'} by ${difference.toLocaleString()} points`
   const record = headToHead(archive.some(m => m.id === result.id) ? archive : [...archive, result], result.mode, own.uid, other.uid)
   const better = (a: number, b: number, higher = true) => a === b ? '' : (a > b) === higher ? 'better' : ''
-  return createPortal(<main ref={screen} className={`match-results outcome-${own.outcome}`} aria-label="Match results">
+  return createPortal(<main ref={screen} className={`match-results choices outcome-${own.outcome}`} aria-label="Match results">
     <div className="result-bar"><span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span><span className="match-chip match-room">Room <b>{result.roomCode}</b></span></div>
     <header className="result-head">
       <h1 ref={heading} tabIndex={-1}>{own.outcome === 'win' ? 'You win' : own.outcome === 'loss' ? 'You lose' : 'Draw'}</h1>
@@ -98,7 +102,8 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     {saving && <p role="status">Saving results…</p>}
     {saveError && <div role="alert" className="result-alert"><p>{saveError}</p><button className="secondary-card" onClick={onRetrySave}>Retry saving</button></div>}
     <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />
+    {connection && <p className="connection-line">{connection}</p>}
     {actionError && <p role="alert">{actionError}</p>}
-    <div className="result-actions"><button className="button button-primary" disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" disabled={busy} onClick={onMenu}>Main Menu</button></div>
+    <div className="result-actions"><button className="button button-primary" data-choice data-choice-default disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" data-choice disabled={busy} onClick={onMenu}>Main Menu</button></div>
   </main>, document.body)
 }

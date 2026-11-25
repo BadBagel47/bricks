@@ -1,4 +1,6 @@
 import { ResultCollector } from './results.ts'
+import { lineClearEffect } from '../ui/board-effects.ts'
+import type { ClearEffect } from '../ui/board-effects.ts'
 import { captureBattleCheckpoint } from './battle-checkpoint.ts'
 import { publishCheckpoint } from './checkpoint-repository.ts'
 import { MatchClock } from './match-clock.ts'
@@ -9,7 +11,7 @@ import { BattleGame, battleOutcome } from '../engine/battle.ts'
 import { battlePath, parseAttackStream, parseBattleFinish, publishBattleFinish, sendAttacks } from './battle-repository.ts'
 import type { BattleFinish } from './battle-repository.ts'
 import { scoreDuelOutcome } from './score-duel.ts'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { get, onValue, ref } from 'firebase/database'
 import type { Database } from 'firebase/database'
@@ -17,15 +19,16 @@ import { advanceGame, createGame, dispatch } from '../engine/index.ts'
 import type { GameAction, Transition } from '../engine/index.ts'
 import { actionForCode } from '../input/keyboard.ts'
 import { gamepadActions } from '../input/gamepad.ts'
-import { HeldInputs } from '../input/repeat.ts'
-import { actionsForSwipe } from '../input/swipe.ts'
-import { HoldBox, PiecePreview, Playfield, TouchControls } from '../ui/GameViews.tsx'
+import { HeldInputs, repeatTiming } from '../input/repeat.ts'
+import { actionAllowed } from '../input/drop-mode.ts'
+import { HoldBox, NextQueue, PiecePreview, Playfield, TouchControls } from '../ui/GameViews.tsx'
 import { decodeBoard, parseGameSnapshot, SnapshotGate, SNAPSHOT_POLL_MS, SNAPSHOT_SPACING_MS } from './game-snapshot.ts'
 import type { GameSnapshot } from './game-snapshot.ts'
 import type { JoinedRoom } from './room-model.ts'
 import { startCatchUp } from './match-start.ts'
 import type { MatchStart } from './match-start.ts'
 import type { LiveOptions } from './live-options.ts'
+import { ConnectionStats, saveConnectionStats } from './connection-stats.ts'
 import './live-game.css'
 
 export default function LiveGame({ database, joined, start, options, serverTimeOffset, paused, onLeave, restored, resumedAt, resumedFrame, previousOpponentConnection }: { database: Database; joined: JoinedRoom; start: MatchStart; options: LiveOptions; serverTimeOffset: number; paused: boolean; onLeave: () => Promise<void>; restored?: Awaited<ReturnType<typeof prepareRecovery>>; resumedAt?: number; resumedFrame?: number; previousOpponentConnection?: string }) {
@@ -49,7 +52,16 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
     return { game: advanceGame(restored.game, elapsed).state, battleGame: null }
   })
   const [game, setGame] = useState(initial.game)
-  const [collector] = useState(() => new ResultCollector(start, joined, result => options.onCompleted(result, joined.uid), previousOpponentConnection))
+  // F-036: the same measurements as the Cloudflare version.
+  const [stats] = useState(() => new ConnectionStats('firebase'))
+  const offsetRef = useRef(serverTimeOffset)
+  offsetRef.current = serverTimeOffset
+  const [collector] = useState(() => new ResultCollector(start, joined, result => {
+    const summary = stats.summary(result.playedAt)
+    if (summary) saveConnectionStats(summary)
+    options.onConnection?.(summary)
+    options.onCompleted(result, joined.uid)
+  }, previousOpponentConnection))
   const resultsVisible = options.completedId !== null
   const current = useRef(game)
   const [battleGame] = useState(initial.battleGame)
@@ -76,16 +88,19 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
   const screen = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
   const held = useRef(new HeldInputs())
+  // F-056: the player's key repeat settings, for keyboard, controller and touch buttons.
+  const repeat = useMemo(() => repeatTiming(personal.repeatDelay, personal.repeatSpeed), [personal.repeatDelay, personal.repeatSpeed])
+  useEffect(() => { held.current.timing = repeat }, [repeat])
   const controlsBlocked = useRef(false)
   const pausedRef = useRef(paused)
   useLayoutEffect(() => {
     controlsBlocked.current = paused || confirm || Boolean(error)
     if (paused !== pausedRef.current) {
-      if (paused) { clock.pause(performance.now()); held.current.clear(); audio.pauseGame() }
-      else { clock.resume(performance.now()); audio.resumeGame() }
+      if (paused) { clock.pause(performance.now()); held.current.clear(); audio.pauseGame(); stats.paused(performance.now()) }
+      else { clock.resume(performance.now()); audio.resumeGame(); stats.resumed(performance.now()) }
       pausedRef.current = paused
     }
-  }, [paused, confirm, error, clock, audio])
+  }, [paused, confirm, error, clock, audio, stats])
   const localHost = joined.uid === start.hostUid
   const opponentUid = localHost ? start.guestUid : start.hostUid
   const connection = localHost ? start.hostConnection : start.guestConnection
@@ -93,12 +108,22 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
   const ownName = localHost ? joined.room.players.host.name : joined.room.players.guest!.name
   const otherName = localHost ? joined.room.players.guest!.name : joined.room.players.host.name
   const base = `gameSnapshots/${joined.code}/${joined.room.epoch}`
+  const [clearFx, setClearFx] = useState<ClearEffect | null>(null)
+  const [thump, setThump] = useState(0)
+  const effectId = useRef(0)
 
   function commit(transition: Transition) {
+    const previous = current.current
     current.current = transition.state
     // Gravity counters change at 60 Hz; render only a visible engine transition.
     if (!transition.events.length) return
     setGame(transition.state)
+    // F-022: same board effects as 1 Player; a Battle clear mixed with incoming rows simply skips the fall animation.
+    if (transition.events.some(event => event.type === 'linesCleared')) {
+      const effect = lineClearEffect(previous, transition.state, ++effectId.current)
+      if (effect) { setClearFx(effect); window.setTimeout(() => setClearFx(fx => fx?.id === effect.id ? null : fx), 450) }
+    }
+    if (transition.events.some(event => event.type === 'hardDropped')) setThump(++effectId.current)
     audio.handleEvents(transition.events)
     audio.setDanger(transition.state.board)
     if (battleGame) {
@@ -109,12 +134,12 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
     }
     if (transition.events.some(event => event.type === 'linesCleared' || event.type === 'gameOver')) setAnnouncement(transition.state.status === 'gameOver' ? 'Game over.' : `${transition.state.score} points. ${transition.state.lines} lines.`)
   }
-  function apply(action: GameAction) {
-    if (controlsBlocked.current || action === 'pause' || action === 'resume') return
-    if (battleGame) {
-      commit(battleGame.advanceTo(battleFrame()))
-      commit(battleGame.action(action))
-    } else commit(dispatch(current.current, action))
+  /** Returns true when the piece locked (B-044: a swipe then stops). */
+  function apply(action: GameAction): boolean {
+    if (controlsBlocked.current || action === 'pause' || action === 'resume' || !actionAllowed(action, personal.dropMode)) return false
+    const transitions = battleGame ? [battleGame.advanceTo(battleFrame()), battleGame.action(action)] : [dispatch(current.current, action)]
+    transitions.forEach(commit)
+    return transitions.some(transition => transition.events.some(event => event.type === 'locked'))
   }
   const applyRef = useRef(apply)
   const commitRef = useRef(commit)
@@ -135,6 +160,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
         if (next?.matchId === start.id && (next.connection === otherConnection || Boolean(previousOpponentConnection)) && next.seq > previousSequence) {
           if (battleGame && next.status === 'gameOver') battleGame.opponentEnded = true
           previousSequence = next.seq
+          stats.update(Date.now() + offsetRef.current - next.updatedAt, performance.now())
           collector.opponent(next)
           setOpponent(next)
         }
@@ -216,7 +242,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
     }
     timer = setTimeout(() => void publish(), 0)
     return () => { alive = false; clearTimeout(timer); stop(); stopAttacks(); stopFinish() }
-  }, [database, base, joined.uid, opponentUid, start.id, connection, otherConnection, previousOpponentConnection, battleGame, joined, start, collector, restored, audio])
+  }, [database, base, joined.uid, opponentUid, start.id, connection, otherConnection, previousOpponentConnection, battleGame, joined, start, collector, restored, audio, stats])
 
   useLayoutEffect(() => {
     if (resultsVisible) return
@@ -311,7 +337,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
       <header className="match-bar">
         {!outcome && <button tabIndex={-1} type="button" className="match-leave" aria-label="Leave match" onClick={() => setConfirm(true)}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 5 8 12 15 19" /></svg></button>}
         <span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span>
-        <span className={`match-chip link-${link.kind}`}><i aria-hidden="true" />{link.text}</span>
+        <span className={`match-chip link-${link.kind}`} title={link.text}><i aria-hidden="true" /><span className="link-text">{link.text}</span></span>
         <span className="match-chip match-room"><span className="room-label">Room </span><b>{joined.code}</b></span>
       </header>
       <div className="score-row">
@@ -324,7 +350,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
         {battleGame && <div className="incoming-meter" role="img" aria-label={`Incoming garbage: ${pending} ${pending === 1 ? 'row' : 'rows'}`}><span style={{ height: `${Math.min(pending, 20) * 5}%` }} /></div>}
         <section className="own-board" aria-label="Your game">
           <h2 className="visually-hidden">{ownName}</h2>
-          <Playfield game={game} ghost={personal.ghostPiece && !finished} colors={personal.blockColors} swipeMode={personal.mobileControlMethod === 'swipe' && !finished} onSwipe={(from, to) => actionsForSwipe(from, to).forEach(action => apply(action))} />
+          <Playfield game={game} ghost={false} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe' && !finished} onSwipe={apply} />
           <dl className="live-stats visually-hidden"><div><dt>Score</dt><dd>{game.score.toLocaleString()}</dd></div><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
           <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? 'Game over' : 'Playing'}</p>
         </section>
@@ -335,7 +361,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
             <Playfield game={{ board: decodeBoard(opponent?.board ?? '0'.repeat(200)), active: null, level: opponent?.level ?? start.settings.startLevel }} colors={personal.blockColors} swipeMode={false} onSwipe={() => {}} />
           </section>
           <div className="live-previews">
-            <div className="preview-card"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /></div>
+            <div className="preview-card"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>
             {game.holdEnabled && <div><HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={!finished && !error && !confirm && !paused && !game.holdUsed} onHold={() => apply('hold')} /></div>}
             {battleGame && pending > 0 && <div className="incoming-badge" aria-hidden="true"><strong>+{pending}</strong><span>incoming</span></div>}
           </div>
@@ -344,7 +370,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
       </div>
       {battleGame && <p className="battle-stats visually-hidden" aria-label="Battle attacks">Pending: {battleGame.pending} · Sent: {sentRows} · Applied: {battleGame.applied} · Cancelled: {battleGame.cancelled}</p>}
       {(duel || battle) && !error && duelStatus && <section className="duel-status" aria-label={battle ? "Battle status" : "Score Duel status"} role="status">{outcome ? <><h2>{outcomeTitle}</h2><p>{ownName}: {game.score.toLocaleString()} · {otherName}: {opponent!.score.toLocaleString()}</p><p>{battle ? `Survival: ${(ownFinishFrame! / 60).toFixed(2)} s · ${(otherFinish!.frame / 60).toFixed(2)} s` : `Score difference: ${Math.abs(outcome.difference).toLocaleString()}`}</p></> : <p>{duelStatus}</p>}</section>}
-      {!finished && !(controller && personal.hideTouchControlsWhenController) && <TouchControls method={personal.mobileControlMethod} buttonSize={personal.touchButtonSize} leftHanded={personal.leftHandedControls} holdEnabled={game.holdEnabled} hardDropEnabled={game.hardDropEnabled} enabled={!finished && !error && !confirm && !paused} apply={apply} />}
+      {!finished && !(controller && personal.hideTouchControlsWhenController) && <TouchControls method={personal.mobileControlMethod} buttonSize={56} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={!finished && !error && !confirm && !paused} apply={apply} />}
       <p className="control-hint">Esc / {bindings.pause.replace('Key', '')}: leave match · Multiplayer keeps running while this menu is open.</p>
       <p className="visually-hidden" role="status">{announcement}</p>
       {error && <p role="alert">{error}</p>}

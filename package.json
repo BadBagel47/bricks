@@ -11,10 +11,12 @@
     "preview": "vite preview",
     "test:browser": "node --test tests/browser.integration.mjs",
     "test:operating": "node --test tests/operating.browser.mjs",
+    "test:net": "node --test --test-concurrency=1 tests/net.e2e.mjs",
     "emulators": "node scripts/firebase-emulators.mjs",
     "test:firebase": "node scripts/firebase-emulators.mjs --test",
     "test:firebase:auth": "node scripts/firebase-emulators.mjs --auth-only",
-    "music:player": "node scripts/build-music-player.mjs"
+    "music:player": "node scripts/build-music-player.mjs",
+    "sfx:player": "node scripts/build-sfx-player.mjs"
   },
   "dependencies": {
     "firebase": "^13.0.0",

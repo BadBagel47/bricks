@@ -143,15 +143,16 @@ export function archiveOwner(matches: readonly MatchResult[], remembered: string
 }
 
 /** Record between two players in one mode, oldest to newest; `recent` holds the last four outcomes for `uid`. */
-export function headToHead(matches: readonly MatchResult[], mode: MatchResult['mode'], uid: string, otherUid: string) {
+/** `mode` null: both modes (F-073 lobby record). */
+export function headToHead(matches: readonly MatchResult[], mode: MatchResult['mode'] | null, uid: string, otherUid: string, recentCount = 4) {
   const outcomes = matches
-    .filter(m => m.mode === mode && m.players.some(p => p.uid === uid) && m.players.some(p => p.uid === otherUid))
+    .filter(m => (mode === null || m.mode === mode) && m.players.some(p => p.uid === uid) && m.players.some(p => p.uid === otherUid))
     .sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt) || a.id.localeCompare(b.id))
     .map(m => m.players.find(p => p.uid === uid)!.outcome)
   return {
     wins: outcomes.filter(o => o === 'win').length,
     losses: outcomes.filter(o => o === 'loss').length,
     draws: outcomes.filter(o => o === 'draw').length,
-    recent: outcomes.slice(-4),
+    recent: outcomes.slice(-recentCount),
   }
 }

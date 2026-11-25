@@ -31,7 +31,6 @@ export async function accessRequest(path: string, value?: object) {
   if (!response.ok) throw new Error(result.error || 'Unable to check access. Try again.')
   return result
 }
-export async function checkSolo() { if (backend) await accessRequest('/api/play/solo', {}) }
 export async function checkOperator(getToken: () => Promise<string>) {
   if (!backend || backend !== location.origin || Date.now() < operatorUntil) return
   // The admin game is hosted beside the API; public Pages never sends admin cookies.

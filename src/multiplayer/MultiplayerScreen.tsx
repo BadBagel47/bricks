@@ -21,6 +21,11 @@ import { invitationToken, operatingOrigin, publicOperating } from '../access/cli
 import { publicAccess, parseOperating } from '../../modules/access-control/operating.ts'
 import type { OperatingConfig } from '../../modules/access-control/operating.ts'
 import { onValue, ref } from 'firebase/database'
+import { summaryLine } from './connection-stats.ts'
+import type { Backend, ConnectionSummary } from './connection-stats.ts'
+import { BackendChoice } from '../net/BackendChoice.tsx'
+import { crossFade } from '../ui/motion.ts'
+import { InviteQr } from '../net/InviteQr.tsx'
 
 function configured() { try { return readFirebaseConfig(import.meta.env) !== null } catch { return false } }
 function setInvite(code: string | null) {
@@ -29,7 +34,8 @@ function setInvite(code: string | null) {
   history.replaceState(null, '', url)
 }
 
-export default function MultiplayerScreen({ username, onBack, preferences }: { preferences: MultiplayerPreferences; username: string; onBack: () => void }) {
+export default function MultiplayerScreen({ username, onBack, preferences, backendSwitch }: { preferences: MultiplayerPreferences; username: string; onBack: () => void; backendSwitch?: (value: Backend) => void }) {
+  const [connectionSummary, setConnectionSummary] = useState<ConnectionSummary | null>(null)
   const [playing, setPlaying] = useState(false)
   const [completed, setCompleted] = useState<{ result: MatchResult; uid: string } | null>(null)
   const [lastCompletedId, setLastCompletedId] = useState<string | null>(null)
@@ -97,7 +103,7 @@ export default function MultiplayerScreen({ username, onBack, preferences }: { p
   useEffect(() => { alive.current = true; return () => { alive.current = false; void service.current?.then(repository => { if (!alive.current) repository.suspend() }) } }, [])
 
   const onCompleted = useCallback((result: MatchResult, uid: string) => {
-    if (alive.current) { setCompleted({ result, uid }); setLastCompletedId(result.id); setSaving(true); setSaveError('') }
+    if (alive.current) { crossFade(() => setCompleted({ result, uid })); setLastCompletedId(result.id); setSaving(true); setSaveError('') }
     // Save even if the view left while the final server acknowledgement was in flight.
     void recordResult(result).catch(() => {
       if (alive.current) setSaveError('Results could not be saved on this device.')
@@ -105,7 +111,7 @@ export default function MultiplayerScreen({ username, onBack, preferences }: { p
   }, [])
   async function resultLobby() {
     setResultBusy(true); setResultError('')
-    try { if (database && joined) await cancelCurrentStart(database, joined); setCompleted(null) }
+    try { if (database && joined) await cancelCurrentStart(database, joined); crossFade(() => setCompleted(null)) }
     catch { setResultError('Unable to return to the lobby. Check your connection and try again.') }
     finally { setResultBusy(false) }
   }
@@ -224,22 +230,24 @@ export default function MultiplayerScreen({ username, onBack, preferences }: { p
   return <><main className="shell" inert={playing || completed !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
     <SubpageBar title="2 Players" heading={!joined} headingRef={joined ? undefined : heading} disabled={busy} onBack={() => void back()} aside={joined ? undefined : <>Playing as <b>{username}</b></>} />
     <section className="settings-card multiplayer-card" aria-busy={busy}>
+      {!joined && backendSwitch && <BackendChoice value="firebase" onChange={backendSwitch} disabled={busy} />}
       {joined ? <div className="room-code-card">
         <span className="room-code-label" aria-hidden="true">Room code</span>
         <h1 ref={heading} tabIndex={-1} aria-label={`Room ${joined.code}`} className="code-tiles" style={{ '--count': joined.code.length } as CSSProperties}>{[...joined.code].map((letter, index) => <span aria-hidden="true" className="brand-tile" key={index}>{letter}</span>)}</h1>
         <div className="room-copy">
-          {sharingURL && <button className="button button-primary" onClick={() => void copy(sharingURL, 'Invite link copied.')}>Copy Invite Link</button>}
+          {sharingURL && <button className="back-button" onClick={() => void copy(sharingURL, 'Invite link copied.')}>Copy Invite Link</button>}
           <button className="back-button" onClick={() => void copy(joined.code, 'Code copied.')}>Copy Code</button>
+          {sharingURL && <InviteQr url={sharingURL} full={Boolean(guestUid)} />}
         </div>
         {sharingURL ? <label className="invite-field">Invite link<input readOnly value={sharingURL} onFocus={event => event.currentTarget.select()} /></label> : <p className="notice">Share the original private invitation link. The room code alone does not grant access.</p>}
       </div> : null}
       {!available && <p className="notice" role="status">Multiplayer is not connected yet.</p>}
-      {accessNotice && <p className="notice" role="status">{accessNotice}</p>}
-      {error && <div role="alert"><p className="notice">{error.message}</p><div className="room-actions">
+      {accessNotice && <p className="notice" role="status" key={accessNotice}>{accessNotice}</p>}
+      {error && <div role="alert"><p className="notice" key={error.message}>{error.message}</p><div className="room-actions">
         {retry.current && <button className="back-button" disabled={busy} onClick={() => void run(retry.current!)}>Retry</button>}
         {!joined && <button className="back-button" onClick={() => { setError(null); input.current?.focus() }}>Edit code</button>}
       </div></div>}
-      {notice && <p className="notice" role="status">{notice}</p>}
+      {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
       {copyFallback && <label className="invite-field">Copy text<input readOnly autoFocus value={copyFallback} onFocus={event => event.currentTarget.select()} /></label>}
       {busy && <p role="status">Connecting…</p>}
       {joined ? <>
@@ -249,7 +257,7 @@ export default function MultiplayerScreen({ username, onBack, preferences }: { p
         </dl>
         {localHost && guestUid && !guestOnline && connected === true && <p role="status">Opponent disconnected. Waiting up to 15 seconds before freeing the slot.</p>}
         {connected === false && <p className="notice" role="status">Unable to connect. Check your connection and try again.</p>}
-        {database && <MatchSettingsPanel options={{ preferences, audio, onPlaying: setPlaying, completedId: completed?.result.id ?? null, lastCompletedId, onCompleted }} key={`${joined.code}:${joined.room.epoch}:${joined.room.roleRevision ?? 0}`} database={database} joined={joined} connected={connected === true} hostConnected={presence[joined.room.hostUid] === true} messages={waitingMessages.current.messages} connections={connections} localConnection={localConnection} locked={starting} onLocked={setStarting} />}
+        {database && <MatchSettingsPanel options={{ preferences, audio, onPlaying: setPlaying, completedId: completed?.result.id ?? null, lastCompletedId, onCompleted, onConnection: setConnectionSummary }} key={`${joined.code}:${joined.room.epoch}:${joined.room.roleRevision ?? 0}`} database={database} joined={joined} connected={connected === true} hostConnected={presence[joined.room.hostUid] === true} messages={waitingMessages.current.messages} connections={connections} localConnection={localConnection} locked={starting} onLocked={setStarting} />}
         <div className="room-actions">
           {isHost && joined.room.players.guest && <button className="back-button" disabled={busy || starting || connected !== true || !presence[joined.room.players.guest.uid]} onClick={() => void run(async () => (await rooms()).transfer(joined))}>Transfer Host</button>}
           <button className="back-button" disabled={busy} onClick={() => void back()}>Leave Lobby</button>
@@ -273,6 +281,6 @@ export default function MultiplayerScreen({ username, onBack, preferences }: { p
       </>}
     </section>
   </main>
-    {completed && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError={resultError || error?.message || ''} busy={busy || resultBusy} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={() => void resultLobby()} onMenu={() => void back()} />}
+    {completed && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError={resultError || error?.message || ''} busy={busy || resultBusy} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={() => void resultLobby()} onMenu={() => void back()} connection={connectionSummary ? summaryLine(connectionSummary) : undefined} />}
   </>
 }

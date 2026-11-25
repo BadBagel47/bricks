@@ -2,12 +2,13 @@
    side column with the opponent's board and previews, controls below. */
 .multiplayer-game{
   --side:clamp(78px,24vw,150px);--meter:0px;--chrome:280px;
+  --board:min(calc(100vw - 28px - var(--side) - 8px - var(--meter)),300px,calc((100dvh - var(--chrome))/2));
   position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);color:var(--text);
   padding:12px max(14px,calc((100vw - 640px)/2));display:flex;flex-direction:column;align-items:center;gap:10px
 }
 .multiplayer-game:has(.incoming-meter){--meter:16px}
 
-.match-bar{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding-inline:4px}
+.match-bar{width:100%;display:flex;align-items:center;gap:8px;min-height:44px}
 .match-leave{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);cursor:pointer}
 .match-chip{height:32px;padding:0 12px;border-radius:16px;background:var(--panel);border:1px solid var(--panel-3);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
 .match-chip i{width:8px;height:8px;border-radius:4px;background:var(--muted)}
@@ -33,7 +34,7 @@
 .incoming-meter{flex:0 0 10px;align-self:stretch;border-radius:5px;background:var(--panel);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .incoming-meter span{display:block;background:var(--bad);border-radius:3px;transition:height .2s}
 .own-board{min-width:0;display:flex;flex-direction:column;gap:4px}
-.own-board .playfield{width:min(calc(100vw - 28px - var(--side) - 8px - var(--meter)),300px,calc((100dvh - var(--chrome))/2))}
+.own-board .playfield{width:var(--board)}
 .live-stats{display:flex;gap:14px;margin:0;font-size:12px}
 .live-stats>div{display:flex;align-items:baseline;gap:6px}
 .live-stats dt{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
@@ -61,19 +62,19 @@
 .duel-status{width:100%;text-align:center}.duel-status h2{font-size:24px;margin:0 0 8px}.duel-status p{font-size:14px;margin:4px 0}.duel-status[role="status"]{color:var(--accent)}
 .multiplayer-game>.touch-controls{flex-shrink:0;margin:auto 0 0}
 .multiplayer-game>.control-hint{margin:0;max-width:600px}
-.multiplayer-game .touch-row{gap:8px}
 
 /* Wide screens: larger side column; keyboard hint visible. */
 @media(min-width:901px){
-  .multiplayer-game{--side:170px;--chrome:230px}
-  .own-board .playfield{width:min(320px,calc((100dvh - var(--chrome))/2))}
+  .multiplayer-game{--side:170px;--chrome:230px;--board:min(320px,calc((100dvh - var(--chrome))/2))}
 }
 
 /* Phones and small windows. */
 @media(max-width:900px){
   .multiplayer-game{padding:10px 14px;gap:8px}
   .multiplayer-game .control-hint{display:none}
-  .multiplayer-game .touch-controls{--touch-size:min(var(--preferred-touch-size),calc((100vw - 72px)/5),60px)}
+  .multiplayer-game .touch-controls{--touch-size:min(var(--preferred-touch-size),calc((100vw - 28px - var(--touch-group-gap, 0px) - (var(--touch-count, 5) - 1) * 8px) / var(--touch-count, 5)),60px)}
+  .multiplayer-game .touch-split{--touch-size:min(var(--preferred-touch-size),calc((100vw - 68px) / 6.2),60px)}
+  .multiplayer-game:has(.touch-split){--chrome:calc(280px + var(--touch-size, 56px) * 0.6)}
 }
 @media(max-width:360px){
   .match-chip{padding:0 9px;font-size:13px}
@@ -98,8 +99,40 @@
   .multiplayer-game>.match-note,.multiplayer-game>.duel-status,.multiplayer-game>[role=alert]{grid-column:2;grid-row:3}
   .multiplayer-game>.duel-status p{font-size:12px}
   .multiplayer-game>.touch-controls{grid-column:2;grid-row:4;align-self:end;margin:0}
-  .multiplayer-game .touch-row{flex-wrap:wrap;max-width:220px}
+  /* F-041: Split in the 220 px column: the pad above, the rotate buttons below it. */
+  .multiplayer-game .touch-split{flex-wrap:wrap;justify-content:flex-end!important;gap:8px;--touch-size:min(var(--preferred-touch-size),52px)}
+  .multiplayer-game .touch-split>.touch-pad{margin-inline:auto}
   .multiplayer-game>button{grid-column:2;grid-row:5}
 }
 
-@media (max-width:359px){.match-room .room-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* B-030: on phones the bar fits the screen: the room code without its label, tighter chips, and the
+   connection chip as its coloured dot only (the text stays for screen readers and as a
+   tooltip; a pause or a finished opponent is also told below the scores). Fonts differ between
+   phones, so the bar keeps room to spare instead of fitting the text exactly. */
+@media (max-width:480px){
+  .match-bar{gap:6px}
+  .match-chip{padding:0 10px;flex:none}
+  .match-room .room-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .match-chip[class*=link-]{width:32px;padding:0;justify-content:center}
+  .match-chip[class*=link-] .link-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .match-chip[class*=link-] i{width:10px;height:10px;border-radius:5px}
+}
+
+/* B-038: on tablets and wider screens the boards grow as far as the height allows (portrait
+   tablets used the phone cap of 300 px), and the top bar and score cards are exactly as wide as
+   the boards below, centred. Phones keep the full-width top bar (B-030). */
+.multiplayer-game:has(.incoming-meter){--meter-row:18px}
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+  .multiplayer-game{--board:min(calc(100vw - 28px - var(--side) - 8px - var(--meter)),480px,calc((100dvh - var(--chrome))/2))}
+}
+@media(min-width:600px){
+  .multiplayer-game>.match-bar,.multiplayer-game>.score-row{width:min(100%,calc(var(--board) + 8px + var(--side) + var(--meter-row, 0px)))}
+}
+@media(max-width:900px) and (orientation:landscape){
+  .multiplayer-game>.match-bar,.multiplayer-game>.score-row{width:100%}
+}
+
+/* B-039: on wide touch screens Row and Swipe sit below the boards, so the boards make room. */
+@media(min-width:901px) and (hover:none) and (pointer:coarse){
+  .multiplayer-game:has(.touch-controls:not(.touch-split)){--chrome:314px}
+}

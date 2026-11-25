@@ -8,6 +8,167 @@
 - **Phase 4 status:** Documentation and maintenance instructions added; no application code changed. Waiting for owner DNS, GitHub Pages custom-domain/HTTPS, Firebase Authorized domains (and API-key referrer, if restricted). Live verification checklist not yet observed; this environment cannot reach the site.
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
+
+## F-074 proposals — 2026-11-25
+
+Owner: "Kan vi ta fram förslag på ljudeffekter när man flyttar och roterar bitarna som är lite mer dämpade?" Five proposals plus today's sounds in `src/sfx-player/proposals.ts`, played through the game's own voices on a generated test page (`npm run sfx:player` → `docs/sfx/player.html`, hosted as a Claude artifact). Levels measured offline in Chromium (rendered energy): today's move and rotate about −43 dB, the proposals −45 to −50 dB. Nothing in the game changed.
+
+## F-073 and B-044 — 2026-11-24
+
+Owner: "Kör A och B rek" (F-073 Q1 Cloudflare only, Q2 Ready replaces Guest approves settings and a settings change clears the guest's Ready, Q3 both not ready after a match; B-044 Q1 direction lock, Q2 one piece per swipe, Q3 swipe up hard drops, Q4 no hard drop by flick with Drop only). B-044: `src/input/swipe.ts` is now a `SwipeTracker` (move/end/stop) driven by pointer moves in `Playfield`; the game screens' `apply` returns whether the piece locked so the swipe stops. F-073: `src/net/NetLobby.tsx` (cards, record, mode cards, falling bricks), a `ready` message (round, settings revision) in `src/net/protocol.ts`, `headToHead` takes both modes. Checked: unit tests 227, browser suite 33, network two-player tests 4 (Ready, record, settings change clears Ready), screenshots at 390 and 320 px.
+
+## F-072 — 2026-11-22
+
+Owner: still trouble with Hard Drop on touch; "Kör A rek" (Q1 bar at the top when Hold is at the bottom or absent; Q2 only the both-drops pad). CSS: the first pad button spans the three columns, height `max(44px, 0.75 × button)`, icon sized by height; with Hold in the pad it spans the other two columns; with Hold at the top of the rotate buttons the pad's row gap is `1.1 × button + 8 px − Hold height`, so the pad is as tall as the rotate area and the bar lines up with Hold; the arrows own the whole gap. Settings preview follows. Measured at 320 × 568, 375 × 667 and 390 × 844 (top), Bottom, one rotate button, left-handed; layout tests now check the bar. Local: lint (no new warnings), unit 226, build, browser 33/33, `npm run test:net` 4/4. Firebase emulator suite: CI.
+
+## B-043 — 2026-11-22
+
+Owner: screenshots (narrow window: headline wider than the logo; wide side-by-side layout: two lines; middle size right), "Ta bort punkten också", "Kör A". The project ships no web font, so each device draws the headline in its own system font; `src/ui/fit-headline.ts` measures it on the device (at 100 px) and sets the size so it matches the logo's width (16–72 px), again when the logo changes size; `white-space: nowrap`. Headline without full stop; the project rule in `AGENTS.md` updated (owner's request). New browser tests at three sizes. Local: lint (no new warnings), unit 226, build, browser 33/33, `npm run test:net` 4/4. Firebase emulator suite: CI.
+
+## B-042 — 2026-11-22
+
+Owner: "Kör A". The name inputs are `player-name` / `settings-player-name` with `autocomplete="off"`, `data-1p-ignore`, `data-lpignore`, `data-bwignore`, `data-form-type="other"`; their forms are marked too. New browser test checks the markers. Not tried with a real password manager here. Local: lint (no new warnings), unit 226, build, browser 30/30, `npm run test:net` 4/4. Firebase emulator suite: CI.
+
+## F-070, F-071 — 2026-11-21
+
+Owner: Q1 only for that visit and changes saved; Q2 the loop 1 Player → 2 Players → High Scores → fullscreen → Settings; Q3 as recommended; "Kör A och B". `useChoiceKeys` orders choices by the number in `data-choice` and passes Shift on when Enter/Space choose; the whole start screen is the choice container. `showAllSettings` (set by a Shift-click on Settings, cleared when leaving) also shows the touch-only section with a note. `src/ui/settings-keys.ts` (`useSettingsKeys`): rows in reading order (segmented choices, switches, sliders, the stepper, key rows, single buttons and fields); up/down move, left/right change or move within a row; paused while a key or button is being chosen. Tests: new browser test (loop, Shift+Enter, rows, choice and switch by arrows, saved hidden setting, normal next visit); the F-066 test follows the longer loop. Local: lint (no new warnings), unit 226, build, browser 29/29, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## F-069, F-060 decided — 2026-11-21
+
+Owner: "Kör A rek. Vi behåller båda hold". Settings reordered (sections moved as whole blocks; the touch choices and the left-handed/controller switches now form a "Touch controls" section, shown only with a touch screen; Drop and repeat form "Controls"). F-060 closed: both Hold placements stay, Top first and by default. Local: lint (no new warnings), unit 226, build, browser 28/28, `npm run test:net` 4/4. Firebase emulator suite: CI.
+
+## F-066, F-067, F-068, B-041 — 2026-11-21
+
+Owner: "Kör alla rek" (Q1–Q6). `src/ui/choice-keys.ts` (`useChoiceKeys`): `data-choice` buttons in a container, `data-selected` drawn yellow, arrows move (wraps), focus moves the highlight too, Enter/Space click the selected choice unless typed into another control, never a repeat, and after a game ends only after 0.7 s; used on the start menu, the pause dialog (Resume last, default), 1 Player Game Over and `MatchResults`. F-067: `holdPlacement` default Top with `holdPlacementVersion: 2` (earlier saves move to Top once), Top listed first. F-068: CSS hides `.touch-controls` without `any-pointer: coarse`; `hasTouchScreen` hides the touch-only settings. B-041: Cancel above Reset, both on their own lines. Tests: new F-066 and F-068 browser tests; the B-014 test now expects a fresh Space after the guard to restart and a repeat not to. Local: lint (no new warnings), unit 226, build, browser 28/28, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## F-065 — 2026-11-21
+
+Owner: "Ja, lägg in att upp vrider också, och att skift är hold. Kan vi lägga in så att man kan lägga in ett extra val per funktion med tangentbordet?" and "Kör A rek". `KeyboardBindings` gains `second` (null or a key per action); `normalizeCode` treats left/right Shift, Ctrl, Alt and Meta as one key; `actionForCode` checks first then second keys; `remapKey(…, slot)` refuses any key in use (message names the action); `clearSecondKey`; `parseBindings` keeps saved second keys and gives saved maps from before ↑ and Shift only where free. Settings → Keyboard: two key buttons per action, + for an empty second key, × to remove one. Local: lint (no new warnings), unit 225, build, browser 26/26 (new: ↑ rotates, Shift holds, a second key is set, refused when taken, used in the game and removed), `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## F-057, F-058 — 2026-11-21
+
+Owner: "Kör A och B rek" (Q1: the game ends when a piece locks with any part above the board or a new piece has no room above it; Q2: modern scoring in 1 Player only). Engine: `GameRules.spawnAbove` and `modernScoring`, `HIDDEN_ROWS`, `collides(board, piece, above)`, spawn one or two rows higher when blocked, lock-out ends the game, `modernClearPoints`, state `combo` / `backToBack` / `lastRotated`, `bonus` event; Battle garbage respects pieces above the board; views draw only visible cells; checkpoint validation updated (the Firebase checkpoint grows to about 1,020 characters, limit 8,192). Play rules: `above` (Modern) and `scoring` (never in a preset), labels in Custom, Modern summary text. Spec and `docs/ENGINE.md` updated. Local: lint (no new warnings), unit 223 (new: blocked top in Classic vs Modern, lock-out, checkpoint with a piece above the board; scoring table, T-spin double from a real rotation, plain double without), build, browser 25/25, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## B-040 — 2026-11-21
+
+Owner: "Kör A rek". `src/ui/reload-after-update.ts` wraps the two lazy 2 Players imports: a failed import reloads once (note in sessionStorage with the screen to reopen; no second reload within 60 s); `App` reopens 2 Players after such a reload; `LoadErrorBoundary` shows "Could not load 2 Players" with Try again and Main menu. Unit tests for the reload rules; browser test with the file missing once (reload, 2 Players opens) and permanently (message, Main menu works). Local: lint (no new warnings), unit 221, build, browser 25/25, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## T-014 test fix — 2026-11-21
+
+CI for F-061 failed in the T-014 test, not in F-061: the room chooses the piece seed and the simple planner finds a two-line clear for about 7 in 8 seeds (174 of 200 measured), so seed 965151569 had none. The test now plays out a round without a plan and starts a rematch with a new seed (up to six rounds). The rematch path was checked by forcing it once; `npm run test:net` 4/4 twice.
+
+## F-061 — 2026-11-21
+
+Owner: "Kör A och B rek" and "Den egna layouten behöver en funktion för återställning" (editor from Settings → Edit layout, Done and Reset at the top). `src/ui/custom-layout.ts` (model, parsing, keep-on-screen, resize, place from the drawn standard layout), `src/ui/LayoutEditor.tsx` (copy of the 1 Player screen with sample pieces, dashed frames with corner handles, keyboard nudging, board slider, Reset, Done; landscape asks to turn the device upright), `customLayout` in personal settings, `TouchControls` places the groups with `--x/--y/--s` (CSS only upright), 1 Player board via `--board-auto × --board-scale`. ADR 0009. Local: lint (no new warnings), unit 219, build, browser 24/24 (new: edit, use in the game with a working moved button, Reset back to the standard places), `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## F-059 — 2026-11-21
+
+Owner: "Vi kan ta bort row. Den känns överflödig". `touchLayout`/`touchLayoutVersion` removed from personal settings (old values ignored), `TouchControls`/`TouchPreview` always Split for buttons, the Layout choice and all `.touch-row` CSS removed; browser layout tests now cover both Hold placements only, and the iPad landscape tests cover Buttons and Swipe. Local: lint (no new warnings), unit 217, build, browser 23/23.
+
+## F-056 — 2026-11-21
+
+Owner: "Kör A rek" (Q2: in Settings next to the touch-control choices, defaults as today). `src/input/repeat.ts` has `repeatTiming(delay, speed)` (delay 110 / 160 / 230 ms, sideways interval 80 / 48 / 28 ms, soft drop 65 ms) and `HeldInputs` takes the timing; personal settings `repeatDelay` and `repeatSpeed` ('normal' by default); `TouchButton` uses the same timing; 1 Player, Firebase and Cloudflare matches pass the player's choice. Local: lint (no new warnings), unit 217, build, browser 28/28, `npm run test:net` 4/4, operating 3/3. Firebase emulator suite: CI.
+
+## B-039, B-036, T-014 — 2026-11-21
+
+Owner: "Kör A–C rek" (Q1: touch controls whenever there is a touch screen and no mouse). B-039: `@media (min-width: 901px) and (hover: none) and (pointer: coarse)` shows `.touch-controls` and `.mobile-pause-button`, hides keyboard hints, puts Split in fixed bottom corners (`--touch-size` up to 64 px) in 1 Player and matches, and shrinks the board for Row/Swipe (1 Player playfield, match `--chrome: 314px`). Measured 1 Player at 1024 × 768, 1180 × 820, 1366 × 1024, 1024 × 1366 (Split and Row): no overlap with board or side columns, no scrolling; matches at 1024 × 768 and 1180 × 820; desktop without touch unchanged. New browser tests (iPad landscape Split and Row, mouse computer). B-036: Battle help text. T-014: `tests/net.e2e.mjs` plans a two-line clear from the host's kept seed (`tests/fixtures/plan-inputs.ts`, Classic rules) and checks Pending/Applied and nine grey cells per row on the guest. Local: lint (no new warnings), unit 216, build, browser 28/28, `npm run test:net` 4/4 (twice), operating 3/3. Firebase emulator suite: CI.
+
+## B-037, B-038 — 2026-11-20
+
+Owner: "Kör A och B rek" (Q5: Hard Drop a normal button again, gap kept; Q6: boards grow on tablets, top as wide as the boards, touch controls at the edges). B-037: B-035's `pointer-events: none` and 30 % strip removed; Hard Drop's touch area ends at its bottom edge, the row below owns the whole gap; real taps low and high on the button hard-drop. B-038: `live-game.css` sizes the own board through `--board` (phone formula unchanged; 480 px cap on portrait tablets from 600 px wide; 320 px cap above 900 px), and from 600 px wide `.match-bar` and `.score-row` are `--board + 8px + --side (+ 18 px with the Battle meter)` wide; landscape phones keep their grid. Measured with two local players at 768 × 1024, 810 × 1080, 820 × 1180, 1180 × 820, 1280 × 800 (also Battle), 390 × 844, 320 × 667 and 844 × 390: bar edges match the boards from 600 px, no scrolling. Found B-039 (no touch controls above 900 px, e.g. iPad landscape). Local: lint (no new warnings), unit 216, build, browser 25/25, `npm run test:net` 3/3, operating 3/3. Firebase emulator suite: CI.
+
+## B-035 — 2026-11-20
+
+Owner: "Kör A rek" (Q4: more space and the lower row owns the gap and the lowest part of Hard Drop). Two-row Split pad: `row-gap: max(8px, 25 % of a button)`; Hard Drop has `pointer-events: none` and answers through its `::after` area, which ends 30 % above its bottom edge; left, soft drop and right reach up through the gap to that line. Measured at 320 × 568, 375 × 667 and 390 × 844 (Hard Drop zone from 10 px above the button to 30 % above its bottom), real touch taps checked (low tap = soft drop, high tap = hard drop), match screens still fit at 320 × 568, 320 × 667, 375 × 667, 390 × 844 and 844 × 390. Local: lint (no new warnings), unit 216, build, browser 25/25, `npm run test:net` 3/3. Firebase emulator suite: CI.
+
+## Second run A: B-030, B-033 — 2026-11-20
+
+Owner: "Kör A". B-030: `live-game.css` phone rules (≤ 480 px: label hidden, chips 10 px padding and not shrinking, connection chip dot-only with the text visually hidden and as `title`; a first version kept the text down to 390 px, which CI's Chrome drew 10 px too wide), countdown chip reads Connected in `NetLiveGame`; `tests/net.e2e.mjs` checks the chip during the countdown and the bar at 320, 375 and 390 px, then waits for the countdown to end. B-033: Row touch size in short landscape capped to the height left below the board; half-height Next/Hold boxes below 340 px height. Local: lint (no new warnings), unit 216, build, browser 25/25, `npm run test:net` 3/3 (twice), operating 3/3; 1 Player measured in seven landscape sizes (Row and Split) and the match bar at six widths. Firebase emulator suite: CI.
+
+## Run A: B-034, F-060, F-063, F-064 — 2026-11-20
+
+Owner: "Kör A rek" (Q1: the logo may get smaller on smaller phones to fit over the board). B-034: match side column compacted on phones in portrait (later Next pieces side by side, half-height preview boxes via a `--shape` ratio on the preview grid, smaller opponent board below 600 px height, `.duel-boards` no longer shrinks under the controls); measured with two local Cloudflare players at 320 × 568, 320 × 667, 360 × 640, 375 × 667, 390 × 844, 412 × 915 and 844 × 390: level and lines above the controls, no scrolling. F-060: `holdPlacement` personal setting ('bottom' default, 'top'), Hold inside `.touch-rotate.with-hold` with its own touch areas, Settings choice and preview. F-063: phone portrait game layout and top bar share the columns `var(--board-w) 76px`. F-064: `runsAsInstalledApp` (display mode at page open, iPhone `navigator.standalone`). Local: lint (no new warnings), unit 216, build, browser 25/25 (layouts now with both Hold placements, no overlapping buttons, logo and Pause alignment), `npm run test:net` 3/3, operating 3/3. Firebase emulator suite: CI.
+
+## F-062 — 2026-11-20
+
+Owner: "Döp om till vivid". The Block colors label Modern → Vivid (stored value unchanged, so saved choices keep working). Local: lint, build, browser 20/20.
+
+## CI fix after runs C and D — 2026-11-20
+
+The Firebase emulator suite (CI only) failed for runs C and D: the match screen at 320 × 667 was 5 px taller than its box. Cause: run C set `overflow: clip` on `.multiplayer-game`, which is a fixed, scrolling screen (`overflow: auto`), so it no longer scrolled and the touch areas' extension below the last buttons counted as overflow. `.multiplayer-game` scrolls again and its touch areas stay inside its padding (at most 8 px below and 12 px to the sides). Its 20-odd px of sideways overflow on phones comes from the match top bar (B-030), not from this change. Local: lint, browser 20/20, `npm run test:net` 3/3; Cloudflare match measured at 320 × 667, 390 × 844 and 844 × 390 (height fits).
+
+## Run D: Rules Classic / Modern / Custom (F-046, F-052 – F-055) — 2026-11-20
+
+Owner approved ("Kör C och D rek": Q4 Cloudflare matches choose Classic or Modern, Firebase stays Classic; Q5 one high-score list with a label; Q7 Custom starts from the preset chosen before, with a one-line summary under Classic and Modern). Engine (`src/engine`): `GameRules` (bag, kicks, lockDelay, preview) in the state with `queue`, `lockFrames`, `lockResets`, `lowestY`; `drawPiece(randomizer, useBag)` deals shuffled bags with the same generator (Classic order unchanged); the orientation tables already were SRS, so `kickOffsets` adds the standard JLSTZ and I tables; lock delay 30 frames with 15 move/rotate restarts, given back on a new lowest row. `src/play-rules.ts` holds the presets, Custom and the score label. Checkpoint validation (1 Player, Firebase recovery, F-038) checks the rules, queue and lock state; Firebase's recovery payload stays under its 8 KB limit and its rules are unchanged. Cloudflare `NetSettings.hold` became `rules` (old and new clients cannot share a room). New tests `tests/rules.test.ts` (bag permutation and I gaps for four seeds, queue order, I kick at the wall, lock wait/restart/limit, checkpoint rules). Found and fixed during the run: the queue pieces had no width, and three next pieces made landscape phones scroll (side by side there now). Observation recorded as B-033 (older 5 px overflow at 667 × 375 Row). Local: lint, unit tests 215, build, browser 20/20, `npm run test:net` 3/3.
+
+## Run C: B-032, F-047 – F-051 — 2026-11-20
+
+Owner approved ("Kör C och D rek") and added a standing rule: every new or changed element follows Bricks' design and animations; ask when unsure (now in `AGENTS.md`). B-032: invisible `::after` touch areas under each button (half the gaps, the rotate buttons' corners, towards the edges; containers pass touches through), measured with an `elementFromPoint` sweep: Split 35 % → 89 %, Row 45 % → 90 %; `.game-shell` and `.multiplayer-game` clip them so they never make the page scroll. F-050: `TouchControls` and `TouchPreview` take `holdEnabled`/`holdAvailable`; asked the owner during the run: seven Row buttons do not fit at 44 px, so they may be drawn down to 36 px (chosen with the recommendation). F-048/F-049: settings removed (old saved values ignored), `crossFade` moved to `src/ui/motion.ts` and also used for the result screen and the return to the lobby. F-051: `--line` #2C3352 → #3A4268. Local: lint, unit tests 209, build, browser 20/20 (Row allows 36 px buttons), `npm run test:net` 3/3; Hold tapped in Split, Row, left-handed, one drop button, 320 px and landscape without page scrolling.
+
+## Run B: B-031, F-043 – F-045 — 2026-11-19
+
+Owner approved ("Kör B", Q1 with recommendation). B-031: the QR code's SVG now takes its height from its width (`height: auto`, square) instead of `height: 100%` in a box sized by `aspect-ratio`; WebKit could not be tested here (only Chromium), so the owner checks it on the iPad. F-043: `crossFade` in `App.tsx` is used for screen changes and the server switch (checked: two view transitions for two switches, choice saved). F-044: Copy Invite Link uses `back-button` in both lobbies. F-045: `--hero-tile` on the menu; measured equal logo and button widths at 320, 390, 430 (306 px on common phones), 768, 810 and 1024 px portrait. Short landscape phones scroll the start screen (464 px at 844 × 390) as before this run. Local: lint, unit tests 209, build, browser 20/20, `npm run test:net` 3/3.
+
+## Run A: B-026 – B-029, F-040 – F-042 — 2026-11-19
+
+Owner approved ("Kör A rek med First brick in", after design screenshots and an animated countdown proposal). B-028: `NetLiveGame` stops its game loop and music once the match is abandoned (quit message or the opponent gone); the end-to-end Battle test now checks that the board stays unchanged. B-029: `src/ui/StartCountdown.tsx` replaces "Starting in N…" (role status "First brick in N"; bricks drop with a CSS animation, off with Interface animations off or reduced motion). F-041: `touchLayoutVersion: 2` in the personal settings; a saved Row without it reads as Split once. Found by the browser layout test: Split did not fit on landscape phones (844 × 390 scrolled by 87 px), so short landscape screens put the Split buttons in the corners beside the board, and the landscape match column stacks the pad above the rotate buttons; the layout test now runs both layouts at five sizes (20 tests). F-040 needed the gap in all three button-size formulas (1 Player, phone portrait, match), or the match row reached the screen edges. Local: lint, unit tests 209, build, browser 20/20, `npm run test:net` 3/3; screenshots of iPad portrait, lobby, QR closing, countdown and matches in portrait and landscape.
+
+## T-011, T-012, F-039 — 2026-11-19
+
+Owner approved ("Kör A", then Q1 both versions, Q2 keep the caps). T-011: network-kit's update template as `.github/workflows/update-network-kit.yml` (Bricks' room options for the smoke test; lint, unit, build, browser and Cloudflare tests); a first manual run found no 0.15 fix and announced 0.17 with an issue. T-012: network-kit 0.17.0 vendored (no code changes needed; caps per room now 150,000 messages and 240 active minutes a day). F-039: `src/net/InviteQr.tsx` uses network-kit's `qrSvg`, in both lobbies. Local: kit smoke test, lint, unit tests, build, browser 15/15, `npm run test:net` 3/3; QR checked on an emulated phone. The room server's deploy check first saw the old 0.15.1 answering right after the upload; `rooms.yml` now waits until `/rooms` answers with the vendored version, and the redeploy confirmed 0.17.0.
+
+## B-025 — 2026-11-19
+
+Owner approved ("Kör a"). network-kit 0.13.4 → 0.15.1 vendored (changelog: Playtest is optional, nothing to change in Bricks; does not close live rooms). Local: kit smoke test with Bricks' options, lint, unit tests, build, browser 15/15, `npm run test:net` 2 of 2; local workerd answers the status preflight from https://bricks.trythis.one with `x-admin-pass` allowed.
+
+## F-038 — 2026-11-19
+
+Owner approved ("Kör A"). `src/net/checkpoint.ts` (save/read/validate the own game, Battle counters, own and opponent stream state, opponent's local id; reload catch-up capped at 3 s) with unit tests; `NetLiveGame` restores from it, saves every 500 ms and on `pagehide`, and sends its board, attack total and finish again when the opponent comes back; `NetMultiplayer` keeps `#room=CODE` in the address while in a room, continues the saved game for the same round, and sends the local player id again at each start (a race could store the opponent under the room id; found by the new reload test). New end-to-end test: reload mid-match, same board, both devices store the same match. Local: lint, unit tests, build, browser 15/15, `npm run test:net` 6 of 6 after the fix.
+
+## F-028, F-036 — 2026-11-19
+
+Owner approved ("Kör A rek"). Restore point tag `archive/restore-before-f028` made first. Room Worker `bricks` (network-kit 0.13.4 vendored; host-run relay, two player seats, `lateJoin: 'never'`, `ownerLeave: 'pass'`, 5 s countdown, auto pause after 2 s, 2 s heartbeat, admin game `bricks` mode `duo`, EU) deployed by `.github/workflows/rooms.yml` (first deploy needed a re-run: Cloudflare's "Worker does not exist" right after the first upload). Client `src/net/`: `protocol.ts` (message types, receiver checks, `OpponentStream`, shared match id, local player id) with unit tests; `NetMultiplayer.tsx` (host/join/links/lobby/settings with optimistic host edits/approval/start/rejoin/notices); `NetLiveGame.tsx` (engine and views as the Firebase match, boards every ≥100 ms newest-only, attacks and finishes reliable, pause, quit, results). `main.tsx` keeps Cloudflare links in the address. F-036: `connection-stats.ts` with tests, measured in both live views, `ConnectionComparison` in Settings. Tests: lint, unit tests, build, browser 15/15, `npm run test:net` and a new CI job `net-e2e` (not holding back deploys yet). The first CI runs failed in both multiplayer suites: the last player to finish goes straight to the result screen before the test sees "Game over" (B-021, B-024; a race in the tests, not the game); the helpers now accept the result screen.
+
+## F-037 — 2026-11-18
+
+Owner chose "as in NES" after a comparison with community analysis of NES Tetris (the game checks the sixth row from the top at each lock, no margin). `nextDangerState` now equals `isDangerStack` (top six rows); `SAFE_ROW` removed; test updated. Owner asked for this change in the Bricks chat, so it was made here rather than in the music studio chat. Local: lint, unit tests, build, browser integration 15/15.
+
+## B-022, B-023 — 2026-11-18
+
+Owner approved ("Kör A"). B-022: `icon-maskable-192/512.png` (dark background to the edges, tilted tile at 66 %) with `purpose: maskable` in the manifest; the existing icons are `purpose: any`. B-023: every `:hover` rule in `App.css` wrapped in `@media(hover:hover)`; on an emulated phone the fullscreen button keeps its normal border after hover. Local: lint, unit tests, build, browser integration 15/15.
+
+## F-034, F-035, B-020, B-021 — 2026-11-18
+
+Owner approved ("Kör alla"). F-034: `src/input/drop-mode.ts` (`DropMode`, `actionAllowed`, legacy parsing) with unit tests; `PersonalSettings.dropMode` with `hardDropEnabled` kept in step for the engine and checkpoints (no engine or rules change); both apply paths filter disabled drops; touch row/split and the Settings preview show one drop button as a centred row; swipe instructions and the keyboard hint follow the mode; browser test updated. F-035: favicon SVG and 192/512/180 px PNG icons with the tilted orange B tile on the dark background. B-020: hero tile size also limited by the width. B-021: robust `finish()` with diagnostics. Local: lint, unit tests, build, browser integration 15/15, the Score Duel emulator test passed 3/3 locally (the whole rooms file stops at 60 s locally, also on unchanged main; CI is the gate).
+
+## F-033 — 2026-11-18
+
+Owner approved ("Kör rek a"). `src/ui/fullscreen.ts` (support check, enter/exit with webkit fallbacks, remembered choice, restore on first input except on the button) with unit tests; icon button `data-fullscreen-toggle` in `.menu-tools` beside Settings, hidden without browser support; `public/manifest.webmanifest` (relative paths, `display: fullscreen`), 192/512 px icons and a 180 px Apple touch icon rendered from the favicon; Apple web app meta tags. Local: lint, unit tests, build, browser integration 15/15; emulated phone: button toggles fullscreen and the stored choice, manifest served; menu fits at 320 px (a pre-existing 1 px overflow from the hero logo recorded as B-020).
+
+## F-032, B-019 — 2026-11-18
+
+Owner approved ("Kör A"). F-032: logo tiles at most 34 px (`--logo-tile`), the brand lifted by 8 % of a tile (the tiles' average stagger); measured centre now equals the Pause button's centre at 320–430 px wide. B-019: Split width budget reserves 32 px between the pad and the rotate buttons (was 16); buttons 63 px instead of 66 px at 412×720. Board size unchanged. Local: lint, unit tests, browser integration 15/15.
+
+## F-030, F-031 — 2026-11-18
+
+Owner approved ("Kör A och B rek"). F-030: `user-select:none` and `-webkit-touch-callout:none` on `body` in `src/index.css`, text fields re-enabled. F-031: logo tiles up to 40 px; on portrait phones `--touch-size` follows the free height below the board (`--board-w`, `--controls-h`) and the width, capped at 84 px; the Settings slider is gone, the game passes 72 px (landscape/tablet cap) and the match screen 56 px. Local: lint, unit tests, build, browser integration 15/15 (after fixing a row overflow with Hold and a landscape logo overflow); board size unchanged at 320×568 – 430×860; full-page select-all selects no text. Needs the owner's check on a phone.
+
+## B-018 — 2026-11-15
+
+Owner approved ("Kör A"). `-webkit-tap-highlight-color: transparent` on `:root` in `src/index.css` (inherited by every button). Local: lint, unit tests, build; emulated Pixel 7 shows a transparent tap highlight on all menu buttons. Needs the owner's check on a real phone.
+
+## T-006, T-007 — 2026-11-15
+
+Owner approved ("Kör A"). T-006: *Privacy* section at the end of Settings (`App.tsx`, `.privacy-list`). T-007: searched player-facing text, assets and metadata for "Tetris"/"NES" (none; only code comments and the music test player's Swedish category names); Modern block colors were reassigned and then reverted at the owner's request (parked as F-027). Spec still says "tetrominoes" (generic shape name, left). Local: lint, 193 unit tests, build, browser integration 15/15.
+
+## F-023, F-024, B-016 — 2026-11-12
+
+Owner approved ("Kör"). Personal settings `rotateButtons` ('one' | 'two', default two), `touchLayout` ('row' | 'split') and block colors value `tones`; `TouchControls` renders row or split layouts, `TouchPreview` in Settings; `actionsForSwipe` takes board bounds for left/right-half taps; Tones palette computed in `level-palettes.ts` (HSL, short way round the hue circle). Touch buttons may shrink to 44 px so six fit at 320 px. Local: unit tests 176 pass (6 firebase/miniflare suites cannot run here), browser integration 15/15; screenshots of row/split at 390 and 320.
+
+## F-021, F-022 — 2026-11-12
+
+Owner request ("Titta på … animationer", "Kör en inställning för effekter"). New personal settings `interfaceAnimations` and `gameEffects` (default on). Board effects via `lineClearEffect` (unit-tested) and Web Animations in `Playfield`; CSS overlay for clearing rows; view transitions through `document.startViewTransition` except into the game. Local: unit tests 176 pass (6 firebase/miniflare suites cannot run here), browser integration 15/15; animation frames checked in a harness.
+
 ## Run 5: F-015 – F-020, B-004 – B-010 — 2026-11-12
 
 Owner approved ("Vi kör A-C") after a full screen review (mockups R1–R6 in the design canvas). Group B: input-modality focus rings (`src/ui/input-modality.ts`), 700 ms Play Again guard, zero-point games dropped from high scores, bounding-box previews (`previewShape`), aligned top bars, admin `scrollbar-gutter`, new pause dialog and name entry, consistent outlines and room chip. Group A: `ResultViews.tsx`/`results.css` rewritten (player cards, Battle comparison, `headToHead`, `archiveOwner`, top 3, sticky actions); game over and High Scores use shared `score-cards` rows. Group C (B-004): snapshot writes spaced from their start (`SNAPSHOT_SPACING_MS` 250, poll 40 ms), rollback and retry of failed writes; rules unchanged. Local: unit tests 174 pass (6 firebase/miniflare suites cannot run here), browser integration 15/15; harness screenshots at 320, 390 and 844 wide. Emulator suites run in CI. B-004 still needs a two-device check by the owner.
@@ -324,3 +485,157 @@ checkpoint above and HANDOFF.md for present status.
 
 - Owner confirmed checked recovery rules published. Main `09a7cb6` passed complete CI and Pages deployment: https://github.com/BadBagel47/bricks/actions/runs/42434535645 . Source matches tested `03d97ed`. Direct live HTTP access is blocked by the environment proxy (403), so no live Firebase gameplay verification is claimed.
 - Live `/api/access` returned 503. Renamed Worker API-key entry from VITE_FIREBASE_API_KEY to FIREBASE_API_KEY, but this did not resolve it. Read-only GitHub health checks and fixed public stage codes isolated GOOGLE_CONNECTION_FAILED. Official Cloudflare docs confirm Workers rejects Fetch redirect:error before sending; adapters now use manual and reject non-success responses. Added real workerd coverage for OAuth, database, Mailjet and player identity requests and refusal of 3xx responses. 179 local tests, lint and build pass; correction deployment/live verification pending.
+
+## Handoff history (moved from HANDOFF.md, 2026-11-12)
+
+Checkpoints and plans that `HANDOFF.md` carried before the shared rules v1.2/v1.3 adaptation. Kept unchanged for reference; some links and states are outdated.
+
+### Phase 4 public deployment (parallel track)
+
+- **Phase 4:** Public deployment (authorized by the owner 2026-11-10).
+- **Target:** https://bricks.trythis.one via GitHub Pages custom domain (approved
+  deviation from Firebase Hosting, "for now"). Firebase stays the auth/database
+  backend. Setup, origin-change effects, checklist and maintenance:
+  `docs/DEPLOYMENT.md`.
+- **Current live build:** 3.12 at https://badbagel47.github.io/bricks/?v=09a7cb6 .
+  No application code changed for Phase 4; the domain is a repository setting.
+- **Waiting on owner:** DNS CNAME `bricks → badbagel47.github.io`; GitHub
+  Settings → Pages custom domain + Enforce HTTPS; Firebase Authorized domains;
+  API-key referrer list if restricted. Then a consolidated live two-device
+  playtest against the checklist (this environment cannot reach the live site).
+- **Open decisions from 3.13:** trusted competition, abuse resistance and
+  retention (`docs/PHASE3_REVIEW.md`) remain unsolved; do not represent them as solved.
+- **Next model:** GPT-6.1 Sol Medium for Phase 4 verification and any quota/abuse
+  mitigation; Terra High only for server-authoritative competition; Luna for
+  routine UI/doc changes.
+- Relation to this branch: Phase 4 publishes `main` (3.12) on the custom
+  domain. The visual refresh and operating controls reach the public site only
+  through T-002. Owner steps are tracked as T-003 in `docs/BACKLOG.md`.
+
+### Current checkpoint — 2026-11-11
+
+Latest work (2026-11-12): F-023 touch rotation both ways, F-024 Retro/Tones/Modern block colors, B-016; before that F-021/F-022 animations and run 5. B-004 needs the owner's two-device check. Ideas F-006 – F-008 remain in `docs/BACKLOG.md`.
+
+#### Earlier checkpoint — 2026-11-10
+
+**Continue on `main` (since 2026-11-11; previously `feature/operating-controls`).** Work in the existing
+checkout of your environment. Verify Git status and remote heads before editing;
+preserve user changes. Everything is merged to `main`, which deploys https://bricks.trythis.one.
+The admin Worker still deploys from `feature/operating-controls` with
+`[deploy operating]` (see AGENTS publishing rule).
+
+- Public game: https://badbagel47.github.io/bricks/?v=09a7cb6 .
+  Last verified Pages application deployment is recovery Phase 3.12, `09a7cb6`:
+  https://github.com/BadBagel47/bricks/actions/runs/42434535645 .
+  Main subsequently reached documentation-only `07383d5`; that is not a new
+  gameplay deployment.
+- Worker preview: https://bricks-operating.l8p1.workers.dev/admin/ and
+  https://bricks-operating.l8p1.workers.dev/play/ .
+  Latest verified deployed application commit: `498c293`.
+  Complete CI, Worker deployment and live read-only checks passed:
+  https://github.com/BadBagel47/bricks/actions/runs/42533876102 .
+- Owner confirmed actual Mailjet email-link login reaches the settings page.
+  First administrator exists in D1 and the Firebase subject allowlist.
+  Both public modes were initialized On; owner confirmed publication of the
+  checked operating-aware Firebase rules. Live policy reads passed from GitHub.
+- **A real private two-player match has not yet been confirmed by the owner.**
+  Public Pages operating-origin activation and rollout remain pending.
+  Do not mistake local/emulator success or owner setup reports for independently
+  verified production behavior.
+
+### Visual and audio refresh (2026-11-10)
+
+Merged into `feature/operating-controls` as `89b856c` and deployed to the Worker
+preview; full CI and the live preview check passed:
+https://github.com/BadBagel47/bricks/actions/runs/42838139082 .
+Details in `PROGRESS.md` and `CHANGELOG.md`; design rules in spec section 5.0
+and ADR 0005; audio in `docs/AUDIO.md`. The owner then approved reworking admin,
+lobby, settings and match screens to the sketch's behavior (backlog F-001 to
+F-005, B-001). Runs 1 and 2 are done (see `PROGRESS.md`). B-002 (match start
+timing) is fixed. B-003 (200 ms opponent updates) is done: the owner published the
+rules on 2026-11-11, then the client was deployed to the Worker preview.
+
+### Next session: finish the playable preview
+
+1. Create a **fresh** private invitation and open its complete link in two
+   browsers/devices with distinct anonymous identities. Earlier links may expire.
+   The first redeemer becomes host and the second becomes guest automatically;
+   enter a player name if requested. Do not separately select Host Game.
+2. Once both connect, host chooses Start Match. Close the configuration editor
+   with Apply/Cancel and obtain guest approval if required. If blocked, record
+   the exact stage and visible error before changing configuration.
+3. Check public On/Off/Until, administrator bypass, private play while public is
+   Off, admitted-game draining and denial of new starts/rematches after expiry
+   or revocation. Keep public modes On outside deliberate checks.
+4. Verify production logout, one-use/expiry and revocation, D1 schema/indexes,
+   actual usage/retention and the restored Google organization-policy status.
+   Consolidate manual checks; automate what can be reproduced locally.
+5. Only after those checks, follow the setup guide's controlled Pages activation
+   (`VITE_OPERATING_ORIGIN`), publish the checked main build and change GAME_URL
+   to the public Pages game. Never simply merge and assume rollout is complete.
+
+The owner's earlier “citaten” message meant **chatten** (ChatGPT not updating);
+there is no established quote feature bug. The last gameplay report was inability
+to start an invited game, before successful end-to-end confirmation.
+
+### Known failures already repaired
+
+- Worker returned `Service temporarily unavailable`: workerd rejects
+  `redirect: 'error'`, and native fetch failed when called through a class
+  receiver. Adapters now use manual redirects, reject 3xx and call an unbound
+  local fetch function. Actual workerd regression tests cover the adapters.
+  The corrected FIREBASE_API_KEY name alone did not resolve this failure.
+- Invitation opened Worker root and showed Not found: requesting internal
+  `/index.html` caused Static Assets to redirect to root. `498c293` requests
+  internal `/` for game HTML and redirects legacy root links to `/play/`,
+  preserving query and browser-inherited fragment. The live check now requests
+  `/play/?room=ABCD` without following redirects. Owner retry remains pending.
+- Mobile admin overflow was repaired in `7fa6133`. Do not repeat earlier failed
+  CI conclusions as the current status. Git history retains the investigation.
+
+#### Project rules before the 2026-11-12 adaptation
+
+These are Bricks-specific. The shared agent rules (see `AGENTS.md`) apply on top;
+where Bricks has an explicit exception it is stated here.
+
+- Documentation map: [HANDOVER.md](HANDOVER.md) (start here), [docs/BACKLOG.md](docs/BACKLOG.md) (open work with `F-`/`B-`/`T-` IDs), [PROGRESS.md](PROGRESS.md) (done work), [CHANGELOG.md](CHANGELOG.md) (Keep a Changelog), [docs/adr/](docs/adr/) (decisions). At the end of every run update the backlog status, the changelog's *Unreleased* section, PROGRESS and the handover checkpoint; add an ADR for any significant new decision.
+- Treat [BRICKS_SPEC.md](BRICKS_SPEC.md) as the product source of truth. Keep player-facing text in English and communicate with the owner in Swedish.
+- At a new work session or milestone, read [HANDOVER.md](HANDOVER.md) first, then verify current facts in `PROGRESS.md` and follow its links to the relevant phase docs. Update the handover at each milestone checkpoint; keep durable requirements in the spec/AGENTS, not only in the handover.
+- Keep gameplay rules independent from React, rendering, input, audio, persistence, and multiplayer. Prefer small, testable modules and avoid unnecessary dependencies or rewrites.
+- Run relevant existing checks after meaningful changes and report only results actually observed. Keep `PROGRESS.md` current at milestone boundaries.
+- Work in the existing checkout; do not create a worktree. Preserve user changes and make only changes required by the approved milestone.
+- Recommend the economical suitable model at each milestone. Escalate difficult gameplay engineering only when justified; wait for approval before starting a stronger-model task if the specification requires a model switch.
+- Owner update 2026-11-06: proceed with 3.7 without requiring manual review of 3.6; consolidate owner playtesting into larger playable checkpoints and use automated two-session checks between steps. This authorizes 3.7, not all later milestones.
+- Owner subsequently authorized 3.8 Score Duel. Continue consolidating manual playtesting; no manual review is required before its checked deployment. Later milestones still require authorization.
+- Owner authorized 3.9 Battle penalties. Consolidate manual playtesting; stage rule changes and complete automated two-session/security validation before requesting owner publication of the checked rules. No later milestone is authorized by this step.
+- Owner authorized 3.10 match results and local highscores. Continue automated checks and checked publication without requiring a manual game review. Dedicated rematch coordination remains 3.11.
+- Owner authorized 3.11 rematches. Keep manual testing consolidated; stage and verify new readiness/approval rules before requesting owner rule publication. Later recovery work still requires authorization.
+- Owner authorized Phase 4 public deployment on 2026-11-10: publish at `https://bricks.trythis.one` using GitHub Pages with a custom domain for now (approved deviation from the spec's Firebase Hosting). Firebase remains the auth/database backend. See `docs/DEPLOYMENT.md`.
+- Stop at milestone review checkpoints unless the owner has waived the relevant review. Do not begin multiplayer/Firebase or a later phase without explicit approval.
+- Keep interface copy direct and functional. Retain the approved “Make room for one more.” headline; avoid decorative subheadings, slogans, menu descriptions, and footers. Keep necessary instructions, validation, and availability status.
+
+- Owner preference: include GPT-6.1 Terra alongside Sol and Luna when recommending a model and reasoning level at each checkpoint.
+- Owner direction 2026-11-08: Bricks is a hobby game for casual play with friends. Prioritize Firebase Spark quota efficiency and simple operation; advanced anti-cheat/server-authoritative competition is not a project priority. Keep normal identity and database authorization protections.
+
+- Owner approved operating controls: separate public singleplayer/multiplayer on/off/timers, administrator play while closed, and shared private room invitations that bypass public closure but remain private when public play is on. Initialize both public modes On. Existing games finish; deny new starts/rematches after closure. Stage and test the server, rules and client before a focused Terra High review and private external setup; no paid service or billing upgrade is authorized.
+
+- Owner approved 2026-11-10: visual refresh per spec section 5.0, new generated audio, optional Ghost piece (off by default) and Classic block colors. Keep player-facing text English.
+
+- Owner rule 2026-11-11: new music must keep a stable BPM; express danger urgency through intensity, not tempo. Exception (owner decision 2026-11-11, T-005): the game theme *Bricks Theme* keeps its danger tempo rise (132 → 172 BPM). Music proposals and the shared test player live in `docs/music/`.
+
+##### Owner working rules
+
+- **Replies:** Keep replies to the owner fairly short without omitting important information. Leave out technical detail the owner does not need.
+- **Documentation:** Keep handoff, goals, working method, features and bugs documented and current. Follow established technical and naming standards where they exist. Documentation must be usable by any AI agent, not tied to one tool.
+- **IDs:** Use the `F-`/`B-`/`T-` IDs defined in `docs/BACKLOG.md` (approved 2026-11-10).
+- **Batching:** Register every requested feature or fix in `docs/BACKLOG.md` and wait for approval. Collect approved items for a joint run and start only on the owner's explicit go-ahead (e.g. “Kör”).
+- **Publishing (owner decision 2026-11-11):** Unless the owner explicitly says otherwise, publish after every run by pushing to `main`; CI deploys GitHub Pages at https://bricks.trythis.one (the owner is the only tester, so temporary breakage is acceptable). When `server/operating/` or `wrangler.operating.jsonc` changes, also merge into `feature/operating-controls` with `[deploy operating]` in the merge message to deploy the admin Worker. Firebase rule changes still need owner publication before the client that depends on them.
+- **Model choice:** Before every run, recommend a suitable model and reasoning level. Conserve quota without sacrificing quality; speed is not a priority unless stated. Suggest priorities and group items by suitable model and level.
+- **Language:** Write documentation on GitHub and other external services in English. Communicate with the owner in Swedish. If external text exists in Swedish, ask whether it should be translated.
+- **Sensitive data:** Publish personal or otherwise sensitive data only with the owner's explicit approval, stating why it is needed and the risks.
+- **Workstreams (owner decision 2026-11-11):** Music is composed in a separate Claude chat (the "music studio"), which also integrates approved tracks into `src/audio/` and docs (F-006). Other agents must not change `src/audio/music.ts` or music behavior unless the owner asks. Only one agent works in the repository at a time; before starting, fetch and continue from `main` (the integration branch since 2026-11-11), never from old `feature/*` or `ccr-*` branches.
+- **Owner actions:** When the owner must do something the agent cannot, provide everything needed: direct links, text to copy, exact steps. Suggest integrations that remove manual steps and flag integrations likely to be needed later.
+
+##### Differences from the shared rules (owner-approved)
+
+Recorded under *Decisions* at the top of this file.

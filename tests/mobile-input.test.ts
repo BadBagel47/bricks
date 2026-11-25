@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_GAMEPAD_BINDINGS, gamepadActions, gamepadButtonLabel, parseGamepadBindings, remapGamepadButton } from '../src/input/gamepad.ts'
-import { actionsForSwipe } from '../src/input/swipe.ts'
+import { SwipeTracker } from '../src/input/swipe.ts'
 
 test('standard gamepad defaults map d-pad, face buttons and pause', () => {
   assert.equal(DEFAULT_GAMEPAD_BINDINGS.moveLeft, 14)
@@ -28,10 +28,47 @@ test('gamepad polling supports held digital buttons and analog movement', () => 
   assert.deepEqual([...actions].sort(), ['moveLeft', 'rotateClockwise', 'softDrop'].sort())
 })
 
-test('swipes have thresholds for movement, drop, hard drop and rotation', () => {
-  assert.deepEqual(actionsForSwipe({ x: 100, y: 100 }, { x: 60, y: 103 }), ['moveLeft'])
-  assert.deepEqual(actionsForSwipe({ x: 10, y: 10 }, { x: 10, y: 105 }), ['softDrop', 'softDrop'])
-  assert.deepEqual(actionsForSwipe({ x: 10, y: 100 }, { x: 10, y: 20 }), ['hardDrop'])
-  assert.deepEqual(actionsForSwipe({ x: 0, y: 0 }, { x: 5, y: 5 }), ['rotateClockwise'])
-  assert.deepEqual(actionsForSwipe({ x: 0, y: 0 }, { x: 30, y: 2 }), [])
+const BOARD = { left: 0, width: 300 } // 30 px cells
+
+/** Moves the finger in steps of `step` px every 16 ms; returns the actions per move. */
+function drag(tracker: SwipeTracker, from: { x: number; y: number }, to: { x: number; y: number }, start: number, steps: number) {
+  const out: string[][] = []
+  for (let i = 1; i <= steps; i++) out.push(tracker.move({ x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps }, start + i * 16))
+  return out
+}
+
+test('B-044: a slow drag moves the piece while the finger moves, one column or row per cell', () => {
+  const sideways = new SwipeTracker({ x: 150, y: 100 }, 0, BOARD)
+  const moves = drag(sideways, { x: 150, y: 100 }, { x: 60, y: 104 }, 0, 30).flat()
+  assert.deepEqual(moves, ['moveLeft', 'moveLeft', 'moveLeft'], 'three cells left while dragging')
+  assert.deepEqual(sideways.move({ x: 120, y: 104 }, 600), ['moveRight', 'moveRight'], 'dragging back follows the finger back')
+  assert.deepEqual(sideways.end({ x: 120, y: 104 }, 900), [], 'a slow release adds nothing')
+  const down = new SwipeTracker({ x: 150, y: 100 }, 0, BOARD)
+  const firstMoves = drag(down, { x: 150, y: 100 }, { x: 150, y: 130 }, 0, 10)
+  assert.ok(firstMoves.flat().includes('softDrop'), 'the first row comes before the finger is lifted')
+  assert.deepEqual(drag(down, { x: 150, y: 130 }, { x: 165, y: 220 }, 160, 30).flat(), ['softDrop', 'softDrop', 'softDrop'], 'the swipe stays down once it is down (sideways drift ignored)')
+  assert.deepEqual(down.move({ x: 150, y: 150 }, 800), [], 'moving back up does not lift the piece')
+})
+
+test('B-044: a flick at release sends the piece all the way', () => {
+  const down = new SwipeTracker({ x: 150, y: 100 }, 0, BOARD)
+  drag(down, { x: 150, y: 100 }, { x: 150, y: 160 }, 0, 4)
+  assert.deepEqual(down.end({ x: 150, y: 180 }, 80).slice(-1), ['hardDrop'])
+  const right = new SwipeTracker({ x: 150, y: 100 }, 0, BOARD)
+  drag(right, { x: 150, y: 100 }, { x: 210, y: 100 }, 0, 4)
+  const flick = right.end({ x: 230, y: 100 }, 80)
+  assert.equal(flick.filter(action => action === 'moveRight').length >= 10, true, 'a sideways flick moves as far as the piece can go')
+  const up = new SwipeTracker({ x: 150, y: 300 }, 0, BOARD)
+  drag(up, { x: 150, y: 300 }, { x: 150, y: 200 }, 0, 40)
+  assert.deepEqual(up.end({ x: 150, y: 200 }, 1000), ['hardDrop'], 'a long upward swipe still hard drops')
+})
+
+test('B-044: a tap rotates by board half, and nothing happens after the piece has locked', () => {
+  assert.deepEqual(new SwipeTracker({ x: 50, y: 300 }, 0, BOARD).end({ x: 52, y: 301 }, 90), ['rotateCounterclockwise'])
+  assert.deepEqual(new SwipeTracker({ x: 250, y: 300 }, 0, BOARD).end({ x: 251, y: 302 }, 90), ['rotateClockwise'])
+  const down = new SwipeTracker({ x: 150, y: 100 }, 0, BOARD)
+  drag(down, { x: 150, y: 100 }, { x: 150, y: 160 }, 0, 10)
+  down.stop()
+  assert.deepEqual(down.move({ x: 150, y: 250 }, 400), [])
+  assert.deepEqual(down.end({ x: 150, y: 300 }, 420), [], 'no flick for the next piece either')
 })

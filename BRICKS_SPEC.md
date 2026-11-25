@@ -395,7 +395,7 @@ The multiplayer host cannot modify another player's personal settings.
 Include:
 
 - Starting Level, default 00.
-- Hold Piece ON/OFF, default OFF.
+- Rules: Classic / Modern / Custom, default Modern (owner, 2026-11-20; F-046). Classic is the NES-style game below with every modern rule off. Modern turns on 7-bag piece order, SRS wall kicks, lock delay (0.5 s, at most 15 restarts), 3 next pieces, Hold, the ghost piece and pieces above the board (F-057, 2026-11-21: a new piece with no room at the top may appear in two hidden rows above the board; the game ends when a piece locks with any part above the board or a new piece has no room there either; the board stays 20 rows). Custom shows the rules as switches and starts from the preset chosen before; it also offers Modern scoring (F-058), which is off in Classic and Modern and when Custom starts. High scores are marked Classic, Modern or Custom.
 
 Keep previous selections for future games.
 
@@ -464,7 +464,7 @@ Use classic NES-inspired movement, rotation, gravity, and scoring.
 
 Keep behavior consistent and documented.
 
-Do not introduce advanced modern mechanics such as Super Rotation System wall kicks, T-spin bonuses, or complex combo scoring unless explicitly approved.
+Modern scoring (F-058, owner 2026-11-21: "lägg in, men inte på som standard") is a Custom switch for 1 Player only, off by default: lines 100 / 300 / 500 / 800, T-spin 400 / 800 / 1200 / 1600 (0–3 lines, three-corner rule after a rotation), back-to-back Tetris or T-spin with lines × 1.5, combo + 50 × count, all × (level + 1); drops still score nothing. Matches and Battle garbage keep the classic rules. The owner approved SRS wall kicks, the 7-bag, lock delay and a 3-piece preview as the Modern rules (2026-11-20).
 
 ## 9.4 Deterministic piece generation
 
@@ -561,7 +561,7 @@ Do not make it a host-controlled setting.
 
 ## 9.10 Ghost Piece
 
-Optional Ghost Piece in Personal Settings, **off by default**. It outlines where the active piece would land. It is display-only and never affects scoring or multiplayer data.
+Ghost Piece is one of the rules (F-055): on in Modern, off in Classic, a switch in Custom; in 2 Players it follows the match's rules. It outlines where the active piece would land. It is display-only and never affects scoring or multiplayer data.
 
 ## 9.11 Game Over
 
@@ -1064,7 +1064,8 @@ Host-controlled settings:
 |---|---|
 | Match Mode | Score Duel |
 | Start Level | 00 |
-| Hold Piece | OFF |
+| Hold Piece | OFF (Firebase) |
+| Rules | Modern (Cloudflare: Classic / Modern; Hold and the ghost piece come with Modern) |
 | Require Approval | OFF |
 
 Starting level supports 00–19.
@@ -1163,6 +1164,8 @@ Use a shared start timestamp.
 Lock shared settings during the countdown.
 
 Cancel the countdown if a participant disconnects.
+
+Cloudflare 2 Players (B-029) shows the countdown on the match screen: "First brick in" above a pile of logo-style bricks, one new brick with the remaining seconds dropping on each second; mode and level stay visible beneath the dimmed screen.
 
 At start, both receive identical shared rules, a common piece-generation seed, and equivalent initial conditions.
 
@@ -2020,6 +2023,6 @@ Remember that I have limited ChatGPT Plus usage and several other projects.
 
 ## Owner-approved operating controls — 2026-11-08
 
-This enhancement is authorized separately from later gameplay phases. Public singleplayer and multiplayer start On, with independent on/off/timer controls. Approved administrators use private allowlisted email links, without passwords or Google accounts, and can play while public access is closed. They may create timed private two-person rooms and share bearer invitation links; the short room code alone grants no private access. Private rooms remain private when public multiplayer is On. Closing/expiry stops new starts and rematches; admitted games and bounded recovery can finish.
+This enhancement is authorized separately from later gameplay phases. Public multiplayer starts On, with on/off/timer controls. Singleplayer is always available and cannot be closed (owner decision 2026-11-25, B-045; it replaces the earlier independent singleplayer control). Approved administrators use private allowlisted email links, without passwords or Google accounts, and can play while public access is closed. They may create timed private two-person rooms and share bearer invitation links; the short room code alone grants no private access. Private rooms remain private when public multiplayer is On. Closing/expiry stops new starts and rematches; admitted games and bounded recovery can finish.
 
 Prioritize quota efficiency and reusable provider-independent core/adapters. No routine polling, heartbeat or advanced anti-cheat system is required. The existing static singleplayer cannot be securely revoked offline. Never publish real allowlist emails or credentials. A focused Terra High review and private service setup precede publication. See `docs/OPERATING_CONTROLS.md` and `docs/OPERATING_SETUP.md`.

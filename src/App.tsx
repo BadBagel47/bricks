@@ -1,23 +1,37 @@
+import { lineClearEffect } from './ui/board-effects.ts'
+import type { ClearEffect } from './ui/board-effects.ts'
 import { SubpageBar } from './ui/SubpageBar.tsx'
 import { MultiplayerHighscores } from './multiplayer/ResultViews.tsx'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from './engine/index.ts'
 import type { GameAction, GameEvent, GameState } from './engine/index.ts'
-import { ACTION_LABELS, actionForCode, DEFAULT_BINDINGS, INPUT_ACTIONS, isRepeatable, keyLabel, parseBindings, remapKey } from './input/keyboard.ts'
-import type { InputAction, KeyboardBindings } from './input/keyboard.ts'
+import { ACTION_LABELS, actionForCode, clearSecondKey, DEFAULT_BINDINGS, INPUT_ACTIONS, isRepeatable, keyLabel, parseBindings, remapKey } from './input/keyboard.ts'
+import type { InputAction, KeyboardBindings, KeySlot } from './input/keyboard.ts'
 import { DEFAULT_GAMEPAD_BINDINGS, gamepadActions, gamepadButtonLabel, parseGamepadBindings, remapGamepadButton } from './input/gamepad.ts'
 import type { GamepadBindings } from './input/gamepad.ts'
-import { HeldInputs } from './input/repeat.ts'
-import { actionsForSwipe } from './input/swipe.ts'
-import { HoldBox, Playfield, PiecePreview, TouchControls } from './ui/GameViews.tsx'
+import { HeldInputs, repeatTiming } from './input/repeat.ts'
+import { actionAllowed, hardDropAllowed, softDropAllowed } from './input/drop-mode.ts'
+import { HoldBox, NextQueue, Playfield, PiecePreview, TouchControls, TouchPreview } from './ui/GameViews.tsx'
+import { LayoutEditor } from './ui/LayoutEditor.tsx'
+import { useChoiceKeys } from './ui/choice-keys.ts'
+import { useSettingsKeys } from './ui/settings-keys.ts'
+import { useHeadlineFitsLogo } from './ui/fit-headline.ts'
+import { LoadErrorBoundary } from './ui/LoadErrorBoundary.tsx'
+import { importOrReload, takeReopen } from './ui/reload-after-update.ts'
 import { ColorPreview, Segmented, Stepper } from './ui/SettingsControls.tsx'
 import { addHighscore, DEFAULT_PERSONAL_SETTINGS, DEFAULT_SINGLE_PLAYER_SETTINGS, parseHighscores, parsePersonalSettings, parseSinglePlayerSettings, serializeHighscores } from './persistence.ts'
 import type { HighscoreRecord, PersonalSettings, SinglePlayerSettings } from './persistence.ts'
 import { BricksAudio } from './audio/synth.ts'
 import './App.css'
-import { checkSolo } from './access/client.ts'
+import { cloudflareLink, saveBackend, savedBackend } from './net/BackendChoice.tsx'
+import type { Backend } from './multiplayer/connection-stats.ts'
+import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
+import { crossFade } from './ui/motion.ts'
+import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
+import type { PlayRules } from './play-rules.ts'
+import { enterFullscreen, exitFullscreen, fullscreenActive, fullscreenSupported, rememberFullscreen, hasTouchScreen, restoreFullscreenOnFirstInput, runsAsInstalledApp } from './ui/fullscreen.ts'
 
 const USERNAME_KEY = 'bricks.username'
 const CONTROLS_KEY = 'bricks.controls.v1'
@@ -26,11 +40,13 @@ const PERSONAL_KEY = 'bricks.personal.v1'
 const SINGLE_PLAYER_KEY = 'bricks.single-player.v1'
 const HIGHSCORES_KEY = 'bricks.highscores.v1'
 const SCORE_TABS = [{ id: 'single', label: '1 Player' }, { id: 'score-duel', label: 'Score Duel' }, { id: 'battle', label: 'Battle' }] as const
-type View = 'welcome' | 'menu' | 'settings' | 'highScores' | 'game' | 'multiplayer'
+type View = 'welcome' | 'menu' | 'settings' | 'highScores' | 'game' | 'multiplayer' | 'layout'
 /** Presses that arrive right after game over were meant for the last piece (B-006). */
 const GAME_OVER_INPUT_GUARD_MS = 700
 
-const MultiplayerScreen = lazy(() => import('./multiplayer/MultiplayerScreen.tsx'))
+// B-040: after a new version is published these files are gone from an older open page; reload once.
+const MultiplayerScreen = lazy(importOrReload(() => import('./multiplayer/MultiplayerScreen.tsx'), 'multiplayer'))
+const NetMultiplayer = lazy(importOrReload(() => import('./net/NetMultiplayer.tsx'), 'multiplayer'))
 
 function readControls() {
   try { return parseBindings(localStorage.getItem(CONTROLS_KEY)) } catch { return parseBindings(null) }
@@ -67,22 +83,59 @@ function readUsername() {
 function App() {
   const [username, setUsername] = useState(readUsername)
   const [draft, setDraft] = useState(username)
-  const [view, setView] = useState<View>(() => username ? (new URL(location.href).searchParams.has('room') ? 'multiplayer' : 'menu') : 'welcome')
+  const [view, setViewState] = useState<View>(() => username ? (new URL(location.href).searchParams.has('room') || cloudflareLink() || takeReopen(sessionStorage) === 'multiplayer' ? 'multiplayer' : 'menu') : 'welcome')
   const [notice, setNotice] = useState('')
   const [gameAnnouncement, setGameAnnouncement] = useState('')
   const [bindings, setBindings] = useState<KeyboardBindings>(readControls)
-  const [capture, setCapture] = useState<InputAction | null>(null)
+  const [capture, setCapture] = useState<{ action: InputAction; slot: KeySlot } | null>(null)
   const [captureError, setCaptureError] = useState('')
   const [gamepadBindings, setGamepadBindings] = useState<GamepadBindings>(readGamepadControls)
   const [gamepadCapture, setGamepadCapture] = useState<InputAction | null>(null)
   const [gamepadCaptureError, setGamepadCaptureError] = useState('')
   const [controllerStatus, setControllerStatus] = useState('No controller detected')
   const [personal, setPersonal] = useState<PersonalSettings>(() => readStored(PERSONAL_KEY, parsePersonalSettings, DEFAULT_PERSONAL_SETTINGS))
+  // The game starts instantly: a transition would briefly swallow the first taps.
+  function setView(next: View) { crossFade(() => setViewState(next), next === 'game') }
+  // F-028: Firebase or Cloudflare 2 Players while both exist; a Cloudflare link opens Cloudflare.
+  const [backend, setBackend] = useState<Backend>(() => cloudflareLink() ? 'cloudflare' : new URL(location.href).searchParams.has('room') ? 'firebase' : savedBackend())
+  function chooseBackend(value: Backend) { saveBackend(value); crossFade(() => setBackend(value)) } // F-043: cross-fades like other screen changes
+  // F-064: the installed home-screen app is always fullscreen, so it shows no fullscreen button.
+  const [canFullscreen] = useState(() => fullscreenSupported(document) && !runsAsInstalledApp(window, document))
+  const [touchScreen] = useState(() => hasTouchScreen(window))
+  const [showAllSettings, setShowAllSettings] = useState(false)
+  // F-071: arrow keys in Settings (not while a key or button is being chosen).
+  const settingsRef = useRef<HTMLElement>(null)
+  useSettingsKeys(settingsRef, { active: view === 'settings', paused: Boolean(capture || gamepadCapture) })
+  const [isFullscreen, setIsFullscreen] = useState(() => fullscreenActive(document))
+  useEffect(() => {
+    const update = () => setIsFullscreen(fullscreenActive(document))
+    document.addEventListener('fullscreenchange', update)
+    document.addEventListener('webkitfullscreenchange', update)
+    const stopRestore = canFullscreen ? restoreFullscreenOnFirstInput(document, localStorage) : () => {}
+    return () => { document.removeEventListener('fullscreenchange', update); document.removeEventListener('webkitfullscreenchange', update); stopRestore() }
+  }, [canFullscreen])
+  async function toggleFullscreen() {
+    if (fullscreenActive(document)) { rememberFullscreen(localStorage, false); await exitFullscreen(document) }
+    else if (await enterFullscreen(document)) rememberFullscreen(localStorage, true)
+  }
+  // F-022: board effects. Ids restart the animations; the engine never sees them.
+  const [clearFx, setClearFx] = useState<ClearEffect | null>(null)
+  const [thump, setThump] = useState(0)
+  const [levelUp, setLevelUp] = useState(0)
+  const effectIdRef = useRef(0)
   const [singlePlayer, setSinglePlayer] = useState<SinglePlayerSettings>(() => readStored(SINGLE_PLAYER_KEY, parseSinglePlayerSettings, DEFAULT_SINGLE_PLAYER_SETTINGS))
   const [highscores, setHighscores] = useState<HighscoreRecord[]>(() => readStored(HIGHSCORES_KEY, parseHighscores, []))
   const [resultRank, setResultRank] = useState<number | null>(null)
   const [isNewRecord, setIsNewRecord] = useState(false)
   const [game, setGame] = useState<GameState>(() => createGame())
+  // F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over.
+  const menuChoices = useRef<HTMLElement>(null), pauseChoices = useRef<HTMLElement>(null), gameOverChoices = useRef<HTMLElement>(null)
+  useChoiceKeys(menuChoices, { active: view === 'menu' })
+  useChoiceKeys(pauseChoices, { active: view === 'game' && game.status === 'paused' })
+  useChoiceKeys(gameOverChoices, { active: view === 'game' && game.status === 'gameOver', guardMs: GAME_OVER_INPUT_GUARD_MS })
+  // B-043: the start screen headline follows the logo's width.
+  const heroCopy = useRef<HTMLDivElement>(null)
+  useHeadlineFitsLogo(heroCopy, view === 'menu')
   const [gameSession, setGameSession] = useState(0)
   const previousViewRef = useRef(view)
   const gameRef = useRef(game)
@@ -94,9 +147,11 @@ function App() {
   const highscoresRef = useRef(highscores)
   const usernameRef = useRef(username)
   const runIdRef = useRef('')
+  // F-046: the rules of the running game (the ghost piece and the high-score label follow them).
+  const [gameRules, setGameRules] = useState<PlayRules>(() => playRules(DEFAULT_RULES_CHOICE))
+  const gameRulesRef = useRef(gameRules)
   const gameOverAtRef = useRef(0)
   const audioRef = useRef<BricksAudio | null>(null)
-  const checkingAccess = useRef(false)
 
   useLayoutEffect(() => {
     const viewChanged = previousViewRef.current !== view
@@ -109,7 +164,8 @@ function App() {
   useLayoutEffect(() => {
     if (view !== 'game') return
     const dialog = document.querySelector<HTMLElement>('.game-overlay [role="dialog"]')
-    if (dialog && !dialog.contains(document.activeElement)) focusableControls(dialog)[0]?.focus()
+    // Game over starts on its heading so Space presses meant for the last piece do nothing (B-014).
+    if (dialog && !dialog.contains(document.activeElement)) (game.status === 'gameOver' ? dialog.querySelector<HTMLElement>('h1') : focusableControls(dialog)[0])?.focus()
 
     function containTab(event: globalThis.KeyboardEvent) {
       if (event.key !== 'Tab') return
@@ -144,25 +200,26 @@ function App() {
     setGamepadCapture(null)
     setUsername(cleanName)
     usernameRef.current = cleanName
-    setView(view === 'welcome' && new URL(location.href).searchParams.has('room') ? 'multiplayer' : 'menu')
+    setView(view === 'welcome' && (new URL(location.href).searchParams.has('room') || cloudflareLink()) ? 'multiplayer' : 'menu')
     setNotice(saveFailed ? 'Your browser could not save this name. You can still continue.' : '')
   }
 
-  async function beginGame() {
-    if (checkingAccess.current) return
-    checkingAccess.current = true
-    const requestedFrom = view
+  /** Game over opens with focus on its heading, not on Play Again, so held or repeated
+   *  Space presses meant for the last piece cannot restart (B-006, B-014). Enter or a tap restarts. */
+  function playAgain() {
+    if (performance.now() - gameOverAtRef.current >= GAME_OVER_INPUT_GUARD_MS) beginGame()
+  }
+
+  function beginGame() {
+    // B-045: 1 Player is always open (owner, 2026-11-25), so it starts at once without asking a server.
     const audio = audioRef.current ?? new BricksAudio(personal)
     audioRef.current = audio
-    // Unlock silently within the user gesture; admission may take long enough
-    // for the browser's autoplay permission to expire.
     audio.unlock()
-    try { await checkSolo() }
-    catch (error) { if (previousViewRef.current === requestedFrom) setNotice(error instanceof Error ? error.message : 'Unable to check access. Try again.'); return }
-    finally { checkingAccess.current = false }
-    if (previousViewRef.current !== requestedFrom) return
     setGameAnnouncement('')
-    const fresh = createGame({ startLevel: singlePlayer.startLevel, hardDropEnabled: personal.hardDropEnabled, holdEnabled: singlePlayer.holdEnabled })
+    const rules = playRules(singlePlayer.rules)
+    gameRulesRef.current = rules
+    setGameRules(rules)
+    const fresh = createGame({ startLevel: singlePlayer.startLevel, hardDropEnabled: personal.hardDropEnabled, holdEnabled: rules.hold, rules: engineRules(rules) })
     audio.beginGame(personal)
     audio.setDanger(fresh.board)
     runIdRef.current = makeRunId()
@@ -181,6 +238,12 @@ function App() {
     gameRef.current = next
     setGame(next)
     audioRef.current?.handleEvents(events)
+    if (events.some((event) => event.type === 'linesCleared')) {
+      const effect = lineClearEffect(previous, next, ++effectIdRef.current)
+      if (effect) { setClearFx(effect); window.setTimeout(() => setClearFx((current) => current?.id === effect.id ? null : current), 450) }
+    }
+    if (events.some((event) => event.type === 'hardDropped')) setThump(++effectIdRef.current)
+    if (events.some((event) => event.type === 'levelChanged')) setLevelUp(++effectIdRef.current)
     const announcements = events.flatMap((event) => {
       if (event.type === 'linesCleared') return [`${event.count} ${event.count === 1 ? 'line' : 'lines'} cleared.`]
       if (event.type === 'levelChanged') return [`Level ${event.to}.`]
@@ -199,6 +262,7 @@ function App() {
         score: next.score,
         level: next.level,
         lines: next.lines,
+        rules: rulesLabel(gameRulesRef.current),
         achievedAt: new Date().toISOString(),
       })
       highscoresRef.current = [...result.records]
@@ -210,9 +274,12 @@ function App() {
     }
   }
 
-  function apply(action: GameAction) {
+  /** Returns true when the piece locked (B-044: a swipe then stops). */
+  function apply(action: GameAction): boolean {
+    if (!actionAllowed(action, personal.dropMode)) return false
     const transition = dispatch(gameRef.current, action)
     commitGame(transition.state, transition.events)
+    return transition.events.some(event => event.type === 'locked')
   }
 
   function savePersonal(next: PersonalSettings) {
@@ -231,7 +298,7 @@ function App() {
   function resetKeyboardBindings() {
     setCapture(null)
     setCaptureError('')
-    const defaults = { ...DEFAULT_BINDINGS }
+    const defaults = { ...DEFAULT_BINDINGS, second: { ...DEFAULT_BINDINGS.second } }
     setBindings(defaults)
     bindingsRef.current = defaults
     try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(defaults)) }
@@ -307,11 +374,13 @@ function App() {
     return () => cancelAnimationFrame(frame)
   }, [gamepadCapture, view])
 
+  // F-056: the player's key repeat settings, for keyboard, controller and touch buttons.
+  const repeat = useMemo(() => repeatTiming(personal.repeatDelay, personal.repeatSpeed), [personal.repeatDelay, personal.repeatSpeed])
   useEffect(() => {
     if (view !== 'game') return
     let frame = 0
     let previous = 0
-    const held = new HeldInputs()
+    const held = new HeldInputs(repeat)
     let previousPadActions = new Set<InputAction>()
     let previousPadIndex: number | null = null
     const stopRepeats = () => held.clear()
@@ -392,14 +461,14 @@ function App() {
       window.removeEventListener('blur', onBlur)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [view, gameSession])
+  }, [view, gameSession, repeat])
 
   useEffect(() => {
     if (view !== 'settings' || !capture) return
     const onKeyDown = (event: KeyboardEvent) => {
       event.preventDefault()
       try {
-        const next = remapKey(bindingsRef.current, capture, event.code)
+        const next = remapKey(bindingsRef.current, capture.action, event.code, capture.slot)
         setBindings(next)
         bindingsRef.current = next
         localStorage.setItem(CONTROLS_KEY, JSON.stringify(next))
@@ -417,48 +486,47 @@ function App() {
     <section className="welcome-card" aria-labelledby="welcome-title">
       <Brand hero />
       <h1 id="welcome-title" tabIndex={-1}>Enter your name</h1>
-      <form className="name-form" onSubmit={saveUsername}>
-        <label htmlFor="username">Player name</label>
-        <div className="name-field"><input autoComplete="nickname" autoFocus id="username" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} /><span className="name-count" aria-hidden="true">{draft.length}/16</span></div>
+      <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
+        <label htmlFor="player-name">Player name</label>
+        {/* B-042: not a login field, so password managers leave it alone. */}
+        <div className="name-field"><input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" autoFocus id="player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} /><span className="name-count" aria-hidden="true">{draft.length}/16</span></div>
         <span className="field-hint">2–16 characters</span>
-        {notice && <p className="notice" role="status">{notice}</p>}
+        {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
         <button className="button button-primary" type="submit">Continue</button>
       </form>
     </section>
   </main>
 
-  if (view === 'multiplayer') return <Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><MultiplayerScreen preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} /></Suspense>
+  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}>{backend === 'cloudflare'
+    ? <NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backendSwitch={chooseBackend} />
+    : <MultiplayerScreen preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backendSwitch={chooseBackend} />}</Suspense></LoadErrorBoundary>
 
-  if (view === 'settings') return <main className="shell">
-    <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setView('menu') }} />
+  if (view === 'settings') return <main className="shell" ref={settingsRef}>
+    <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu') }} />
     <section className="settings-card">
+      {/* F-070: Shift-click on Settings shows every setting for this visit. */}
+      {showAllSettings && <p className="notice settings-all" role="status">Showing all settings</p>}
       <h2 className="settings-heading">Personal</h2>
-      <form className="name-form" onSubmit={saveUsername}>
-        <label htmlFor="username">Player name</label>
-        <input id="username" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
+      <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
+        <label htmlFor="settings-player-name">Player name</label>
+        {/* B-042: not a login field, so password managers leave it alone. */}
+        <input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" id="settings-player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
         <span className="field-hint">2–16 characters</span>
         <button className="button button-primary" type="submit">Save name</button>
       </form>
-      <span className="setting-label" id="touch-controls-label">Touch controls</span>
-      <Segmented label="Touch controls" value={personal.mobileControlMethod} options={[{ value: 'dpad', label: 'Buttons' }, { value: 'swipe', label: 'Swipe' }]} onChange={(mobileControlMethod) => savePersonal({ ...personal, mobileControlMethod })} />
+      <h2 className="settings-heading">1 Player</h2>
+      <span className="setting-label">Rules</span>
+      <Segmented label="Rules" value={singlePlayer.rules.preset} options={[{ value: 'classic', label: 'Classic' }, { value: 'modern', label: 'Modern' }, { value: 'custom', label: 'Custom' }]} onChange={(preset) => saveSinglePlayer({ ...singlePlayer, rules: preset === 'custom' && singlePlayer.rules.preset !== 'custom' ? { preset, custom: playRules(singlePlayer.rules) } : { ...singlePlayer.rules, preset } })} />
+      {singlePlayer.rules.preset === 'custom'
+        ? <div className="settings-appear"><div className="setting-group">{RULE_KEYS.map((key) => <label className="toggle-row" key={key}><span>{RULE_LABELS[key]}</span><input checked={singlePlayer.rules.custom[key]} onChange={(event) => saveSinglePlayer({ ...singlePlayer, rules: { preset: 'custom', custom: { ...singlePlayer.rules.custom, [key]: event.target.checked } } })} type="checkbox" /></label>)}</div></div>
+        : <span className="field-hint rules-summary" key={singlePlayer.rules.preset}>{singlePlayer.rules.preset === 'modern' ? '7-bag, wall kicks, lock delay, 3 next pieces, hold, ghost piece and pieces above the board.' : 'As the original NES game.'}</span>}
       <div className="setting-group">
-      <label className="toggle-row"><span>Hard Drop</span><input checked={personal.hardDropEnabled} onChange={(event) => savePersonal({ ...personal, hardDropEnabled: event.target.checked })} type="checkbox" /></label>
-      <label className="audio-volume"><span>Button size</span><input aria-label="Touch button size" max="72" min="44" onChange={(event) => savePersonal({ ...personal, touchButtonSize: Number(event.target.value) })} step="4" type="range" value={personal.touchButtonSize} /><output>{personal.touchButtonSize}px</output></label>
-      <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
-      <label className="toggle-row"><span>Hide touch controls when a controller is connected</span><input checked={personal.hideTouchControlsWhenController} onChange={(event) => savePersonal({ ...personal, hideTouchControlsWhenController: event.target.checked })} type="checkbox" /></label>
+        <Stepper label="Starting Level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
       </div>
       <h2 className="settings-heading">Display</h2>
       <span className="setting-label">Block colors</span>
-      <Segmented label="Block colors" value={personal.blockColors} options={[{ value: 'level', label: 'Change by level' }, { value: 'classic', label: 'Classic' }]} onChange={(blockColors) => savePersonal({ ...personal, blockColors })} />
+      <Segmented label="Block colors" value={personal.blockColors} options={[{ value: 'level', label: 'Retro' }, { value: 'tones', label: 'Tones' }, { value: 'classic', label: 'Vivid' }]} onChange={(blockColors) => savePersonal({ ...personal, blockColors })} />
       <ColorPreview colors={personal.blockColors} level={singlePlayer.startLevel} />
-      <div className="setting-group">
-      <label className="toggle-row"><span>Ghost piece</span><input checked={personal.ghostPiece} onChange={(event) => savePersonal({ ...personal, ghostPiece: event.target.checked })} type="checkbox" /></label>
-      </div>
-      <h2 className="settings-heading">1 Player</h2>
-      <div className="setting-group">
-        <Stepper label="Starting Level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
-      <label className="toggle-row"><span>Hold Piece</span><input checked={singlePlayer.holdEnabled} onChange={(event) => saveSinglePlayer({ ...singlePlayer, holdEnabled: event.target.checked })} type="checkbox" /></label>
-      </div>
       <h2 className="settings-heading">Audio</h2>
       <div className="setting-group">
       <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
@@ -466,31 +534,79 @@ function App() {
       <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
       <label className="audio-volume"><span>Effects volume</span><input aria-label="Effects volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, effectsVolume: Number(event.target.value) })} type="range" value={personal.effectsVolume} /><output>{personal.effectsVolume}%</output></label>
       </div>
+      {/* F-069: touch controls together, only on devices with a touch screen (F-068). */}
+      {(touchScreen || showAllSettings) && <>
+      <h2 className="settings-heading">Touch controls</h2>
+      <Segmented label="Touch controls" value={personal.mobileControlMethod} options={[{ value: 'dpad', label: 'Buttons' }, { value: 'swipe', label: 'Swipe' }]} onChange={(mobileControlMethod) => savePersonal({ ...personal, mobileControlMethod })} />
+      {personal.mobileControlMethod === 'dpad' && <div className="settings-appear">
+        <span className="setting-label">Rotate buttons</span>
+        <Segmented label="Rotate buttons" value={personal.rotateButtons} options={[{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]} onChange={(rotateButtons) => savePersonal({ ...personal, rotateButtons })} />
+        {personal.rotateButtons === 'two' && playRules(singlePlayer.rules).hold && <div className="settings-appear">
+          <span className="setting-label">Hold button</span>
+          <Segmented label="Hold button" value={personal.holdPlacement} options={[{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }]} onChange={(holdPlacement) => savePersonal({ ...personal, holdPlacement })} />
+        </div>}
+        <TouchPreview rotateButtons={personal.rotateButtons} dropMode={personal.dropMode} leftHanded={personal.leftHandedControls} holdEnabled={playRules(singlePlayer.rules).hold} holdPlacement={personal.holdPlacement} />
+        <button className="back-button layout-edit-button" type="button" onClick={() => setView('layout')}>Edit layout</button>
+      </div>}
+      <div className="setting-group">
+      <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
+      <label className="toggle-row"><span>Hide touch controls when a controller is connected</span><input checked={personal.hideTouchControlsWhenController} onChange={(event) => savePersonal({ ...personal, hideTouchControlsWhenController: event.target.checked })} type="checkbox" /></label>
+      </div>
+      </>}
+      {/* F-069: controls for every device (touch, keyboard and controller). */}
+      <h2 className="settings-heading">Controls</h2>
+      <span className="setting-label">Drop</span>
+      <Segmented label="Drop" value={personal.dropMode} options={[{ value: 'drop', label: 'Drop' }, { value: 'hard', label: 'Hard Drop' }, { value: 'both', label: 'Both' }]} onChange={(dropMode) => savePersonal({ ...personal, dropMode, hardDropEnabled: hardDropAllowed(dropMode) })} />
+      <span className="setting-label">Repeat delay</span>
+      <Segmented label="Repeat delay" value={personal.repeatDelay} options={[{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }, { value: 'long', label: 'Long' }]} onChange={(repeatDelay) => savePersonal({ ...personal, repeatDelay })} />
+      <span className="setting-label">Repeat speed</span>
+      <Segmented label="Repeat speed" value={personal.repeatSpeed} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={(repeatSpeed) => savePersonal({ ...personal, repeatSpeed })} />
       <h2 className="settings-heading">Keyboard</h2>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
         <span>{ACTION_LABELS[action]}</span>
-        <button className="key-button" onClick={() => { setCapture(action); setCaptureError('') }}>{capture === action ? 'Press a key…' : keyLabel(bindings[action])}</button>
+        {/* F-065: a first and an optional second key per action. */}
+        <span className="binding-keys">
+          <button className="key-button" aria-label={`${ACTION_LABELS[action]}: ${keyLabel(bindings[action])}`} onClick={() => { setCapture({ action, slot: 0 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 0 ? 'Press a key…' : keyLabel(bindings[action])}</button>
+          <span className="second-key">
+            <button className={`key-button${bindings.second[action] ? '' : ' key-empty'}`} aria-label={`${ACTION_LABELS[action]}, second key: ${bindings.second[action] ? keyLabel(bindings.second[action]) : 'none'}`} onClick={() => { setCapture({ action, slot: 1 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 1 ? 'Press a key…' : bindings.second[action] ? keyLabel(bindings.second[action]) : '+'}</button>
+            {bindings.second[action] && !(capture?.action === action && capture.slot === 1) && <button className="key-clear" aria-label={`Remove the second key for ${ACTION_LABELS[action].toLowerCase()}`} onClick={() => { const next = clearSecondKey(bindings, action); setBindings(next); bindingsRef.current = next; try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(next)) } catch { setNotice('Your browser could not save this setting.') } }}>×</button>}
+          </span>
+        </span>
       </div>)}</div>
-      <button className="reset-button" onClick={resetKeyboardBindings}>Reset keyboard controls</button>
-      {captureError && <p className="notice" role="status">{captureError}</p>}
+      {captureError && <p className="notice" role="status" key={captureError}>{captureError}</p>}
       {capture && <button className="back-button cancel-capture" onClick={() => { setCapture(null); setCaptureError('') }}>Cancel</button>}
+      <button className="reset-button" onClick={resetKeyboardBindings}>Reset keyboard controls</button>
       <h2 className="settings-heading">Controller</h2>
       <p className="controller-status">{controllerStatus}</p>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
         <span>{ACTION_LABELS[action]}</span>
         <button className="key-button" onClick={() => { setGamepadCapture(action); setGamepadCaptureError('') }}>{gamepadCapture === action ? 'Press a button…' : gamepadButtonLabel(gamepadBindings[action])}</button>
       </div>)}</div>
-      {gamepadCaptureError && <p className="notice" role="status">{gamepadCaptureError}</p>}
+      {gamepadCaptureError && <p className="notice" role="status" key={gamepadCaptureError}>{gamepadCaptureError}</p>}
       {gamepadCapture && <button className="back-button cancel-capture" onClick={() => { setGamepadCapture(null); setGamepadCaptureError('') }}>Cancel</button>}
       <button className="reset-button" onClick={resetGamepadBindings}>Reset controller controls</button>
-      {notice && <p className="notice" role="status">{notice}</p>}
+      <h2 className="settings-heading">Connection</h2>
+      <ConnectionComparison />
+      <h2 className="settings-heading">Privacy</h2>
+      <ul className="privacy-list">
+        <li>Saved on this device only: player name, settings, high scores, match results and the last room code. Nothing is used for ads or tracking, and there is no analytics.</li>
+        <li>2 Players on Firebase, and the check whether play is open, use an anonymous sign-in at Google Firebase. Your player name and game data are shared with the other player in the room and stored at Firebase while the room exists.</li>
+        <li>2 Players on Cloudflare keeps your player name and the room's settings in a room on Cloudflare in the EU, deleted 24 hours after the last player left. Game data goes to the other player through the room.</li>
+        <li>Google Firebase, Cloudflare and GitHub Pages see your IP address when you connect.</li>
+        <li>Clear your browser data to remove what is saved on this device.</li>
+      </ul>
+      {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
     </section>
   </main>
+
+  // F-061: the player's own touch-control layout, edited on a copy of the 1 Player screen.
+  if (view === 'layout') return <LayoutEditor personal={personal} holdEnabled={playRules(singlePlayer.rules).hold} onDone={(customLayout) => { savePersonal({ ...personal, customLayout }); setView('settings') }} />
 
   if (view === 'highScores') return <main className="shell">
     <SubpageBar title="High Scores" onBack={() => setView('menu')} />
     <section className="settings-card score-list-page">
-      <div className="score-tabs" role="tablist" aria-label="High Scores">
+      <div className="score-tabs" role="tablist" aria-label="High Scores" style={{ '--n': SCORE_TABS.length, '--i': Math.max(0, SCORE_TABS.findIndex(tab => tab.id === scoreTab)) } as CSSProperties}>
+        <span className="seg-thumb" aria-hidden="true" />
         {SCORE_TABS.map(tab => <button key={tab.id} role="tab" id={`score-tab-${tab.id}`} aria-selected={scoreTab === tab.id} aria-controls="score-panel" tabIndex={scoreTab === tab.id ? 0 : -1} className={scoreTab === tab.id ? 'active' : ''} onClick={() => setScoreTab(tab.id)} onKeyDown={event => {
           if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
           event.preventDefault()
@@ -509,48 +625,49 @@ function App() {
   </main>
 
   if (view === 'game') return <>
-    <main className="shell game-shell" inert={game.status === 'paused' || game.status === 'gameOver'}>
+    <main className={`shell game-shell${personal.customLayout && personal.mobileControlMethod === 'dpad' ? ' layout-custom' : ''}`} style={personal.customLayout && personal.mobileControlMethod === 'dpad' ? { '--board-scale': personal.customLayout.board } as CSSProperties : undefined} inert={game.status === 'paused' || game.status === 'gameOver'}>
     <header className="topbar game-topbar"><Brand compact /><button className="mobile-pause-button" aria-label="Pause" onClick={() => apply('pause')} tabIndex={-1} type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg></button></header>
     <section className="game-layout" aria-label="Single-player game">
       <aside className="game-side game-stats">
         <div><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
-        <div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
+        <div className={levelUp ? 'level-up' : undefined} key={`level-${levelUp}`}><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
         <div><span>Lines</span><strong>{game.lines}</strong></div>
       </aside>
-      <Playfield game={game} ghost={personal.ghostPiece} colors={personal.blockColors} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={(start, end) => actionsForSwipe(start, end).forEach(apply)} />
-      <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
+      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={apply} />
+      <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
     </section>
-    {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={personal.touchButtonSize} leftHanded={personal.leftHandedControls} holdEnabled={game.holdEnabled} hardDropEnabled={game.hardDropEnabled} enabled={game.status === 'playing'} apply={apply} />}
+    {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={72} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} custom={personal.customLayout} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={game.status === 'playing'} apply={apply} />}
     <p className="controller-status" aria-live="polite">{controllerStatus}</p>
     <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{gameAnnouncement}</p>
-    <p className="control-hint" aria-label="Keyboard controls">{keyLabel(bindings.moveLeft)} {keyLabel(bindings.moveRight)} Move · {keyLabel(bindings.softDrop)} Soft drop · {keyLabel(bindings.rotateCounterclockwise)} {keyLabel(bindings.rotateClockwise)} Rotate · {personal.hardDropEnabled ? `${keyLabel(bindings.hardDrop)} Hard drop` : 'Hard Drop off'}{game.holdEnabled ? ` · ${keyLabel(bindings.hold)} Hold` : ''} · {keyLabel(bindings.pause)} / Esc Pause</p>
+    <p className="control-hint" aria-label="Keyboard controls">{keyLabel(bindings.moveLeft)} {keyLabel(bindings.moveRight)} Move · {softDropAllowed(personal.dropMode) ? `${keyLabel(bindings.softDrop)} Soft drop · ` : ''}{keyLabel(bindings.rotateCounterclockwise)} {keyLabel(bindings.rotateClockwise)} Rotate · {hardDropAllowed(personal.dropMode) ? `${keyLabel(bindings.hardDrop)} Hard drop` : 'Hard Drop off'}{game.holdEnabled ? ` · ${keyLabel(bindings.hold)} Hold` : ''} · {keyLabel(bindings.pause)} / Esc Pause</p>
     </main>
-    {game.status === 'paused' && createPortal(<div className="game-overlay"><section className="overlay-card pause-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title"><h1 id="overlay-title">Paused</h1>
+    {game.status === 'paused' && createPortal(<div className="game-overlay"><section className="overlay-card pause-card choices" role="dialog" aria-modal="true" aria-labelledby="overlay-title" ref={pauseChoices}><h1 id="overlay-title">Paused</h1>
       <p className="pause-stats">Score <b>{game.score.toLocaleString()}</b> · Level <b>{String(game.level).padStart(2, '0')}</b> · Lines <b>{game.lines}</b></p>
-      <button className="button button-primary" autoFocus onClick={() => apply('resume')}>Resume</button>
       <div className="pause-audio">
         <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
         <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
       </div>
-      <div className="pause-actions"><button className="secondary-card" onClick={() => void beginGame()}>Restart</button><button className="secondary-card" onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
+      <div className="pause-actions"><button className="secondary-card" data-choice onClick={() => beginGame()}>Restart</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
+      {/* F-066: Resume at the bottom, highlighted when the dialog opens. */}
+      <button className="button button-primary" autoFocus data-choice data-choice-default onClick={() => apply('resume')}>Resume</button>
     </section></div>, document.body)}
-    {game.status === 'gameOver' && createPortal(<div className="game-overlay"><section className="overlay-card result-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
-      <header className="result-card-head"><h1 id="overlay-title">Game over</h1>{isNewRecord ? <p className="record-badge">New record</p> : resultRank ? <p className="record-badge rank">#{resultRank} on your list</p> : null}</header>
-      {notice && <p className="notice" role="status">{notice}</p>}
+    {game.status === 'gameOver' && createPortal(<div className="game-overlay"><section className="overlay-card result-card choices" role="dialog" aria-modal="true" aria-labelledby="overlay-title" ref={gameOverChoices}>
+      <header className="result-card-head"><h1 id="overlay-title" tabIndex={-1}>Game over</h1>{isNewRecord ? <p className="record-badge">New record</p> : resultRank ? <p className="record-badge rank">#{resultRank} on your list</p> : null}</header>
+      {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
       <div className="final-score"><span>Final score</span><strong>{game.score.toLocaleString()}</strong></div>
       <div className="result-stats"><div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div><div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Best</span><strong>{bestScore === null ? '—' : bestScore.toLocaleString()}</strong></div></div>
       <HighscoreTable records={highscores.slice(0, 5)} compact highlight={runIdRef.current} />
-      <button className="button button-primary" autoFocus onClick={() => { if (performance.now() - gameOverAtRef.current >= GAME_OVER_INPUT_GUARD_MS) void beginGame() }}>Play Again</button><button className="overlay-link" onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
+      <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="overlay-link" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
   </>
 
-  return <main className="shell menu-shell">
-    <header className="topbar menu-topbar"><button className="player-name player-name-button" aria-label="Change player name" onClick={() => { setDraft(username); setView('settings') }}>Playing as <strong>{username}</strong></button><button aria-label="Open personal settings" className="settings-button" onClick={() => { setDraft(username); setView('settings') }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.2" fill="currentColor" /><circle cx="15" cy="17" r="2.2" fill="currentColor" /></svg><span>Settings</span></button></header>
+  return <main className="shell menu-shell choices" ref={menuChoices}>
+    <header className="topbar menu-topbar"><button className="player-name player-name-button" aria-label="Change player name" onClick={() => { setShowAllSettings(false); setDraft(username); setView('settings') }}>Playing as <strong>{username}</strong></button><div className="menu-tools">{canFullscreen && <button aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} aria-pressed={isFullscreen} className="settings-button fullscreen-button" data-fullscreen-toggle data-choice="4" onClick={() => void toggleFullscreen()}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{isFullscreen ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg></button>}<button aria-label="Open personal settings" className="settings-button" data-choice="5" onClick={(event) => { setShowAllSettings(event.shiftKey); setDraft(username); setView('settings') }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.2" fill="currentColor" /><circle cx="15" cy="17" r="2.2" fill="currentColor" /></svg><span>Settings</span></button></div></header>
     <section className="menu-content">
-      <div className="hero-copy"><Brand hero /><h1 tabIndex={-1}>Make room for one more.</h1></div>
+      <div className="hero-copy" ref={heroCopy}><Brand hero /><h1 tabIndex={-1}>Make room for one more</h1></div>
       <div className="menu-actions" aria-label="Main menu">
-        <button className="mode-card single-player" aria-label="1 Player" aria-describedby={bestScore === null ? undefined : 'best-score'} onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong>{bestScore !== null && <span className="mode-best" id="best-score">Best {bestScore.toLocaleString()}</span>}</span></button>
-        <button className="mode-card" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
-        <button className="secondary-card" onClick={() => setView('highScores')}>High Scores</button>
+        <button className="mode-card single-player" data-choice="1" data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
+        <button className="mode-card" data-choice="2" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
+        <button className="secondary-card menu-secondary" data-choice="3" onClick={() => setView('highScores')}>High Scores</button>
         {notice && <p className="notice menu-notice" role="status">{notice}</p>}
       </div>
     </section>
@@ -565,8 +682,8 @@ function focusableControls(scope: HTMLElement): HTMLElement[] {
 
 function HighscoreTable({ records, compact = false, highlight }: { records: readonly HighscoreRecord[]; compact?: boolean; highlight?: string }) {
   return <table className={`score-cards${compact ? ' compact' : ''}`} aria-label="1 Player highscores">
-    <thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Level and lines</th><th>Score</th></tr></thead>
-    <tbody>{records.map((record, index) => <tr key={record.id} className={record.id === highlight ? 'own' : undefined}><td className="rank">{index + 1}</td><td className="name">{record.username}</td><td className="meta">Level {String(record.level).padStart(2, '0')} · {record.lines} lines</td><td className="value">{record.score.toLocaleString()}</td></tr>)}</tbody>
+    <thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Level, lines and rules</th><th>Score</th></tr></thead>
+    <tbody>{records.map((record, index) => <tr key={record.id} className={record.id === highlight ? 'own' : undefined}><td className="rank">{index + 1}</td><td className="name">{record.username}</td><td className="meta">Level {String(record.level).padStart(2, '0')} · {record.lines} lines · <span className={`rules-tag ${record.rules}`}>{record.rules === 'modern' ? 'Modern' : record.rules === 'custom' ? 'Custom' : 'Classic'}</span></td><td className="value">{record.score.toLocaleString()}</td></tr>)}</tbody>
   </table>
 }
 

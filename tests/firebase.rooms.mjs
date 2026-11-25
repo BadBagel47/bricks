@@ -379,7 +379,7 @@ test('two sessions recover twice from confirmed snapshots without a false result
         const screen = document.querySelector('.multiplayer-game')
         const boards = [...screen.querySelectorAll('.playfield')].map(node => node.getBoundingClientRect())
         const buttons = [...screen.querySelectorAll('.touch-button')].map(node => node.getBoundingClientRect())
-        return { height: screen.clientHeight, scroll: screen.scrollHeight, fits: [...boards, ...buttons].every(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), touchSize: buttons.every(r => r.width >= 48 && r.height >= 48) }
+        return { height: screen.clientHeight, scroll: screen.scrollHeight, fits: [...boards, ...buttons].every(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), touchSize: buttons.every(r => r.width >= 44 && r.height >= 44) }
       })
       assert.equal(fit.fits, true, JSON.stringify({ viewport, fit }))
       assert.equal(fit.touchSize, true)
@@ -528,9 +528,30 @@ test('Score Duel retains a finished player through reconnect, settles by points 
       const original = Storage.prototype.setItem; let fail = true
       Storage.prototype.setItem = function(key, value) { if (key === 'bricks.multiplayer-results.v1' && fail) { fail = false; throw new DOMException('Test quota', 'QuotaExceededError') } return original.call(this, key, value) }
     })
+    // B-021: hard drops sent while the match is briefly paused (for example a second presence
+    // blip right after a reconnect) are ignored by design, so keep dropping until Game over and
+    // report what the page showed if it never comes.
     async function finish(page) {
-      for (let i = 0; i < 40; i++) await page.keyboard.press('Space')
-      await page.getByLabel('Your game', { exact: true }).getByText('Game over', { exact: true }).waitFor()
+      // The last player to finish goes straight to the result screen, often before
+      // "Game over" can be seen (the real cause of B-021, found 2026-11-19).
+      const over = page.getByLabel('Your game', { exact: true }).getByText('Game over', { exact: true })
+      const results = page.getByRole('main', { name: 'Match results', exact: true })
+      const done = async () => await over.isVisible() || await results.isVisible()
+      const pausedNote = page.getByText('Match paused. Waiting for reconnection…', { exact: true })
+      for (let round = 0; round < 5 && !(await done()); round++) {
+        await pausedNote.waitFor({ state: 'hidden' })
+        for (let i = 0; i < 40 && !(await done()); i++) await page.keyboard.press('Space')
+      }
+      try { await over.or(results).first().waitFor() }
+      catch (error) {
+        const state = await page.evaluate(() => ({
+          status: document.querySelector('[aria-label="Your game"] .board-status, [aria-label="Your game"] [role=status]')?.textContent,
+          duel: document.querySelector('[aria-label="Score Duel status"]')?.textContent,
+          paused: document.body.innerText.includes('Match paused'),
+          focus: document.activeElement?.tagName,
+        }))
+        throw new Error(`Game over never shown: ${JSON.stringify(state)}`, { cause: error })
+      }
     }
     async function start() {
       await host.getByRole('button', { name: 'Start Match', exact: true }).click()

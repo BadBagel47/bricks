@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import { headToHead, readResults, RESULTS_CHANGED } from '../multiplayer/results.ts'
+import type { NetMode } from './protocol.ts'
+
+/** F-073: the pieces of the 2 Players lobby (sketch "Bricks – ny lobby", 2026-11-23). */
+
+const TILE_COLORS = ['#F5C443', '#5B9CF6', '#F2706D', '#4FD98A', '#A98BF5', '#38D1E8', '#F7964A']
+/** A stable tile colour per name, so a player keeps their colour; the host's default is yellow. */
+function tileColor(name: string, fallback: number) {
+  if (!name) return TILE_COLORS[fallback]
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return TILE_COLORS[hash % TILE_COLORS.length]
+}
+const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? '?'
+
+export type CardState = 'ready' | 'not-ready' | 'offline'
+export function PlayerCard({ name, role, state, me, index }: { name: string; role: 'Host' | 'Guest'; state: CardState; me: boolean; index: number }) {
+  return <div className={`lobby-card${me ? ' me' : ''}`}>
+    <span className="lobby-tile" aria-hidden="true" style={{ background: tileColor(name, index), '--tilt': index ? '4deg' : '-4deg' } as CSSProperties}>{initial(name)}</span>
+    <strong className="lobby-name">{name}{me && <span className="visually-hidden"> (you)</span>}</strong>
+    <span className="lobby-role">{role}</span>
+    <span className={`lobby-state ${state}`}>{state === 'ready' && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}{state === 'ready' ? 'Ready' : state === 'offline' ? 'Disconnected' : 'Not ready'}</span>
+  </div>
+}
+
+export function WaitingCard() {
+  return <div className="lobby-card waiting">
+    <span className="lobby-tile" aria-hidden="true">?</span>
+    <strong className="lobby-name">Waiting…</strong>
+    <span className="lobby-role">Guest</span>
+  </div>
+}
+
+/** This device's record against the opponent, both modes, from its own saved results. */
+export function Rivalry({ ownUid, otherUid, ownName, otherName }: { ownUid: string; otherUid: string; ownName: string; otherName: string }) {
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const refresh = () => setVersion(value => value + 1)
+    window.addEventListener(RESULTS_CHANGED, refresh)
+    return () => window.removeEventListener(RESULTS_CHANGED, refresh)
+  }, [])
+  const record = (() => { void version; try { return headToHead(readResults(), null, ownUid, otherUid, 5) } catch { return null } })()
+  if (!record) return null
+  const played = record.wins + record.losses + record.draws
+  const letter = { win: 'W', loss: 'L', draw: 'D' } as const
+  const word = { win: 'win', loss: 'loss', draw: 'draw' } as const
+  return <section className="lobby-rivalry" aria-label="Head to head">
+    <span className="lobby-rivalry-text">
+      <span className="lobby-rivalry-label">Head to head</span>
+      {played
+        ? <strong>{ownName} <span className="lobby-rivalry-score">{record.wins} – {record.losses}</span> {otherName}{record.draws > 0 && <span className="lobby-rivalry-draws"> · {record.draws} {record.draws === 1 ? 'draw' : 'draws'}</span>}</strong>
+        : <strong>First match</strong>}
+    </span>
+    {played > 0 && <span className="lobby-recent" role="img" aria-label={`Last ${record.recent.length}: ${record.recent.map(outcome => word[outcome]).join(', ')}`}>
+      {record.recent.map((outcome, index) => <span key={index} className={outcome}>{letter[outcome]}</span>)}
+    </span>}
+  </section>
+}
+
+const MODES: readonly { value: NetMode; label: string; rule: string; picture: ReactNode }[] = [
+  {
+    value: 'score-duel', label: 'Score Duel', rule: 'Highest score wins when both games are over.',
+    picture: <svg viewBox="0 0 56 36" aria-hidden="true"><rect x="2" y="16" width="10" height="18" rx="2" fill="#5B9CF6" /><rect x="15" y="8" width="10" height="26" rx="2" fill="#FFB547" /><rect x="31" y="20" width="10" height="14" rx="2" fill="#A98BF5" /><rect x="44" y="12" width="10" height="22" rx="2" fill="#4FD98A" /></svg>,
+  },
+  {
+    value: 'battle', label: 'Battle', rule: 'Clear 2+ lines to send garbage. Last one standing wins.',
+    picture: <svg viewBox="0 0 56 36" aria-hidden="true"><rect x="2" y="26" width="52" height="8" rx="2" fill="#4A5170" /><rect x="2" y="17" width="52" height="8" rx="2" fill="#4A5170" /><rect x="30" y="17" width="8" height="8" fill="#151A2D" /><path d="M20 4l8 4-8 4z" fill="#F2706D" /><rect x="8" y="5" width="12" height="6" rx="2" fill="#F2706D" /></svg>,
+  },
+]
+
+/** Score Duel and Battle as two cards; the guest sees the host's choice. */
+export function ModeCards({ value, onChange }: { value: NetMode; onChange?: (mode: NetMode) => void }) {
+  function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
+    if (!step || !onChange) return
+    event.preventDefault()
+    const next = (index + step + MODES.length) % MODES.length
+    onChange(MODES[next].value)
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=radio]')[next]?.focus()
+  }
+  return <div className={`lobby-modes${onChange ? '' : ' fixed'}`} role="radiogroup" aria-label="Mode">
+    {MODES.map((mode, index) => <button key={mode.value} type="button" role="radio" aria-checked={mode.value === value} tabIndex={mode.value === value ? 0 : -1}
+      disabled={!onChange} className={`lobby-mode${mode.value === value ? ' selected' : ''}`} onClick={() => onChange?.(mode.value)} onKeyDown={event => move(event, index)}>
+      {mode.picture}
+      <strong>{mode.label}</strong>
+      <span>{mode.rule}</span>
+    </button>)}
+  </div>
+}
+
+/** Faint bricks falling behind the lobby; hidden when the system asks for reduced motion. */
+export function FallingBricks() {
+  const bricks = [['6%', '#5B9CF6', '-8deg', '-2s', '14s'], ['30%', '#F2706D', '6deg', '-9s', '16s'], ['58%', '#4FD98A', '-4deg', '-5s', '15s'], ['82%', '#A98BF5', '9deg', '-12s', '17s'], ['44%', '#F7964A', '3deg', '-1s', '19s']]
+  return <div className="lobby-fall" aria-hidden="true">
+    {bricks.map(([left, color, tilt, delay, duration]) => <span key={left} style={{ left, background: color, '--tilt': tilt, animationDelay: delay, animationDuration: duration } as CSSProperties} />)}
+  </div>
+}

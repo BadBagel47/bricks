@@ -4,16 +4,36 @@ import { addHighscore, DEFAULT_PERSONAL_SETTINGS, DEFAULT_SINGLE_PLAYER_SETTINGS
 import type { HighscoreRecord } from '../src/persistence.ts'
 
 function score(id: string, points: number, username = 'Player'): HighscoreRecord {
-  return { id, username, score: points, level: 2, lines: 10, achievedAt: '2026-10-17T12:00:00.000Z' }
+  return { id, username, score: points, level: 2, lines: 10, achievedAt: '2026-10-17T12:00:00.000Z', rules: 'classic' }
 }
 
 test('personal and single-player settings load safe defaults and validate saved values', () => {
   assert.deepEqual(parsePersonalSettings(null), DEFAULT_PERSONAL_SETTINGS)
-  assert.deepEqual(parsePersonalSettings('{"hardDropEnabled":false}'), { version: 1, hardDropEnabled: false, musicEnabled: true, musicVolume: 70, effectsEnabled: true, effectsVolume: 70, mobileControlMethod: 'dpad', touchButtonSize: 56, leftHandedControls: false, hideTouchControlsWhenController: true, ghostPiece: false, blockColors: 'level' })
-  assert.deepEqual(parsePersonalSettings('{"musicEnabled":false,"musicVolume":120,"effectsEnabled":false,"effectsVolume":25,"mobileControlMethod":"swipe","touchButtonSize":72,"leftHandedControls":true}'), { version: 1, hardDropEnabled: true, musicEnabled: false, musicVolume: 70, effectsEnabled: false, effectsVolume: 25, mobileControlMethod: 'swipe', touchButtonSize: 72, leftHandedControls: true, hideTouchControlsWhenController: true, ghostPiece: false, blockColors: 'level' })
-  assert.deepEqual(parsePersonalSettings('{"ghostPiece":true,"blockColors":"classic"}'), { ...DEFAULT_PERSONAL_SETTINGS, ghostPiece: true, blockColors: 'classic' })
+  assert.deepEqual(parsePersonalSettings('{"hardDropEnabled":false}'), { version: 1, hardDropEnabled: false, dropMode: 'drop', musicEnabled: true, musicVolume: 70, effectsEnabled: true, effectsVolume: 70, mobileControlMethod: 'dpad', touchButtonSize: 56, leftHandedControls: false, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true, blockColors: 'level' })
+  assert.deepEqual(parsePersonalSettings('{"musicEnabled":false,"musicVolume":120,"effectsEnabled":false,"effectsVolume":25,"mobileControlMethod":"swipe","touchButtonSize":72,"leftHandedControls":true}'), { version: 1, hardDropEnabled: true, dropMode: 'both', musicEnabled: false, musicVolume: 70, effectsEnabled: false, effectsVolume: 25, mobileControlMethod: 'swipe', touchButtonSize: 72, leftHandedControls: true, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true, blockColors: 'level' })
+  assert.deepEqual(parsePersonalSettings('{"ghostPiece":true,"blockColors":"classic"}'), { ...DEFAULT_PERSONAL_SETTINGS, blockColors: 'classic' })
   assert.deepEqual(parsePersonalSettings('{"ghostPiece":"yes","blockColors":"neon"}'), DEFAULT_PERSONAL_SETTINGS)
-  assert.deepEqual(parseSinglePlayerSettings('{"startLevel":19,"holdEnabled":true}'), { version: 1, startLevel: 19, holdEnabled: true })
+  assert.equal(parsePersonalSettings('{"blockColors":"tones"}').blockColors, 'tones')
+  assert.deepEqual(parsePersonalSettings('{"dropMode":"hard","hardDropEnabled":false}'), { ...DEFAULT_PERSONAL_SETTINGS, dropMode: 'hard', hardDropEnabled: true })
+  assert.equal(parsePersonalSettings('{"rotateButtons":"one"}').rotateButtons, 'one')
+  assert.equal(parsePersonalSettings('{"rotateButtons":3}').rotateButtons, 'two')
+  // F-059: the Row layout is gone; a saved Row choice is ignored (everyone uses Split).
+  assert.equal('touchLayout' in parsePersonalSettings('{"touchLayout":"row","touchLayoutVersion":2}'), false)
+  // F-060, F-067: Top is the default; a Bottom saved before that moves to Top once, a Bottom chosen since stays.
+  assert.equal(parsePersonalSettings(null).holdPlacement, 'top')
+  assert.equal(parsePersonalSettings('{"holdPlacement":"bottom"}').holdPlacement, 'top')
+  assert.equal(parsePersonalSettings('{"holdPlacement":"bottom","holdPlacementVersion":2}').holdPlacement, 'bottom')
+  assert.equal(parsePersonalSettings('{"holdPlacement":"side","holdPlacementVersion":2}').holdPlacement, 'top')
+  // F-056: key repeat choices; unknown values fall back to today's timing.
+  assert.deepEqual([parsePersonalSettings('{"repeatDelay":"short","repeatSpeed":"fast"}').repeatDelay, parsePersonalSettings('{"repeatDelay":"short","repeatSpeed":"fast"}').repeatSpeed], ['short', 'fast'])
+  assert.deepEqual([parsePersonalSettings('{"repeatDelay":9,"repeatSpeed":"turbo"}').repeatDelay, parsePersonalSettings('{"repeatDelay":9,"repeatSpeed":"turbo"}').repeatSpeed], ['normal', 'normal'])
+  // F-048, F-049: the removed Game effects and Interface animations settings are ignored.
+  assert.deepEqual(parsePersonalSettings('{"interfaceAnimations":false,"gameEffects":false}'), DEFAULT_PERSONAL_SETTINGS)
+  assert.deepEqual(parsePersonalSettings('{"interfaceAnimations":"no","gameEffects":1}'), DEFAULT_PERSONAL_SETTINGS)
+  // F-046: Modern by default; an old saved Hold choice gives way to the rules.
+  assert.deepEqual(parseSinglePlayerSettings('{"startLevel":19,"holdEnabled":true}'), { ...DEFAULT_SINGLE_PLAYER_SETTINGS, startLevel: 19 })
+  assert.equal(DEFAULT_SINGLE_PLAYER_SETTINGS.rules.preset, 'modern')
+  assert.deepEqual(parseSinglePlayerSettings('{"rules":{"preset":"custom","custom":{"bag":false,"kicks":true,"lockDelay":"x"}}}').rules, { preset: 'custom', custom: { bag: false, kicks: true, lockDelay: true, threeNext: true, hold: true, ghost: true, above: true, scoring: false } })
   assert.deepEqual(parseSinglePlayerSettings('{"startLevel":20,"holdEnabled":"yes"}'), DEFAULT_SINGLE_PLAYER_SETTINGS)
 })
 
