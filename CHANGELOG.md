@@ -6,6 +6,12 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-11-25, F-075)
+- F-075: 1 Player works offline: after one visit online the game opens from a copy stored on the device, also without a connection; a new version is used the next time the game is opened. Offline, 2 Players is dimmed with "Needs a connection".
+
+### Changed (2026-11-25, B-045)
+- B-045: 1 Player is always open and starts at once (no server check before the game); the 1 Player control is removed from Bricks' admin page.
+
 ### Changed (2026-11-24, F-073)
 - F-073: new 2 Players lobby (Cloudflare): the players face each other as cards with a letter tile and VS, the head-to-head record from this device's results, the room code as a small chip once the opponent is in, Score Duel and Battle as cards with a picture and one line of rules, Ready for both players before the host can start (a settings change asks the guest again; replaces "Guest approves settings"), and faint falling bricks behind (off with reduced motion).
 

@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-045 and F-075 — 2026-11-25
+
+Owner: delay before the 1 Player screen; "1 player [ska] inte kunna stängas av alls"; "Kan 1 player då även alltid köras offline med pwa?"; F-075 Q1 rek, Q2 dimmed inactive button; "Rek på frågorna. Kör A och B rek". B-045: the admission check (`checkSolo`, CORS preflight + POST + D1 read) removed from `beginGame`; `/api/play/solo`, `controls.solo` and the admin page's 1 Player control removed (admin Worker deployed by merging `main` into `feature/operating-controls` with `[deploy operating]`). F-075: `src/offline/` (precache list, service worker source, registration, `useOnline`), build plugin in `vite.config.ts`, ADR 0010. Checked: unit 229, browser 34 (offline test new; B-040 test runs without a service worker), network 4, operating 3; a simulated new version is used on the second start; offline menu screenshot at 390 px.
+
 ## F-074 proposals — 2026-11-25
 
 Owner: "Kan vi ta fram förslag på ljudeffekter när man flyttar och roterar bitarna som är lite mer dämpade?" Five proposals plus today's sounds in `src/sfx-player/proposals.ts`, played through the game's own voices on a generated test page (`npm run sfx:player` → `docs/sfx/player.html`, hosted as a Claude artifact). Levels measured offline in Chromium (rendered energy): today's move and rotate about −43 dB, the proposals −45 to −50 dB. Nothing in the game changed.

@@ -13,6 +13,8 @@ served by GitHub Pages.
   builds and deploys `dist/` on pushes to `main`.
 - The build uses relative asset URLs (`base: './'` in `vite.config.ts`), so the
   same artifact works at the domain root and under `/bricks/`.
+- The build also writes `sw.js` (F-075, ADR 0010): the game stores itself for offline play and
+  a published version is used the next time a player opens the game.
 - Invite links are derived from the current page URL (`inviteURL(code,
   location.href)`), so they automatically use `bricks.trythis.one`.
 - Deployment uses a GitHub Actions workflow, so GitHub ignores a `CNAME` file in

@@ -28,6 +28,7 @@ import './App.css'
 import { cloudflareLink, saveBackend, savedBackend } from './net/BackendChoice.tsx'
 import type { Backend } from './multiplayer/connection-stats.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
+import { useOnline } from './offline/online.ts'
 import { crossFade } from './ui/motion.ts'
 import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
 import type { PlayRules } from './play-rules.ts'
@@ -138,6 +139,7 @@ function App() {
   useHeadlineFitsLogo(heroCopy, view === 'menu')
   const [gameSession, setGameSession] = useState(0)
   const previousViewRef = useRef(view)
+  const online = useOnline()
   const gameRef = useRef(game)
   const bindingsRef = useRef(bindings)
   const gamepadBindingsRef = useRef(gamepadBindings)
@@ -666,7 +668,8 @@ function App() {
       <div className="hero-copy" ref={heroCopy}><Brand hero /><h1 tabIndex={-1}>Make room for one more</h1></div>
       <div className="menu-actions" aria-label="Main menu">
         <button className="mode-card single-player" data-choice="1" data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
-        <button className="mode-card" data-choice="2" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong></span></button>
+        {/* F-075: offline the button is dimmed and inactive (owner Q2); 1 Player works offline. */}
+        <button className="mode-card" data-choice="2" disabled={!online} onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong>{!online && <small>Needs a connection</small>}</span></button>
         <button className="secondary-card menu-secondary" data-choice="3" onClick={() => setView('highScores')}>High Scores</button>
         {notice && <p className="notice menu-notice" role="status">{notice}</p>}
       </div>

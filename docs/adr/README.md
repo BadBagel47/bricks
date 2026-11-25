@@ -15,3 +15,4 @@ for each new decision; never rewrite an accepted record — supersede it instead
 | [0007](0007-shared-agent-rules.md) | Adopt the shared agent rules | Accepted |
 | [0008](0008-two-players-on-network-kit.md) | Two Players on network-kit (Cloudflare) beside Firebase | Accepted |
 | [0009](0009-own-touch-layout.md) | Own touch layout as screen shares, upright 1 Player only | Accepted |
+| [0010](0010-one-player-always-open-and-offline.md) | 1 Player always open, and playable offline | Accepted |

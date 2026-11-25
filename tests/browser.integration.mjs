@@ -32,8 +32,8 @@ afterEach(async () => {
 })
 after(async () => { await browser?.close(); server?.kill('SIGTERM') })
 
-async function open({ viewport = { width: 1280, height: 800 }, personal = {}, singlePlayer = {}, mobile = false, touch = true } = {}) {
-  const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: mobile })
+async function open({ viewport = { width: 1280, height: 800 }, personal = {}, singlePlayer = {}, mobile = false, touch = true, serviceWorkers = 'allow' } = {}) {
+  const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: mobile, serviceWorkers })
   contexts.push(context)
   // Gameplay regression tests use an explicitly open admission response when
   // the production build has an operating origin. Access behavior has its own
@@ -332,6 +332,35 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   assert.equal(await minX(page), 0, 'a flick goes all the way')
 })
 
+test('F-075: after one online visit 1 Player opens and plays offline; 2 Players is dimmed until the connection is back', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 } })
+  // The worker stores the whole game during the first visit.
+  const stored = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    for (let i = 0; i < 50; i++) {
+      const keys = (await caches.keys()).filter(key => key.startsWith('bricks-'))
+      const count = keys.length ? (await (await caches.open(keys[0])).keys()).length : 0
+      if (count > 5) return count
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
+    return 0
+  })
+  assert.ok(stored > 5, `the game is stored for offline play (${stored} files)`)
+  await page.context().setOffline(true)
+  await page.reload()
+  await page.getByRole('button', { name: '1 Player', exact: true }).waitFor()
+  const duo = page.getByRole('button', { name: /^2 Players/ })
+  assert.equal(await duo.isDisabled(), true, '2 Players is inactive offline')
+  assert.match(await duo.textContent(), /Needs a connection/)
+  await start(page)
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
+  await page.context().setOffline(false)
+  await page.getByRole('button', { name: '2 Players', exact: true }).waitFor()
+  assert.equal(await page.getByRole('button', { name: '2 Players', exact: true }).isDisabled(), false)
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)
@@ -539,14 +568,15 @@ test('F-061: own touch layout is edited, used in the game and reset', async () =
 
 // B-040: after a new version is published, an older open page cannot load the 2 Players files.
 test('B-040: a missing 2 Players file reloads once and opens 2 Players; if it stays missing a message shows', async () => {
-  const page = await open({ viewport: { width: 390, height: 844 }, mobile: true })
+  // Without the offline copy (F-075 stores every file, so this only happens without a service worker).
+  const page = await open({ viewport: { width: 390, height: 844 }, mobile: true, serviceWorkers: 'block' })
   let missing = 1
   await page.context().route(/assets\/(NetMultiplayer|MultiplayerScreen)-.*\.js$/, route => missing-- > 0 ? route.fulfill({ status: 404, body: 'Not found' }) : route.continue())
   await page.getByRole('button', { name: '2 Players', exact: true }).click()
   await page.getByRole('heading', { name: '2 Players', exact: true }).waitFor({ timeout: 15000 })
   assert.ok(await page.evaluate(() => document.getElementById('root').children.length > 0), 'not a black screen')
   // Still missing after the reload: a message with Try again and Main menu.
-  const page2 = await open({ viewport: { width: 390, height: 844 }, mobile: true })
+  const page2 = await open({ viewport: { width: 390, height: 844 }, mobile: true, serviceWorkers: 'block' })
   await page2.context().route(/assets\/(NetMultiplayer|MultiplayerScreen)-.*\.js$/, route => route.fulfill({ status: 404, body: 'Not found' }))
   await page2.getByRole('button', { name: '2 Players', exact: true }).click()
   const alert = page2.getByRole('alert')

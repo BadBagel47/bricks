@@ -46,7 +46,10 @@ button:disabled{cursor:default;opacity:.5}
 .menu-actions{display:flex;flex-direction:column;gap:12px}
 .mode-card{min-height:62px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel-2);color:var(--text);font-size:17px}
 button.mode-card{cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
-@media(hover:hover){button.mode-card:hover{border-color:var(--accent);transform:translateY(-1px)}}
+@media(hover:hover){button.mode-card:not(:disabled):hover{border-color:var(--accent);transform:translateY(-1px)}}
+.mode-copy{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mode-copy small{font-size:13px;font-weight:500;color:var(--muted)}
+button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .mode-card.single-player{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
 @media(hover:hover){.mode-card.single-player:hover{background:var(--accent-hover)}}
 .mode-copy strong{font-size:17px;font-weight:700}
