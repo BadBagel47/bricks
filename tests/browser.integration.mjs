@@ -39,7 +39,6 @@ async function open({ viewport = { width: 1280, height: 800 }, personal = {}, si
   // the production build has an operating origin. Access behavior has its own
   // real HTTP/browser suite; never contact a live backend from these checks.
   const admissionHeaders = { 'Access-Control-Allow-Origin': baseURL, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Request', 'Content-Type': 'application/json' }
-  await context.route('**/api/play/solo', route => route.fulfill({ status: 200, headers: admissionHeaders, body: '{"allowed":true}' }))
   await context.route('**/api/access', route => route.fulfill({ status: 200, headers: admissionHeaders, body: JSON.stringify({ config: { version: 1, revision: 1, single: { mode: 'on', expiresAt: null }, multi: { mode: 'on', expiresAt: null } }, serverTime: Date.now() }) }))
   await context.addInitScript(({ personal, singlePlayer }) => {
     // Deterministic piece stream, simulated controller hardware, and real Web Audio instrumentation.

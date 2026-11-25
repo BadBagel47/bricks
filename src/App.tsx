@@ -25,7 +25,6 @@ import { addHighscore, DEFAULT_PERSONAL_SETTINGS, DEFAULT_SINGLE_PLAYER_SETTINGS
 import type { HighscoreRecord, PersonalSettings, SinglePlayerSettings } from './persistence.ts'
 import { BricksAudio } from './audio/synth.ts'
 import './App.css'
-import { checkSolo } from './access/client.ts'
 import { cloudflareLink, saveBackend, savedBackend } from './net/BackendChoice.tsx'
 import type { Backend } from './multiplayer/connection-stats.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
@@ -153,7 +152,6 @@ function App() {
   const gameRulesRef = useRef(gameRules)
   const gameOverAtRef = useRef(0)
   const audioRef = useRef<BricksAudio | null>(null)
-  const checkingAccess = useRef(false)
 
   useLayoutEffect(() => {
     const viewChanged = previousViewRef.current !== view
@@ -209,22 +207,14 @@ function App() {
   /** Game over opens with focus on its heading, not on Play Again, so held or repeated
    *  Space presses meant for the last piece cannot restart (B-006, B-014). Enter or a tap restarts. */
   function playAgain() {
-    if (performance.now() - gameOverAtRef.current >= GAME_OVER_INPUT_GUARD_MS) void beginGame()
+    if (performance.now() - gameOverAtRef.current >= GAME_OVER_INPUT_GUARD_MS) beginGame()
   }
 
-  async function beginGame() {
-    if (checkingAccess.current) return
-    checkingAccess.current = true
-    const requestedFrom = view
+  function beginGame() {
+    // B-045: 1 Player is always open (owner, 2026-11-25), so it starts at once without asking a server.
     const audio = audioRef.current ?? new BricksAudio(personal)
     audioRef.current = audio
-    // Unlock silently within the user gesture; admission may take long enough
-    // for the browser's autoplay permission to expire.
     audio.unlock()
-    try { await checkSolo() }
-    catch (error) { if (previousViewRef.current === requestedFrom) setNotice(error instanceof Error ? error.message : 'Unable to check access. Try again.'); return }
-    finally { checkingAccess.current = false }
-    if (previousViewRef.current !== requestedFrom) return
     setGameAnnouncement('')
     const rules = playRules(singlePlayer.rules)
     gameRulesRef.current = rules
@@ -657,7 +647,7 @@ function App() {
         <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
         <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
       </div>
-      <div className="pause-actions"><button className="secondary-card" data-choice onClick={() => void beginGame()}>Restart</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
+      <div className="pause-actions"><button className="secondary-card" data-choice onClick={() => beginGame()}>Restart</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
       {/* F-066: Resume at the bottom, highlighted when the dialog opens. */}
       <button className="button button-primary" autoFocus data-choice data-choice-default onClick={() => apply('resume')}>Resume</button>
     </section></div>, document.body)}

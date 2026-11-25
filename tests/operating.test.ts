@@ -23,15 +23,13 @@ test('initial policy is explicitly public-open; malformed or missing policy fail
   const f = await setup()
   try {
     assert.deepEqual(await f.controls.config(), INITIAL_OPERATING)
-    assert.equal(await f.controls.solo(false, 100), true)
     assert.equal(publicAccess(INITIAL_OPERATING, 'multi', 100), true)
     assert.throws(() => parseOperating(null))
     assert.deepEqual(parseOperating({ ...INITIAL_OPERATING, single: { mode: 'on' }, multi: { mode: 'on' } }), INITIAL_OPERATING)
     assert.throws(() => parseOperating({ ...INITIAL_OPERATING, single: { mode: 'rooms', expiresAt: null } }))
-    const closed = await f.controls.update({ ...INITIAL_OPERATING, revision: 2, single: { mode: 'off', expiresAt: null } }, 100)
-    assert.equal(await f.controls.solo(false, 100), false)
-    assert.equal(await f.controls.solo(true, 100), true)
-    assert.equal(publicAccess(closed, 'multi', 100), true)
+    const closed = await f.controls.update({ ...INITIAL_OPERATING, revision: 2, multi: { mode: 'off', expiresAt: null } }, 100)
+    assert.equal(publicAccess(closed, 'multi', 100), false)
+    assert.equal('solo' in f.controls, false, 'B-045: 1 Player has no admission check')
     assert.deepEqual(await f.controls.initialize(), closed, 'initialization never resets a deliberate closure')
   } finally { f.database.close() }
 })

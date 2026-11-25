@@ -109,13 +109,14 @@ test('admin signs in explicitly, changes public access, creates/revokes invitati
     page.on('pageerror', error => exceptions.push(error.message))
     await login(page)
     const mode = (group, value) => page.getByRole('radiogroup', { name: group }).getByRole('radio', { name: value, exact: true })
-    assert.equal(await mode('1 Player access', 'On').getAttribute('aria-checked'), 'true')
-    assert.equal(await page.getByText('Open', { exact: true }).count(), 2)
-    await mode('1 Player access', 'Off').click()
+    // B-045: only 2 Players can be closed; 1 Player is always open.
+    assert.equal(await page.getByRole('radiogroup', { name: '1 Player access' }).count(), 0)
+    assert.equal(await page.getByText('Open', { exact: true }).count(), 1)
     await mode('2 Players access', 'Off').click()
     await page.getByRole('button', { name: 'Save access', exact: true }).click()
     await page.getByRole('status').filter({ hasText: 'Access saved.' }).waitFor()
-    assert.equal((await controls.config()).single.mode, 'off')
+    assert.equal((await controls.config()).multi.mode, 'off')
+    assert.equal((await controls.config()).single.mode, 'on')
     await page.getByRole('tab', { name: 'Private invitations', exact: true }).click()
     await page.getByRole('button', { name: 'Create invitation', exact: true }).click()
     await page.getByRole('status').filter({ hasText: 'Invitation created.' }).waitFor()
@@ -126,8 +127,6 @@ test('admin signs in explicitly, changes public access, creates/revokes invitati
     assert.ok(overflow.scroll <= overflow.width, `Horizontal overflow: ${JSON.stringify(overflow)}`)
     await page.getByRole('button', { name: 'Revoke', exact: true }).click()
     await page.getByRole('status').filter({ hasText: 'Invitation revoked.' }).waitFor()
-    const policy = await controls.config()
-    await controls.update({ ...policy, revision: policy.revision + 1, single: { mode: 'until', expiresAt: now + 1000 } }, now)
     now += 2000
     const stale = await controls.create(now + 1000, now)
     now += 2000
@@ -137,11 +136,11 @@ test('admin signs in explicitly, changes public access, creates/revokes invitati
     assert.equal(await page.getByText('Expired', { exact: true }).count(), 1)
     assert.equal(await page.getByRole('button', { name: 'Revoke', exact: true }).count(), 0, 'Expired invitations cannot be revoked (B-001)')
     await page.getByRole('tab', { name: 'Public access', exact: true }).click()
-    assert.equal(await page.getByText('Closed', { exact: true }).count(), 2, 'Expired solo timer and closed multiplayer read as Closed')
+    assert.equal(await page.getByText('Closed', { exact: true }).count(), 1, 'Closed multiplayer reads as Closed')
     await mode('2 Players access', 'On').click()
     await page.getByRole('button', { name: 'Save access', exact: true }).click()
     await page.getByRole('status').filter({ hasText: 'Access saved.' }).waitFor()
-    assert.equal((await controls.config()).multi.mode, 'on', 'An expired solo timer does not prevent independent multiplayer updates')
+    assert.equal((await controls.config()).multi.mode, 'on')
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()
     await page.getByRole('button', { name: 'Send sign-in link', exact: true }).waitFor()
     assert.equal(await page.getByLabel('Invitation link', { exact: true }).inputValue(), '')
@@ -149,27 +148,14 @@ test('admin signs in explicitly, changes public access, creates/revokes invitati
   } finally { await context.close() }
 })
 
-test('closed single player rejects visitors, admits administrator and lets the round continue after session expiry', { timeout: 60000 }, async () => {
-  const admin = await browser.newContext({ ignoreHTTPSErrors: true }), visitor = await browser.newContext({ ignoreHTTPSErrors: true })
+test('1 Player is always open, even when an old saved policy closed it (B-045)', { timeout: 60000 }, async () => {
+  const visitor = await browser.newContext({ ignoreHTTPSErrors: true })
   try {
-    const management = await admin.newPage()
-    await login(management)
+    const policy = await controls.config()
+    await controls.update({ ...policy, revision: policy.revision + 1, single: { mode: 'off', expiresAt: null } }, now)
     const publicPage = await visitor.newPage()
     await publicPage.goto(`${origin}/play/`); await name(publicPage, 'Visitor')
     await publicPage.getByRole('button', { name: '1 Player', exact: true }).click()
-    await publicPage.getByRole('status').filter({ hasText: 'Single player is currently closed.' }).waitFor()
-    assert.equal(await publicPage.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).count(), 0)
-    const game = await admin.newPage()
-    await game.goto(`${origin}/play/`); await name(game, 'Administrator')
-    await game.getByRole('button', { name: '1 Player', exact: true }).click()
-    await game.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).waitFor()
-    now += (8 * 60 + 1) * 60_000
-    await management.getByRole('button', { name: 'Refresh', exact: true }).click()
-    await management.getByRole('button', { name: 'Send sign-in link', exact: true }).waitFor()
-    assert.equal(await game.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).isVisible(), true)
-    await game.keyboard.press('Escape')
-    await game.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
-    await game.getByRole('button', { name: '1 Player', exact: true }).click()
-    await game.getByRole('status').filter({ hasText: 'Single player is currently closed.' }).waitFor()
-  } finally { await admin.close(); await visitor.close() }
+    await publicPage.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).waitFor()
+  } finally { await visitor.close() }
 })

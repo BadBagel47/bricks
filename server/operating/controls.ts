@@ -1,4 +1,4 @@
-import { INITIAL_OPERATING, parseOperating, publicAccess } from '../../modules/access-control/operating.ts'
+import { INITIAL_OPERATING, parseOperating } from '../../modules/access-control/operating.ts'
 import type { OperatingConfig, PrivateRoom } from '../../modules/access-control/operating.ts'
 import { linkDigest } from '../../modules/access-control/magic-links.ts'
 import type { SqlDatabase } from '../../modules/access-control/d1-store.ts'
@@ -42,7 +42,6 @@ export class OperatingControls {
     if (!await this.publisher.write('operating/config', next, current.etag)) throw new ControlError('Settings changed. Refresh and try again.', 409)
     return next
   }
-  async solo(operator: boolean, now: number): Promise<boolean> { return operator || publicAccess(await this.config(), 'single', now) }
   async list(now = Date.now()): Promise<Pick<Invite, 'id' | 'code' | 'expiresAt' | 'state'>[]> {
     // SqlDatabase's minimal interface exposes first; JSON aggregation keeps the
     // adapter compatible with D1 and SQLite while bounding administrative reads.

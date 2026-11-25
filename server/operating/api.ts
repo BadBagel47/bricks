@@ -21,7 +21,7 @@ export class OperatingApi {
     const reply = (value: object, status = 200) => new Response(JSON.stringify(value), { status, headers: { ...security, ...cors, 'Content-Type': 'application/json' } })
     if (url.origin !== this.auth.origin || url.search) return reply({ error: 'Invalid request' }, 400)
     if (url.pathname.startsWith('/api/admin/')) return this.auth.handle(request, context)
-    const publicPaths = ['/api/access', '/api/play/solo', '/api/play/invite']
+    const publicPaths = ['/api/access', '/api/play/invite']
     const publicRequest = publicPaths.includes(url.pathname)
     if (request.method === 'OPTIONS' && publicRequest && (origin === this.gameOrigin || origin === this.auth.origin)) {
       return new Response(null, { status: 204, headers: { ...security, ...cors, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Request' } })
@@ -60,9 +60,6 @@ export class OperatingApi {
         case '/api/control/revoke':
           if (!exact('id') || typeof input.id !== 'string') break
           await this.controls.revoke(input.id); return reply({ revoked: true })
-        case '/api/play/solo':
-          if (!exact()) break
-          return await this.controls.solo(Boolean(session), now) ? reply({ allowed: true }) : reply({ error: 'Single player is currently closed.' }, 403)
         case '/api/play/operator': {
           if (!session || !exact('idToken') || typeof input.idToken !== 'string') return reply({ error: 'Sign in required' }, 401)
           const uid = await this.identity(input.idToken)
