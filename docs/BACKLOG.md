@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-045 | Bug | Delay between pressing 1 Player and the game screen (owner, 2026-11-25). Cause: before every 1 Player start (also Restart and Play Again) the game waits for the admission check `POST /api/play/solo` on the admin Worker (bricks-operating.l8p1.workers.dev): a cross-origin request with a custom header, so the browser first sends a CORS preflight (no `Access-Control-Max-Age`, so it is repeated), then the POST, and the Worker reads the 1 Player setting from D1; on a phone that is two network round trips plus a database read, and up to 8 s on a bad connection. Measured locally without the check: click to board about 80 ms (first start, audio setup about 40 ms of it) | High | Proposed as run A | Standard |
 | F-074 | Feature | Softer move and rotate sounds (owner, 2026-11-25: "lite mer dämpade"): proposals first | Medium | Proposals ready (2026-11-25): test page `docs/sfx/player.html` (`npm run sfx:player`, hosted copy "Bricks – ljudeffekter (förslag)") with Current, Muted original, Soft click, Wood, Felt and Bubble, each about 3–6 dB below today's sounds with a softer waveform; waiting for the owner's choice | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
@@ -143,9 +144,9 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-11-24, after F-073 and B-044)
+## Proposed runs (2026-11-25, after the B-045 cause)
 
-Nothing ready to propose.
+- **A – B-045 1 Player starts at once**, priority High, no dependencies, Standard. The 1 Player setting is read once when the main menu shows (and refreshed in the background); pressing 1 Player starts the game at once when it is open, and the server check runs alongside; if the server says closed, the game stops with the closed message (only if 1 Player was closed in the seconds since the menu was read). Questions: Q1 start at once and check alongside (rec) or keep waiting but faster (preflight cached, connection warmed on the menu, about half the delay; admin Worker deploy); Q2 with no connection to the admin Worker the game still starts (rec, as an open game finishes anyway) or shows the error as today.
 
 Not proposed: F-006 (music studio chat); T-009 (retire Firebase and the old admin; waits for the owner's two-device check and explicit yes); adaptation item 1.1 (web basics, see HANDOFF).
 
