@@ -15,7 +15,8 @@
     "emulators": "node scripts/firebase-emulators.mjs",
     "test:firebase": "node scripts/firebase-emulators.mjs --test",
     "test:firebase:auth": "node scripts/firebase-emulators.mjs --auth-only",
-    "music:player": "node scripts/build-music-player.mjs"
+    "music:player": "node scripts/build-music-player.mjs",
+    "sfx:player": "node scripts/build-sfx-player.mjs"
   },
   "dependencies": {
     "firebase": "^13.0.0",

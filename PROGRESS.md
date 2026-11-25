@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-074 proposals — 2026-11-25
+
+Owner: "Kan vi ta fram förslag på ljudeffekter när man flyttar och roterar bitarna som är lite mer dämpade?" Five proposals plus today's sounds in `src/sfx-player/proposals.ts`, played through the game's own voices on a generated test page (`npm run sfx:player` → `docs/sfx/player.html`, hosted as a Claude artifact). Levels measured offline in Chromium (rendered energy): today's move and rotate about −43 dB, the proposals −45 to −50 dB. Nothing in the game changed.
+
 ## F-073 and B-044 — 2026-11-24
 
 Owner: "Kör A och B rek" (F-073 Q1 Cloudflare only, Q2 Ready replaces Guest approves settings and a settings change clears the guest's Ready, Q3 both not ready after a match; B-044 Q1 direction lock, Q2 one piece per swipe, Q3 swipe up hard drops, Q4 no hard drop by flick with Drop only). B-044: `src/input/swipe.ts` is now a `SwipeTracker` (move/end/stop) driven by pointer moves in `Playfield`; the game screens' `apply` returns whether the piece locked so the swipe stops. F-073: `src/net/NetLobby.tsx` (cards, record, mode cards, falling bricks), a `ready` message (round, settings revision) in `src/net/protocol.ts`, `headToHead` takes both modes. Checked: unit tests 227, browser suite 33, network two-player tests 4 (Ready, record, settings change clears Ready), screenshots at 390 and 320 px.
