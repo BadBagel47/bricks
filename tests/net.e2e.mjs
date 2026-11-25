@@ -70,7 +70,15 @@ async function lobby() {
   return { host, guest, code }
 }
 
-async function startMatch(host) {
+/** F-073: both press Ready, then the host starts. */
+async function ready(page) {
+  const button = page.getByRole('button', { name: 'Ready', exact: true })
+  await button.waitFor({ timeout: 20000 })
+  if (await button.getAttribute('aria-pressed') !== 'true') await button.click()
+}
+
+async function startMatch(host, guest) {
+  await ready(guest.page); await ready(host.page)
   const start = host.page.getByRole('button', { name: 'Start Match', exact: true })
   for (let i = 0; i < 100 && await start.isDisabled(); i++) await host.page.waitForTimeout(100)
   await start.click()
@@ -104,7 +112,7 @@ async function topOut(page) {
 
 test('Score Duel through a network-kit room: invite link, countdown, play, shared result, measurement, rematch', async () => {
   const { host, guest } = await lobby()
-  await startMatch(host)
+  await startMatch(host, guest)
   await topOut(host.page); await topOut(guest.page)
   for (const p of [host.page, guest.page]) await p.getByRole('button', { name: 'Rematch', exact: true }).waitFor({ timeout: 20000 })
   const saved = await host.page.evaluate(() => JSON.parse(localStorage.getItem('bricks.multiplayer-results.v1')).matches)
@@ -114,17 +122,30 @@ test('Score Duel through a network-kit room: invite link, countdown, play, share
   assert.match(await host.page.locator('.connection-line').textContent(), /Connection \(Cloudflare\): delay \d+ ms/)
   await host.page.getByRole('button', { name: 'Rematch', exact: true }).click()
   await guest.page.getByRole('button', { name: 'Rematch', exact: true }).click()
+  // F-073: back in the lobby both are not ready again; the lobby shows the record.
+  await host.page.getByRole('button', { name: 'Ready', exact: true, pressed: false }).waitFor({ timeout: 20000 })
+  await host.page.getByRole('region', { name: 'Head to head' }).waitFor({ timeout: 20000 })
+  assert.match(await host.page.getByRole('region', { name: 'Head to head' }).textContent(), /Host One [01] – [01] Guest Two/)
+  await ready(host.page)
   const start = host.page.getByRole('button', { name: 'Start Match', exact: true })
+  await host.page.waitForTimeout(500)
+  assert.equal(await start.isDisabled(), true, 'the host cannot start before the guest is ready')
+  // A settings change clears the guest's Ready.
+  await ready(guest.page)
   for (let i = 0; i < 100 && await start.isDisabled(); i++) await host.page.waitForTimeout(100)
-  assert.equal(await start.isDisabled(), false, 'a rematch can start once both are back in the lobby')
+  assert.equal(await start.isDisabled(), false, 'a rematch can start once both are ready')
+  await host.page.getByRole('radio', { name: /^Battle/ }).click()
+  await guest.page.getByRole('button', { name: 'Ready', exact: true, pressed: false }).waitFor({ timeout: 10000 })
+  for (let i = 0; i < 50 && !await start.isDisabled(); i++) await host.page.waitForTimeout(100)
+  assert.equal(await start.isDisabled(), true, 'a settings change needs the guest to be ready again')
   assert.deepEqual([...host.errors, ...guest.errors], [])
   await host.context.close(); await guest.context.close()
 }, { timeout: 120000 })
 
 test('Battle settles by survival; a lost connection pauses both games; leaving ends the match without a result', async () => {
   const { host, guest } = await lobby()
-  await host.page.getByRole('radio', { name: 'Battle', exact: true }).click()
-  await startMatch(host)
+  await host.page.getByRole('radio', { name: /^Battle/ }).click()
+  await startMatch(host, guest)
   await guest.context.setOffline(true)
   await host.page.getByText('Match paused. Waiting for reconnection…').waitFor({ timeout: 20000 })
   await guest.context.setOffline(false)
@@ -135,7 +156,7 @@ test('Battle settles by survival; a lost connection pauses both games; leaving e
   assert.match(await host.page.locator('.connection-line').textContent(), /1 reconnect/)
   await host.page.getByRole('button', { name: 'Rematch', exact: true }).click()
   await guest.page.getByRole('button', { name: 'Rematch', exact: true }).click()
-  await startMatch(host)
+  await startMatch(host, guest)
   await guest.page.keyboard.press('Escape')
   await guest.page.getByRole('button', { name: 'Return to lobby', exact: true }).last().click()
   await host.page.getByText('Your opponent left the match. No result is recorded.').waitFor({ timeout: 15000 })
@@ -153,7 +174,7 @@ test('Battle settles by survival; a lost connection pauses both games; leaving e
 // them at its next lock: grey rows with one hole each.
 test('T-014: Battle garbage rows reach the other player and rise at their next lock', async () => {
   const { host, guest } = await lobby()
-  await host.page.getByRole('radio', { name: 'Battle', exact: true }).click()
+  await host.page.getByRole('radio', { name: /^Battle/ }).click()
   await host.page.getByRole('radio', { name: 'Classic', exact: true }).click()
   // The room picks the piece seed; the simple planner finds a two-line clear for most seeds (about
   // 7 in 8), so a round without one is played out and a rematch brings a new seed.
@@ -165,7 +186,7 @@ test('T-014: Battle garbage rows reach the other player and rise at their next l
       await host.page.getByRole('button', { name: 'Rematch', exact: true }).click()
       await guest.page.getByRole('button', { name: 'Rematch', exact: true }).click()
     }
-    await startMatch(host)
+    await startMatch(host, guest)
     let seed = null
     for (let i = 0; i < 40 && (seed === null || seed === previousSeed); i++) {
       seed = await host.page.evaluate(() => JSON.parse(sessionStorage.getItem('bricks.net-match.v1') ?? 'null')?.seed ?? null)
@@ -193,7 +214,7 @@ test('T-014: Battle garbage rows reach the other player and rise at their next l
 
 test('F-038: a page reload during a match continues the same game and the match still settles', async () => {
   const { host, guest } = await lobby()
-  await startMatch(host)
+  await startMatch(host, guest)
   // A few moves so the guest's board is not empty, then a reload.
   for (let i = 0; i < 3; i++) await guest.page.keyboard.press('Space')
   await guest.page.waitForTimeout(800)

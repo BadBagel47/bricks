@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-073 and B-044 — 2026-11-24
+
+Owner: "Kör A och B rek" (F-073 Q1 Cloudflare only, Q2 Ready replaces Guest approves settings and a settings change clears the guest's Ready, Q3 both not ready after a match; B-044 Q1 direction lock, Q2 one piece per swipe, Q3 swipe up hard drops, Q4 no hard drop by flick with Drop only). B-044: `src/input/swipe.ts` is now a `SwipeTracker` (move/end/stop) driven by pointer moves in `Playfield`; the game screens' `apply` returns whether the piece locked so the swipe stops. F-073: `src/net/NetLobby.tsx` (cards, record, mode cards, falling bricks), a `ready` message (round, settings revision) in `src/net/protocol.ts`, `headToHead` takes both modes. Checked: unit tests 227, browser suite 33, network two-player tests 4 (Ready, record, settings change clears Ready), screenshots at 390 and 320 px.
+
 ## F-072 — 2026-11-22
 
 Owner: still trouble with Hard Drop on touch; "Kör A rek" (Q1 bar at the top when Hold is at the bottom or absent; Q2 only the both-drops pad). CSS: the first pad button spans the three columns, height `max(44px, 0.75 × button)`, icon sized by height; with Hold in the pad it spans the other two columns; with Hold at the top of the rotate buttons the pad's row gap is `1.1 × button + 8 px − Hold height`, so the pad is as tall as the rotate area and the bar lines up with Hold; the arrows own the whole gap. Settings preview follows. Measured at 320 × 568, 375 × 667 and 390 × 844 (top), Bottom, one rotate button, left-handed; layout tests now check the bar. Local: lint (no new warnings), unit 226, build, browser 33/33, `npm run test:net` 4/4. Firebase emulator suite: CI.

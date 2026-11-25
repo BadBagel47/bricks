@@ -6,6 +6,12 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-24, F-073)
+- F-073: new 2 Players lobby (Cloudflare): the players face each other as cards with a letter tile and VS, the head-to-head record from this device's results, the room code as a small chip once the opponent is in, Score Duel and Battle as cards with a picture and one line of rules, Ready for both players before the host can start (a settings change asks the guest again; replaces "Guest approves settings"), and faint falling bricks behind (off with reduced motion).
+
+### Fixed (2026-11-24, B-044)
+- B-044: swipe controls move the piece while the finger moves; a flick sends it all the way (down: to the bottom, sideways: to the wall).
+
 ### Changed (2026-11-22, F-072)
 - F-072: Hard Drop on the touch controls is a wide bar, as low as the Hold button and as wide as the three buttons below it, level with Hold when Hold sits at the top; more space to the arrows.
 

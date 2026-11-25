@@ -16,6 +16,7 @@ import { localPlayerId, parseMessage, parseRoomData } from './protocol.ts'
 import type { NetSettings, RoomData } from './protocol.ts'
 import NetLiveGame from './NetLiveGame.tsx'
 import { InviteQr } from './InviteQr.tsx'
+import { FallingBricks, ModeCards, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
 import { readNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import type { NetRound } from './NetLiveGame.tsx'
@@ -46,7 +47,9 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
   const [code, setCode] = useState('')
   const [lastRoom, setLastRoom] = useState<string | null>(null)
   const [hellos, setHellos] = useState<Record<string, string>>({})
-  const [otherLobbyRound, setOtherLobbyRound] = useState(-1)
+  // F-073: both players press Ready; the guest's Ready is for one settings revision and one round.
+  const [ready, setReady] = useState(false)
+  const [otherReady, setOtherReady] = useState<{ round: number; revision: number; ready: boolean } | null>(null)
   const [live, setLive] = useState<NetRound | null>(null)
   const [restored, setRestored] = useState<NetCheckpoint | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -84,7 +87,7 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
       store.set(LAST_ROOM_KEY, joined.code)
       // While in a room the address names it, so a reload comes straight back (F-038); no key is kept.
       history.replaceState(null, '', `${location.pathname}${location.search}#room=${joined.code}`)
-      setRoom(joined); setState(joined.room); setInLobby(true); setOtherLobbyRound(-1); setHellos({})
+      setRoom(joined); setState(joined.room); setInLobby(true); setReady(false); setOtherReady(null); setHellos({})
     } catch (reason) {
       if (alive.current) setError(message(reason, 'Unable to connect. Check your connection and try again.'))
     } finally { if (alive.current) setBusy(false) }
@@ -114,11 +117,7 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
         const msg = parseMessage(data)
         if (!msg || !from) return
         if (msg.t === 'hello') setHellos(value => value[from] === msg.player ? value : { ...value, [from]: msg.player })
-        else if (msg.t === 'lobby') setOtherLobbyRound(msg.round)
-        else if (msg.t === 'approve' && room.isHost) {
-          const data = parseRoomData(room.room?.data)
-          if (msg.revision === data.settings.revision) room.setData({ ...data, approved: msg.revision })
-        }
+        else if (msg.t === 'ready') setOtherReady({ round: msg.round, revision: msg.revision, ready: msg.ready })
       }),
       room.on('closed', closed => { history.replaceState(null, '', `${location.pathname}${location.search}`); setRoom(null); setState(null); setLive(null); setError(closed.text || 'The room has closed.') }),
       room.on('error', failure => { if (failure.text) setError(failure.text); else if (failure.code === 'game-closed') setError('2 Players is not taking new players right now.') }),
@@ -138,8 +137,16 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
   const otherOnline = other?.status === 'online'
   const round = state?.round ?? 0
 
-  // Tell the other player when this device is in the lobby (rematch consent).
-  useEffect(() => { if (room && inLobby && !live) room.send({ t: 'lobby', round }) }, [room, inLobby, live, round, other?.id, other?.status])
+  const revision = data.settings.revision
+  // F-073 Q3: after a match both start as not ready; Q2: a settings change clears the guest's Ready.
+  useEffect(() => { setReady(false) }, [round])
+  useEffect(() => { if (!isHost) setReady(false) }, [revision, isHost])
+  // Tell the other player when this device is in the lobby and whether it is ready.
+  useEffect(() => {
+    if (!room || !inLobby || live) return
+    room.send({ t: 'lobby', round })
+    room.send({ t: 'ready', round, revision, ready })
+  }, [room, inLobby, live, round, revision, ready, other?.id, other?.status])
 
   // A round starting (countdown) mounts the live game; after a reload the saved game continues (F-038).
   useEffect(() => {
@@ -193,29 +200,41 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
   }
   function saveSettings(next: Partial<NetSettings>) {
     if (!room || !isHost) return
-    const value: RoomData = { v: 1, settings: { ...data.settings, ...next, revision: data.settings.revision + 1 }, approved: 0 }
+    const value: RoomData = { v: 1, settings: { ...data.settings, ...next, requireApproval: false, revision: data.settings.revision + 1 }, approved: 0 }
     setPending(value)
     room.setData(value)
   }
 
-  const approvalNeeded = data.settings.requireApproval && data.approved !== data.settings.revision
-  const otherInLobby = otherLobbyRound === round
-  const canStart = Boolean(isHost && other && otherOnline && otherInLobby && !approvalNeeded && (state?.phase === 'lobby' || state?.phase === 'ended'))
-  const startHint = !other ? 'Waiting for opponent…' : !otherOnline ? 'Opponent disconnected.' : !otherInLobby ? 'Waiting for your opponent to return to the lobby.' : approvalNeeded ? 'Waiting for your opponent to approve the settings.' : ''
+  const otherIsReady = Boolean(other && otherOnline && otherReady?.ready && otherReady.round === round && (!isHost || otherReady.revision === revision))
+  const canStart = Boolean(isHost && other && otherOnline && ready && otherIsReady && (state?.phase === 'lobby' || state?.phase === 'ended'))
+  const host = players.find(p => p.id === state?.hostId) ?? null
+  const guest = players.find(p => p.id !== state?.hostId) ?? null
+  const cardState = (id: string, online: boolean) => !online ? 'offline' as const : (id === me ? ready : otherIsReady) ? 'ready' as const : 'not-ready' as const
+  const hostName = host?.name ?? 'The host'
+  const startHint = isHost
+    ? !other ? 'Waiting for an opponent to join' : !otherOnline ? 'Opponent disconnected.' : !ready ? '' : !otherIsReady ? `Waiting for ${other.name} to be ready` : 'Both players are ready'
+    : !other || !otherOnline ? 'Waiting for the host…' : !ready ? '' : !otherIsReady ? `Waiting for ${hostName} to be ready` : `${hostName} starts the match`
+  const otherUid = other && hellos[other.id] ? `nk:${hellos[other.id]}` : null
   const inviteLink = room ? shareLink(`${location.origin}${location.pathname}`, room.code, room.inviteKeys?.player?.k) : ''
   const slots = 6
 
   return <><main className="shell" inert={playing || completed !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
+    {room && !live && <FallingBricks />}
     <SubpageBar title="2 Players" heading={!room} headingRef={room ? undefined : heading} disabled={busy} onBack={back} aside={room ? undefined : <>Playing as <b>{username}</b></>} />
     <section className="settings-card multiplayer-card" aria-busy={busy}>
       {!room && <BackendChoice value="cloudflare" onChange={backendSwitch} disabled={busy} />}
-      {room && <div className="room-code-card">
+      {room && <section className="lobby-versus" aria-label="Players">
+        {host ? <PlayerCard name={host.name} role="Host" state={cardState(host.id, host.status === 'online')} me={host.id === me} index={0} /> : <WaitingCard />}
+        <span className="lobby-vs" aria-hidden="true">VS</span>
+        {guest ? <PlayerCard name={guest.name} role="Guest" state={cardState(guest.id, guest.status === 'online')} me={guest.id === me} index={1} /> : <WaitingCard />}
+      </section>}
+      {room && !other && <div className="room-code-card">
         <span className="room-code-label" aria-hidden="true">Room code</span>
         <h1 ref={heading} tabIndex={-1} aria-label={`Room ${room.code}`} className="code-tiles" style={{ '--count': room.code.length } as CSSProperties}>{[...room.code].map((letter, index) => <span aria-hidden="true" className="brand-tile" key={index}>{letter}</span>)}</h1>
         <div className="room-copy">
           <button className="back-button" onClick={() => void copy(inviteLink, 'Invite link copied.')}>Copy Invite Link</button>
           <button className="back-button" onClick={() => void copy(room.code, 'Code copied.')}>Copy Code</button>
-          <InviteQr url={inviteLink} full={Boolean(other)} />
+          <InviteQr url={inviteLink} full={false} />
         </div>
       </div>}
       {error && <div role="alert"><p className="notice" key={error}>{error}</p></div>}
@@ -223,28 +242,32 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
       {copyFallback && <label className="invite-field">Copy text<input readOnly autoFocus value={copyFallback} onFocus={event => event.currentTarget.select()} /></label>}
       {busy && <p role="status">Connecting…</p>}
       {room ? <>
-        <dl className="room-players lobby-players" aria-label="Players">
-          {players.map(p => <div key={p.id}><dt>{p.id === state?.hostId ? 'Host' : 'Guest'}</dt><dd><span className="player-name">{p.name}</span><span className={`player-status ${p.status === 'online' ? 'online' : 'offline'}`}>{p.status === 'online' ? 'Connected' : 'Disconnected'}</span></dd></div>)}
-          {players.length < 2 && <div className="waiting"><dt>Guest</dt><dd><span className="player-name">Waiting for opponent…</span></dd></div>}
-        </dl>
+        {other && otherUid && <Rivalry ownUid={`nk:${player}`} otherUid={otherUid} ownName={username} otherName={other.name} />}
+        {other && <div className="invite-chip">
+          <span className="invite-chip-label" aria-hidden="true">Room</span>
+          <h1 ref={heading} tabIndex={-1} aria-label={`Room ${room.code}`}>{room.code}</h1>
+          <button className="back-button" onClick={() => void copy(inviteLink, 'Invite link copied.')}>Copy Invite Link</button>
+        </div>}
         <section className="match-settings" aria-label="Match settings">
-          <h2 className="settings-heading">Match settings</h2>
-          {isHost ? <>
-            <Segmented label="Mode" value={data.settings.mode} options={[{ value: 'score-duel', label: 'Score Duel' }, { value: 'battle', label: 'Battle' }]} onChange={mode => saveSettings({ mode })} />
+          <ModeCards value={data.settings.mode} onChange={isHost ? mode => saveSettings({ mode }) : undefined} />
+          {isHost ? <div className="setting-group">
             <Segmented label="Rules" value={data.settings.rules} options={[{ value: 'classic', label: 'Classic' }, { value: 'modern', label: 'Modern' }]} onChange={rules => saveSettings({ rules })} />
-            <div className="setting-group">
-              <Stepper label="Starting Level" value={data.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => saveSettings({ startLevel })} />
-              <label className="toggle-row"><span>Guest approves settings</span><input checked={data.settings.requireApproval} onChange={event => saveSettings({ requireApproval: event.target.checked })} type="checkbox" /></label>
-            </div>
-          </> : <>
-            <p className="mode-summary">{data.settings.mode === 'battle' ? 'Battle' : 'Score Duel'} · Level {String(data.settings.startLevel).padStart(2, '0')} · {data.settings.rules === 'modern' ? 'Modern' : 'Classic'}</p>
-            {approvalNeeded && <button className="button button-primary" onClick={() => room.send({ t: 'approve', revision: data.settings.revision })}>Approve Settings</button>}
+            <Stepper label="Starting Level" value={data.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => saveSettings({ startLevel })} />
+          </div> : <>
+            <p className="lobby-chooser">{hostName} chooses mode and rules</p>
+            <dl className="match-rows">
+              <div><dt>Rules</dt><dd>{data.settings.rules === 'modern' ? 'Modern' : 'Classic'}</dd></div>
+              <div><dt>Starting level</dt><dd>{String(data.settings.startLevel).padStart(2, '0')}</dd></div>
+            </dl>
           </>}
         </section>
-        {isHost ? <>
-          <button className="button button-primary" disabled={!canStart} onClick={() => { setError(''); room.start() }}>Start Match</button>
-          {startHint && <p role="status">{startHint}</p>}
-        </> : <p role="status">{other && otherOnline ? 'Waiting for the host to start.' : 'Waiting for the host…'}</p>}
+        <div className="lobby-actions">
+          {isHost && ready && <button className="button button-primary lobby-big" disabled={!canStart} onClick={() => { setError(''); room.start() }}>Start Match</button>}
+          <button type="button" aria-pressed={ready} className={ready ? 'lobby-ready on' : 'button button-primary lobby-big'} onClick={() => setReady(value => !value)}>
+            {ready && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}Ready
+          </button>
+          {startHint && <p role="status" className="lobby-hint">{startHint}</p>}
+        </div>
         <div className="room-actions"><button className="back-button" onClick={leaveRoom}>Leave Lobby</button></div>
       </> : <>
         <section className="mp-choice mp-host" aria-labelledby="host-heading">

@@ -40,9 +40,11 @@ export interface HelloMessage { readonly t: 'hello'; readonly player: string }
 export interface ApproveMessage { readonly t: 'approve'; readonly revision: number }
 /** "I am in the lobby, ready for round `round` + 1." */
 export interface LobbyMessage { readonly t: 'lobby'; readonly round: number }
+/** F-073: "I am in the lobby for round `round` + 1 and (not) ready to play settings revision `revision`." */
+export interface ReadyMessage { readonly t: 'ready'; readonly round: number; readonly revision: number; readonly ready: boolean }
 /** The sender left the running round (or reloaded and lost its game). */
 export interface QuitMessage { readonly t: 'quit'; readonly round: number }
-export type NetMessage = BoardMessage | AttackMessage | FinishMessage | HelloMessage | ApproveMessage | LobbyMessage | QuitMessage
+export type NetMessage = BoardMessage | AttackMessage | FinishMessage | HelloMessage | ApproveMessage | LobbyMessage | ReadyMessage | QuitMessage
 
 const MAX = 1_000_000_000
 const count = (value: unknown, max = MAX): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max
@@ -82,6 +84,8 @@ export function parseMessage(value: unknown): NetMessage | null {
       return exactKeys(m, ['t', 'player']) && typeof m.player === 'string' && /^[a-f0-9]{16}$/.test(m.player) ? m : null
     case 'approve':
       return exactKeys(m, ['t', 'revision']) && count(m.revision) && m.revision >= 1 ? m : null
+    case 'ready':
+      return exactKeys(m, ['t', 'round', 'revision', 'ready']) && count(m.round) && count(m.revision) && typeof m.ready === 'boolean' ? m : null
     case 'lobby':
     case 'quit':
       return exactKeys(m, ['t', 'round']) && count(m.round) ? m : null

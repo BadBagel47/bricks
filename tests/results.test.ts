@@ -117,6 +117,10 @@ test('head-to-head record counts only matches between the two players in one mod
   const record = headToHead([third, duel, first, second], 'battle', 'host', 'guest')
   assert.deepEqual(record, { wins: 2, losses: 1, draws: 0, recent: ['win', 'loss', 'win'] })
   assert.deepEqual(headToHead([third], 'battle', 'host', 'someone'), { wins: 0, losses: 0, draws: 0, recent: [] })
+  // F-073: the lobby counts both modes and shows the last five.
+  const all = headToHead([third, duel, first, second], null, 'host', 'guest', 5)
+  assert.equal(all.wins + all.losses + all.draws, 4)
+  assert.equal(all.recent.length, 4)
   assert.equal(archiveOwner([first, duel]), null, 'ambiguous when both players are in every match')
   assert.equal(archiveOwner([first, duel], 'guest'), 'guest')
   const other = battle('5'.repeat(32)); other.players[1].uid = 'third'
