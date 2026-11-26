@@ -15,6 +15,16 @@
 .brand-compact{gap:3px;padding-bottom:4px}
 .brand-hero{gap:6px;padding-bottom:12px}
 .brand-hero .brand-tile{--tile:min(clamp(46px,7vw,64px),calc((100vw - 28px - 30px) / 6.6))} /* B-020: the tilted tiles stay inside narrow screens */
+/* Start screen: the logo tiles float a little, each at its own pace (owner, 2026-11-26). */
+@keyframes tile-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 calc(var(--tile) * -.06);rotate:var(--float-turn,1deg)}}
+.menu-shell .brand-hero .brand-tile{animation:tile-float var(--float-time,3.6s) ease-in-out var(--float-delay,0s) infinite}
+.menu-shell .brand-hero .brand-tile:nth-child(1){--float-time:3.4s;--float-delay:-.4s;--float-turn:-1deg}
+.menu-shell .brand-hero .brand-tile:nth-child(2){--float-time:4.1s;--float-delay:-1.9s;--float-turn:1.2deg}
+.menu-shell .brand-hero .brand-tile:nth-child(3){--float-time:3.7s;--float-delay:-.9s;--float-turn:-.8deg}
+.menu-shell .brand-hero .brand-tile:nth-child(4){--float-time:4.4s;--float-delay:-2.6s;--float-turn:1deg}
+.menu-shell .brand-hero .brand-tile:nth-child(5){--float-time:3.9s;--float-delay:-1.3s;--float-turn:-1.2deg}
+.menu-shell .brand-hero .brand-tile:nth-child(6){--float-time:4.7s;--float-delay:-3.1s;--float-turn:.9deg}
+@media(prefers-reduced-motion:reduce){.menu-shell .brand-hero .brand-tile{animation:none}}
 
 .welcome-shell{align-items:center}
 .welcome-shell>.brand{align-self:flex-start}
@@ -308,11 +318,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-actions .lobby-big{min-height:64px;margin:0;border-radius:18px;font:700 20px var(--display)}
 .lobby-ready{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ok);border-radius:14px;background:#143524;color:var(--ok);font-size:16px;font-weight:700;cursor:pointer}
 .lobby-hint{margin:0;text-align:center;font-size:14px;color:var(--muted)}
-.lobby-fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.lobby-fall span{position:absolute;top:0;width:34px;height:34px;border-radius:7px;opacity:.07;animation:lobby-fall 15s linear infinite}
-@keyframes lobby-fall{from{transform:translateY(-60px) rotate(var(--tilt))}to{transform:translateY(105vh) rotate(var(--tilt))}}
-.lobby-fall~*{position:relative;z-index:1}
-@media(prefers-reduced-motion:reduce){.lobby-fall{display:none}.lobby-tile,.lobby-card.waiting .lobby-tile,.invite-chip{animation:none}}
+@media(prefers-reduced-motion:reduce){.lobby-tile,.lobby-card.waiting .lobby-tile,.invite-chip{animation:none}}
 .mode-summary{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft)}
 .mode-summary strong{font-size:16px}
 .mode-summary p,.mode-help{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}

@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-077 — 2026-11-26
+
+Owner: "Vi tar bort det fallande bitarna i lobbyn. På startvyn provar vi att låta bitarna sväva lite i otakt". `FallingBricks` and its CSS removed; `tile-float` animation (translate and rotate, which add to each tile's own tilt) on `.menu-shell .brand-hero .brand-tile` with its own time, delay and tilt per tile; off with reduced motion. Checked: positions change over time, animation none with reduced motion; browser 34 (B-046 test waits for the menu before checking the unlock). T-009 proposed (Firebase-only features listed in the backlog).
+
 ## B-046 — 2026-11-26
 
 Owner: the game page can be scrolled; stop it and let swipes work outside the board. `usePageLock` (`src/ui/page-lock.ts`) adds `page-locked` to <html> while a game is on screen (1 Player, both match screens): no overflow, no overscroll, no touch panning on the game screen. `Playfield` takes `swipeArea` (the game screen) and listens there with native pointer events, ignoring buttons and Hold. Measuring for cut-off content showed large phones in landscape (932 × 430, 926 × 428) up to 236 px too tall: the short-landscape media queries now also apply at `(max-height:500px) and (orientation:landscape)` (App.css and live-game.css), and the swipe instructions are compact there. Checked: 15 sizes × buttons/swipe fit; unit 229, browser 34 (touch test extended), network 4.

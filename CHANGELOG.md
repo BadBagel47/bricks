@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-26, F-077)
+- F-077: the 2 Players lobby no longer has falling bricks; on the start screen the logo tiles float gently, each at its own pace (still with reduced motion).
+
 ### Fixed (2026-11-26, B-046)
 - B-046: the page no longer scrolls during a game; with Swipe the whole game screen takes swipes, not only the board. Large phones in landscape get the landscape layout, so the game fits the screen.
 

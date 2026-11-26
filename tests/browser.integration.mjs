@@ -347,7 +347,8 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   assert.equal(await page.evaluate(() => scrollY), 0, 'the page did not scroll')
   await page.keyboard.press('Escape')
   await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-locked')), false, 'the menu scrolls as before')
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  await page.waitForFunction(() => !document.documentElement.classList.contains('page-locked'))
 })
 
 test('F-075: after one online visit 1 Player opens and plays offline; 2 Players is dimmed until the connection is back', async () => {

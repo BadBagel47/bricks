@@ -89,11 +89,3 @@ export function ModeCards({ value, onChange }: { value: NetMode; onChange?: (mod
     </button>)}
   </div>
 }
-
-/** Faint bricks falling behind the lobby; hidden when the system asks for reduced motion. */
-export function FallingBricks() {
-  const bricks = [['6%', '#5B9CF6', '-8deg', '-2s', '14s'], ['30%', '#F2706D', '6deg', '-9s', '16s'], ['58%', '#4FD98A', '-4deg', '-5s', '15s'], ['82%', '#A98BF5', '9deg', '-12s', '17s'], ['44%', '#F7964A', '3deg', '-1s', '19s']]
-  return <div className="lobby-fall" aria-hidden="true">
-    {bricks.map(([left, color, tilt, delay, duration]) => <span key={left} style={{ left, background: color, '--tilt': tilt, animationDelay: delay, animationDuration: duration } as CSSProperties} />)}
-  </div>
-}

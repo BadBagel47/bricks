@@ -16,7 +16,7 @@ import { localPlayerId, parseMessage, parseRoomData } from './protocol.ts'
 import type { NetSettings, RoomData } from './protocol.ts'
 import NetLiveGame from './NetLiveGame.tsx'
 import { InviteQr } from './InviteQr.tsx'
-import { FallingBricks, ModeCards, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
+import { ModeCards, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
 import { readNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import type { NetRound } from './NetLiveGame.tsx'
@@ -219,7 +219,6 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
   const slots = 6
 
   return <><main className="shell" inert={playing || completed !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
-    {room && !live && <FallingBricks />}
     <SubpageBar title="2 Players" heading={!room} headingRef={room ? undefined : heading} disabled={busy} onBack={back} aside={room ? undefined : <>Playing as <b>{username}</b></>} />
     <section className="settings-card multiplayer-card" aria-busy={busy}>
       {!room && <BackendChoice value="cloudflare" onChange={backendSwitch} disabled={busy} />}
