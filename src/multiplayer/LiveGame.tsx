@@ -1,3 +1,4 @@
+import { usePageLock } from '../ui/page-lock.ts'
 import { ResultCollector } from './results.ts'
 import { lineClearEffect } from '../ui/board-effects.ts'
 import type { ClearEffect } from '../ui/board-effects.ts'
@@ -86,6 +87,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
   const [controller, setController] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const screen = useRef<HTMLElement>(null)
+  usePageLock(true)
   const dialog = useRef<HTMLDivElement>(null)
   const held = useRef(new HeldInputs())
   // F-056: the player's key repeat settings, for keyboard, controller and touch buttons.
@@ -350,7 +352,7 @@ export default function LiveGame({ database, joined, start, options, serverTimeO
         {battleGame && <div className="incoming-meter" role="img" aria-label={`Incoming garbage: ${pending} ${pending === 1 ? 'row' : 'rows'}`}><span style={{ height: `${Math.min(pending, 20) * 5}%` }} /></div>}
         <section className="own-board" aria-label="Your game">
           <h2 className="visually-hidden">{ownName}</h2>
-          <Playfield game={game} ghost={false} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe' && !finished} onSwipe={apply} />
+          <Playfield game={game} ghost={false} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe' && !finished} onSwipe={apply} swipeArea={screen} />
           <dl className="live-stats visually-hidden"><div><dt>Score</dt><dd>{game.score.toLocaleString()}</dd></div><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
           <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? 'Game over' : 'Playing'}</p>
         </section>

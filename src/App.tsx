@@ -29,6 +29,7 @@ import { cloudflareLink, saveBackend, savedBackend } from './net/BackendChoice.t
 import type { Backend } from './multiplayer/connection-stats.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { useOnline } from './offline/online.ts'
+import { usePageLock } from './ui/page-lock.ts'
 import { crossFade } from './ui/motion.ts'
 import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
 import type { PlayRules } from './play-rules.ts'
@@ -140,6 +141,8 @@ function App() {
   const [gameSession, setGameSession] = useState(0)
   const previousViewRef = useRef(view)
   const online = useOnline()
+  const gameScreen = useRef<HTMLElement>(null)
+  usePageLock(view === 'game')
   const gameRef = useRef(game)
   const bindingsRef = useRef(bindings)
   const gamepadBindingsRef = useRef(gamepadBindings)
@@ -627,7 +630,7 @@ function App() {
   </main>
 
   if (view === 'game') return <>
-    <main className={`shell game-shell${personal.customLayout && personal.mobileControlMethod === 'dpad' ? ' layout-custom' : ''}`} style={personal.customLayout && personal.mobileControlMethod === 'dpad' ? { '--board-scale': personal.customLayout.board } as CSSProperties : undefined} inert={game.status === 'paused' || game.status === 'gameOver'}>
+    <main ref={gameScreen} className={`shell game-shell${personal.customLayout && personal.mobileControlMethod === 'dpad' ? ' layout-custom' : ''}`} style={personal.customLayout && personal.mobileControlMethod === 'dpad' ? { '--board-scale': personal.customLayout.board } as CSSProperties : undefined} inert={game.status === 'paused' || game.status === 'gameOver'}>
     <header className="topbar game-topbar"><Brand compact /><button className="mobile-pause-button" aria-label="Pause" onClick={() => apply('pause')} tabIndex={-1} type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg></button></header>
     <section className="game-layout" aria-label="Single-player game">
       <aside className="game-side game-stats">
@@ -635,7 +638,7 @@ function App() {
         <div className={levelUp ? 'level-up' : undefined} key={`level-${levelUp}`}><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
         <div><span>Lines</span><strong>{game.lines}</strong></div>
       </aside>
-      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={apply} />
+      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={apply} swipeArea={gameScreen} />
       <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
     </section>
     {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={72} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} custom={personal.customLayout} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={game.status === 'playing'} apply={apply} />}

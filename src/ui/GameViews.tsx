@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { DEFAULT_REPEAT } from '../input/repeat.ts'
 import type { RepeatTiming } from '../input/repeat.ts'
 import type { CustomLayout, GroupPlace } from './custom-layout.ts'
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
 import { dropPosition, pieceCells } from '../engine/index.ts'
 import type { Cell, GameAction, GameState, PieceType } from '../engine/index.ts'
 import { blockStyle } from './level-palettes.ts'
@@ -20,7 +20,7 @@ function blockVars(type: PieceType | 'G', level: number, colors: BlockColors): C
   return { '--cell-fill': style.fill, '--cell-ring': style.ring ?? 'transparent', '--cell-color': style.ring ?? style.fill } as CSSProperties
 }
 
-export function Playfield({ game, swipeMode, onSwipe, ghost = false, colors = 'level', clear = null, thump = 0 }: { game: Pick<GameState, 'board' | 'active' | 'level'>; swipeMode: boolean; onSwipe: (action: GameAction) => boolean | void; ghost?: boolean; colors?: BlockColors; clear?: ClearEffect | null; thump?: number }) {
+export function Playfield({ game, swipeMode, onSwipe, swipeArea, ghost = false, colors = 'level', clear = null, thump = 0 }: { game: Pick<GameState, 'board' | 'active' | 'level'>; swipeMode: boolean; onSwipe: (action: GameAction) => boolean | void; swipeArea?: RefObject<HTMLElement | null>; ghost?: boolean; colors?: BlockColors; clear?: ClearEffect | null; thump?: number }) {
   const cells: Cell[] = game.board.flatMap((row) => [...row])
   const ghosts = new Set<number>()
   // B-044: the piece follows the finger; `onSwipe` returns true once the piece has locked.
@@ -32,13 +32,52 @@ export function Playfield({ game, swipeMode, onSwipe, ghost = false, colors = 'l
     // A new piece (another type, or back at the top) ends the swipe for the old one (B-044 Q2).
     if (swipe.current && before && (!game.active || game.active.type !== before.type || game.active.y < before.y)) swipe.current.tracker.stop()
   }, [game.active])
-  const sendSwipe = (actions: readonly GameAction[]) => {
-    for (const action of actions) {
-      if (swipe.current?.tracker.done) return
-      if (onSwipe(action) === true) swipe.current?.tracker.stop()
-    }
-  }
   const root = useRef<HTMLDivElement>(null)
+  const latestSwipe = useRef(onSwipe)
+  useLayoutEffect(() => { latestSwipe.current = onSwipe })
+  // B-046: the swipe works on the whole game screen (`swipeArea`), not only on the board; the
+  // board still gives the column size and the halves for tap-to-rotate. Buttons keep their taps.
+  useEffect(() => {
+    const area = swipeArea?.current ?? root.current
+    const board = root.current
+    if (!swipeMode || !area || !board) return
+    area.classList.add('swipe-area')
+    const send = (actions: readonly GameAction[]) => {
+      for (const action of actions) {
+        if (swipe.current?.tracker.done) return
+        if (latestSwipe.current(action) === true) swipe.current?.tracker.stop()
+      }
+    }
+    const down = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' || swipe.current) return
+      if ((event.target as Element | null)?.closest('button, a, input, select, label, [role=button], [role=dialog], .hold-box')) return
+      const rect = board.getBoundingClientRect()
+      swipe.current = { tracker: new SwipeTracker({ x: event.clientX, y: event.clientY }, event.timeStamp, { left: rect.left, width: rect.width }), pointer: event.pointerId }
+      try { area.setPointerCapture(event.pointerId) } catch { /* The pointer may already be gone. */ }
+    }
+    const move = (event: PointerEvent) => { if (swipe.current?.pointer === event.pointerId) send(swipe.current.tracker.move({ x: event.clientX, y: event.clientY }, event.timeStamp)) }
+    const up = (event: PointerEvent) => {
+      const current = swipe.current
+      if (current?.pointer !== event.pointerId) return
+      const actions = current.tracker.end({ x: event.clientX, y: event.clientY }, event.timeStamp)
+      // The tracker is done after `end`; send its last actions as if it were still running.
+      swipe.current = null
+      for (const action of actions) if (latestSwipe.current(action) === true) break
+    }
+    const cancel = (event: PointerEvent) => { if (swipe.current?.pointer === event.pointerId) swipe.current = null }
+    area.addEventListener('pointerdown', down)
+    area.addEventListener('pointermove', move)
+    area.addEventListener('pointerup', up)
+    area.addEventListener('pointercancel', cancel)
+    return () => {
+      area.classList.remove('swipe-area')
+      area.removeEventListener('pointerdown', down)
+      area.removeEventListener('pointermove', move)
+      area.removeEventListener('pointerup', up)
+      area.removeEventListener('pointercancel', cancel)
+      swipe.current = null
+    }
+  }, [swipeMode, swipeArea])
   const activeCells = new Set<number>()
   if (game.active) {
     // F-057: cells above the board are not drawn.
@@ -68,23 +107,7 @@ export function Playfield({ game, swipeMode, onSwipe, ghost = false, colors = 'l
     root.current.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' })
   }, [thump])
   const ghostStyle = game.active ? blockVars(game.active.type, game.level, colors) : undefined
-  return <div ref={root} className={`playfield${swipeMode ? ' swipe-active' : ''}`} role="img" aria-label="Game board, 10 columns by 20 rows"
-    onPointerDown={(event) => {
-      if (!swipeMode || event.pointerType === 'mouse' || swipe.current) return
-      const rect = event.currentTarget.getBoundingClientRect()
-      swipe.current = { tracker: new SwipeTracker({ x: event.clientX, y: event.clientY }, event.timeStamp, { left: rect.left, width: rect.width }), pointer: event.pointerId }
-      event.currentTarget.setPointerCapture(event.pointerId)
-    }}
-    onPointerMove={(event) => { if (swipe.current?.pointer === event.pointerId) sendSwipe(swipe.current.tracker.move({ x: event.clientX, y: event.clientY }, event.timeStamp)) }}
-    onPointerUp={(event) => {
-      const current = swipe.current
-      if (current?.pointer !== event.pointerId) return
-      const actions = current.tracker.end({ x: event.clientX, y: event.clientY }, event.timeStamp)
-      // The tracker is done after `end`; send its last actions as if it were still running.
-      swipe.current = null
-      for (const action of actions) if (onSwipe(action) === true) break
-    }}
-    onPointerCancel={(event) => { if (swipe.current?.pointer === event.pointerId) swipe.current = null }}>
+  return <div ref={root} className={`playfield${swipeMode ? ' swipe-active' : ''}`} role="img" aria-label="Game board, 10 columns by 20 rows">
     {cells.map((type, index) => type
       ? <div className="board-cell filled" key={index} style={blockVars(type, game.level, colors)} />
       : <div className={`board-cell${ghosts.has(index) ? ' ghost' : ''}`} key={index} style={ghosts.has(index) ? ghostStyle : undefined} />)}

@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-046 — 2026-11-26
+
+Owner: the game page can be scrolled; stop it and let swipes work outside the board. `usePageLock` (`src/ui/page-lock.ts`) adds `page-locked` to <html> while a game is on screen (1 Player, both match screens): no overflow, no overscroll, no touch panning on the game screen. `Playfield` takes `swipeArea` (the game screen) and listens there with native pointer events, ignoring buttons and Hold. Measuring for cut-off content showed large phones in landscape (932 × 430, 926 × 428) up to 236 px too tall: the short-landscape media queries now also apply at `(max-height:500px) and (orientation:landscape)` (App.css and live-game.css), and the swipe instructions are compact there. Checked: 15 sizes × buttons/swipe fit; unit 229, browser 34 (touch test extended), network 4.
+
 ## F-076 — 2026-11-26
 
 Owner: "Lägg modern före classic på ställen där man kan välja mellan dem". Order changed in `src/App.tsx` (Rules: Modern, Classic, Custom) and `src/net/NetMultiplayer.tsx` (Modern, Classic); the F-070/F-071 arrow-key test follows the new order. Checked: unit 229, browser 34, network 4.

@@ -64,12 +64,12 @@
 .multiplayer-game>.control-hint{margin:0;max-width:600px}
 
 /* Wide screens: larger side column; keyboard hint visible. */
-@media(min-width:901px){
+@media(min-width:901px) and (min-height:501px),(min-width:901px) and (orientation:portrait){
   .multiplayer-game{--side:170px;--chrome:230px;--board:min(320px,calc((100dvh - var(--chrome))/2))}
 }
 
 /* Phones and small windows. */
-@media(max-width:900px){
+@media(max-width:900px),(max-height:500px) and (orientation:landscape){
   .multiplayer-game{padding:10px 14px;gap:8px}
   .multiplayer-game .control-hint{display:none}
   .multiplayer-game .touch-controls{--touch-size:min(var(--preferred-touch-size),calc((100vw - 28px - var(--touch-group-gap, 0px) - (var(--touch-count, 5) - 1) * 8px) / var(--touch-count, 5)),60px)}
@@ -82,7 +82,7 @@
 }
 
 /* Landscape phones: boards left, scores and controls in a right column. */
-@media(max-width:900px) and (orientation:landscape){
+@media(max-width:900px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){
   .multiplayer-game{display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto auto auto 1fr auto;gap:6px 16px;padding:8px 14px;align-items:start}
   .match-bar{grid-column:1;grid-row:1;min-height:36px}
   .duel-boards{grid-column:1;grid-row:2/6;justify-content:center}
@@ -128,11 +128,11 @@
 @media(min-width:600px){
   .multiplayer-game>.match-bar,.multiplayer-game>.score-row{width:min(100%,calc(var(--board) + 8px + var(--side) + var(--meter-row, 0px)))}
 }
-@media(max-width:900px) and (orientation:landscape){
+@media(max-width:900px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){
   .multiplayer-game>.match-bar,.multiplayer-game>.score-row{width:100%}
 }
 
 /* B-039: on wide touch screens Row and Swipe sit below the boards, so the boards make room. */
-@media(min-width:901px) and (hover:none) and (pointer:coarse){
+@media(min-width:901px) and (min-height:501px) and (hover:none) and (pointer:coarse){
   .multiplayer-game:has(.touch-controls:not(.touch-split)){--chrome:314px}
 }

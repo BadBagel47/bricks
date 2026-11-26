@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-11-26, B-046)
+- B-046: the page no longer scrolls during a game; with Swipe the whole game screen takes swipes, not only the board. Large phones in landscape get the landscape layout, so the game fits the screen.
+
 ### Changed (2026-11-26, F-076)
 - F-076: Modern comes before Classic where the rules are chosen (1 Player Settings and the 2 Players lobby).
 

@@ -330,6 +330,24 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   for (let step = 1; step <= 3; step++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - cell * 0.8 * step, y: point.y }] })
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   assert.equal(await minX(page), 0, 'a flick goes all the way')
+  // B-046: the page cannot scroll during a game, and a swipe also works beside the board.
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-locked') && getComputedStyle(document.body).overflow === 'hidden'), true, 'the page is locked')
+  const stats = await page.locator('.game-stats').boundingBox()
+  const outside = { x: stats.x + stats.width / 2, y: stats.y + stats.height / 2 }
+  assert.ok(outside.y < board.y, 'the touch starts outside the board')
+  const before = await minX(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [outside] })
+  for (let step = 1; step <= 8; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: outside.x + cell * 1.3 * step / 8, y: outside.y }] })
+    await page.waitForTimeout(30)
+  }
+  await page.waitForTimeout(150)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  assert.equal(await minX(page), before + 1, 'a drag beside the board moves the piece')
+  assert.equal(await page.evaluate(() => scrollY), 0, 'the page did not scroll')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-locked')), false, 'the menu scrolls as before')
 })
 
 test('F-075: after one online visit 1 Player opens and plays offline; 2 Players is dimmed until the connection is back', async () => {
