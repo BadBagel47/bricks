@@ -31,7 +31,7 @@ function audio(): { voices: Voices; now: number } | null {
 const pitch = () => variation.getAttribute('aria-checked') === 'true' ? 1 + (Math.random() - 0.5) * 0.06 : 1
 
 type Step = readonly [number, 'move' | 'rotate' | 'lock' | 'hardDrop']
-/** A few seconds of play: moves, rotations, a lock and a hard drop. */
+/** A few seconds of play: moves, rotations, a lock (today's sound) and the proposal's hard drop. */
 const SEQUENCE: readonly Step[] = [[0, 'move'], [0.13, 'move'], [0.26, 'move'], [0.5, 'rotate'], [0.75, 'move'], [0.88, 'move'], [1.15, 'rotate'], [1.32, 'rotate'], [1.7, 'lock'],
   [2.2, 'rotate'], [2.45, 'move'], [2.53, 'move'], [2.61, 'move'], [2.69, 'move'], [2.77, 'move'], [3.05, 'rotate'], [3.3, 'hardDrop']]
 /** Holding a move button: the first step, a pause, then quick repeats. */
@@ -41,6 +41,7 @@ function play(proposal: SoundProposal, steps: readonly Step[]) {
   const a = audio(); if (!a) return
   for (const [at, kind] of steps) {
     if (kind === 'move' || kind === 'rotate') proposal[kind](a.voices, a.now + at, pitch())
+    else if (kind === 'hardDrop') proposal.hardDrop(a.voices, a.now + at)
     else scheduleEffect(a.voices, kind, a.now + at)
   }
 }
@@ -65,7 +66,7 @@ for (const proposal of PROPOSALS) {
   card.dataset.id = proposal.id
   card.setAttribute('aria-labelledby', `name-${proposal.id}`)
   card.innerHTML = `<div class="head"><h3 id="name-${proposal.id}"></h3>${proposal.id === 'current' ? '<span class="chip">I spelet nu</span>' : ''}</div><p></p>
-    <div class="buttons"><button type="button" data-play="move">Flytta</button><button type="button" data-play="rotate">Vrid</button><button type="button" data-play="held">Håll in</button><button type="button" data-play="sequence" class="primary">Spelsekvens</button></div>
+    <div class="buttons"><button type="button" data-play="move">Flytta</button><button type="button" data-play="rotate">Vrid</button><button type="button" data-play="drop">Hård drop</button><button type="button" data-play="held">Håll in</button><button type="button" data-play="sequence" class="primary">Spelsekvens</button></div>
     <button type="button" class="pick" aria-pressed="false">Välj</button>`
   card.querySelector('h3')!.textContent = proposal.name
   card.querySelector('p')!.textContent = proposal.description
@@ -76,6 +77,7 @@ for (const proposal of PROPOSALS) {
     const kind = button.dataset.play
     if (kind === 'move') play(proposal, [[0, 'move']])
     else if (kind === 'rotate') play(proposal, [[0, 'rotate']])
+    else if (kind === 'drop') play(proposal, [[0, 'hardDrop']])
     else if (kind === 'held') play(proposal, HELD)
     else play(proposal, SEQUENCE)
   })

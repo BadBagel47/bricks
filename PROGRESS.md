@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-074 hard drop proposals — 2026-11-26
+
+Owner: "I vår ljudtest, kan du prova att även dämpa ljudet för en hårt släppt bit". Each proposal in `src/sfx-player/proposals.ts` got a `hardDrop`; the test page has a Hard drop button and the play sequence uses the proposal's hard drop (the lock sound stays today's). Measured offline: today's hard drop −20.8 dB, proposals −26.2 to −28.2 dB. Page rebuilt (`npm run sfx:player`) and the hosted copy republished. Nothing in the game changed.
+
 ## F-077 — 2026-11-26
 
 Owner: "Vi tar bort det fallande bitarna i lobbyn. På startvyn provar vi att låta bitarna sväva lite i otakt". `FallingBricks` and its CSS removed; `tile-float` animation (translate and rotate, which add to each tile's own tilt) on `.menu-shell .brand-hero .brand-tile` with its own time, delay and tilt per tile; off with reduced motion. Checked: positions change over time, animation none with reduced motion; browser 34 (B-046 test waits for the menu before checking the unlock). T-009 proposed (Firebase-only features listed in the backlog).

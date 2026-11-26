@@ -29,7 +29,7 @@ const html = `<!DOCTYPE html>
       <label class="control"><span>Volym</span><input id="volume" type="range" min="0" max="100" step="5" value="70"></label>
       <div class="control"><span id="variation-label">Lite variation i tonhöjd</span><button id="variation" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="variation-label"></button></div>
     </div>
-    <p class="hint">Flytta och vrid: förslagen. Spelsekvensen har också dagens ljud för när en bit landar och hard drop. Håll in: som när en pil hålls nedtryckt.</p>
+    <p class="hint">Flytta, vrid och hård drop: förslagen. Spelsekvensen har också dagens ljud för när en bit landar. Håll in: som när en pil hålls nedtryckt.</p>
     <p id="picked" role="status"></p>
   </section>
   <div id="proposals"></div>

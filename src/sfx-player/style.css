@@ -26,12 +26,12 @@ input[type=range]{width:min(160px,55%);accent-color:var(--accent)}
 .sound h3{margin:0;font:700 20px var(--display)}
 .sound p{margin:0;font-size:14px;color:var(--soft)}
 .chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;color:var(--muted);background:var(--panel-3)}
-.buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .buttons button,.pick{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);font-weight:600;font-size:15px}
 .buttons button:active,.pick:active{transform:translateY(1px)}
 .buttons .primary{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
 .pick{justify-self:start;padding:0 18px;color:var(--soft)}
 .pick[aria-pressed=true]{border-color:var(--ok);background:#143524;color:var(--ok)}
 #picked{min-height:20px;margin:0;font-weight:600;color:var(--ok)}
-@media(max-width:520px){.buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.buttons .primary{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
