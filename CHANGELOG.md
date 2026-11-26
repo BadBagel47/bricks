@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-26, F-076)
+- F-076: Modern comes before Classic where the rules are chosen (1 Player Settings and the 2 Players lobby).
+
 ### Added (2026-11-25, F-075)
 - F-075: 1 Player works offline: after one visit online the game opens from a copy stored on the device, also without a connection; a new version is used the next time the game is opened. Offline, 2 Players is dimmed with "Needs a connection".
 

@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-076 — 2026-11-26
+
+Owner: "Lägg modern före classic på ställen där man kan välja mellan dem". Order changed in `src/App.tsx` (Rules: Modern, Classic, Custom) and `src/net/NetMultiplayer.tsx` (Modern, Classic); the F-070/F-071 arrow-key test follows the new order. Checked: unit 229, browser 34, network 4.
+
 ## B-045 and F-075 — 2026-11-25
 
 Owner: delay before the 1 Player screen; "1 player [ska] inte kunna stängas av alls"; "Kan 1 player då även alltid köras offline med pwa?"; F-075 Q1 rek, Q2 dimmed inactive button; "Rek på frågorna. Kör A och B rek". B-045: the admission check (`checkSolo`, CORS preflight + POST + D1 read) removed from `beginGame`; `/api/play/solo`, `controls.solo` and the admin page's 1 Player control removed (admin Worker deployed by merging `main` into `feature/operating-controls` with `[deploy operating]`). F-075: `src/offline/` (precache list, service worker source, registration, `useOnline`), build plugin in `vite.config.ts`, ADR 0010. Checked: unit 229, browser 34 (offline test new; B-040 test runs without a service worker), network 4, operating 3; a simulated new version is used on the second start; offline menu screenshot at 390 px.

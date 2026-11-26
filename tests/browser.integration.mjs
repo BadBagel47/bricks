@@ -690,7 +690,8 @@ test('F-070, F-071: Shift-click shows all settings; arrow keys on the start scre
   for (let i = 0; i < 30 && (await focusedText()) !== 'Modern'; i++) await page.keyboard.press('ArrowDown')
   assert.equal(await focusedText(), 'Modern', 'Rules is reached with down')
   await page.keyboard.press('ArrowRight')
-  assert.equal(await page.getByRole('radio', { name: 'Custom', exact: true }).getAttribute('aria-checked'), 'true', 'right changes the choice')
+  // Modern comes first, then Classic and Custom (owner, 2026-11-26).
+  assert.equal(await page.getByRole('radio', { name: 'Classic', exact: true }).getAttribute('aria-checked'), 'true', 'right changes the choice')
   await page.keyboard.press('ArrowLeft')
   assert.equal(await page.getByRole('radio', { name: 'Modern', exact: true }).getAttribute('aria-checked'), 'true')
   // A switch: down to Music, left turns it off, right on.

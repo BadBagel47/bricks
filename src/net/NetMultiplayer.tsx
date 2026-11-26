@@ -251,7 +251,7 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
         <section className="match-settings" aria-label="Match settings">
           <ModeCards value={data.settings.mode} onChange={isHost ? mode => saveSettings({ mode }) : undefined} />
           {isHost ? <div className="setting-group">
-            <Segmented label="Rules" value={data.settings.rules} options={[{ value: 'classic', label: 'Classic' }, { value: 'modern', label: 'Modern' }]} onChange={rules => saveSettings({ rules })} />
+            <Segmented label="Rules" value={data.settings.rules} options={[{ value: 'modern', label: 'Modern' }, { value: 'classic', label: 'Classic' }]} onChange={rules => saveSettings({ rules })} />
             <Stepper label="Starting Level" value={data.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => saveSettings({ startLevel })} />
           </div> : <>
             <p className="lobby-chooser">{hostName} chooses mode and rules</p>
