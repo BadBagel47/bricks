@@ -100,6 +100,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); admin https://bricks-operating.l8p1.workers.dev/admin/ (Worker from `feature/operating-controls`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-11-26: B-047 centred + and # tiles; title spacing and weight beside the back button.
   - 2026-11-26: F-074 Soft click move, rotate and hard drop sounds in the game.
   - 2026-11-26: F-077 no falling bricks in the lobby; floating logo tiles on the start screen.
   - 2026-11-26: B-046 no page scrolling during games; swipe on the whole game screen; landscape layout on large phones.

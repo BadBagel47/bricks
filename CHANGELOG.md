@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-11-26, B-047)
+- B-047: the "+" and "#" in the 2 Players tiles are centred; the screen title has more space after the back button and no longer turns thin inside a 2 Players room.
+
 ### Changed (2026-11-26, F-074)
 - F-074: softer sounds for moving, rotating and hard dropping a piece ("Soft click": short sine clicks and a low, round thump instead of the sharp pulse tones and the high whoosh).
 

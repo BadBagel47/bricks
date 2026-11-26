@@ -1,3 +1,4 @@
+import { HashIcon, PlusIcon } from '../ui/TileIcons.tsx'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { SubpageBar } from '../ui/SubpageBar.tsx'
@@ -270,12 +271,12 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
         <div className="room-actions"><button className="back-button" onClick={leaveRoom}>Leave Lobby</button></div>
       </> : <>
         <section className="mp-choice mp-host" aria-labelledby="host-heading">
-          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true">+</span><h2 id="host-heading">Host a game</h2></div>
+          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><PlusIcon /></span><h2 id="host-heading">Host a game</h2></div>
           <button className="button button-primary" disabled={busy} onClick={() => void connect(() => createRoom(username))}>Host Game</button>
           {lastRoom && <button className="secondary-card" disabled={busy} onClick={() => void connect(() => joinRoom(username, lastRoom))}>Rejoin Last Room</button>}
         </section>
         <form className="mp-choice mp-join" aria-labelledby="join-heading" onSubmit={event => { event.preventDefault(); void connect(() => joinRoom(username, code)) }}>
-          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true">#</span><h2 id="join-heading">Join a game</h2></div>
+          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><HashIcon /></span><h2 id="join-heading">Join a game</h2></div>
           <label htmlFor="join-room-code" className="code-entry-label">Room code</label>
           <div className="code-entry" style={{ '--count': slots } as CSSProperties}>
             <input autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} id="join-room-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />

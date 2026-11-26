@@ -339,12 +339,12 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .match-settings-editor .room-actions>*{min-height:52px;margin:0}
 
 /* Subpage top bar: back icon + title (F-013) */
-.subpage-bar{justify-content:flex-start;gap:10px;margin-bottom:8px}
+.subpage-bar{justify-content:flex-start;gap:16px;margin-bottom:8px}
 .icon-back{width:44px;height:44px;flex:none;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);cursor:pointer}
 .icon-back svg{width:22px;height:22px}
 @media(hover:hover){.icon-back:hover:not(:disabled){border-color:var(--accent);color:var(--text)}}
 .icon-back:disabled{opacity:.5;cursor:default}
-.subpage-title{margin:0;font-size:clamp(22px,4vw,30px)}
+.subpage-title{margin:0;font:800 clamp(22px,4vw,30px)/1.1 var(--display);letter-spacing:-.02em}
 .settings-card>:first-child{margin-top:0}
 
 /* High Scores tabs (F-012) */
@@ -370,6 +370,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .mp-choice-head{display:flex;align-items:center;gap:12px}
 .mp-choice-head h2{margin:0;font-size:18px}
 .mp-choice-head .brand-tile{--tile:40px;transform:none;flex:none}
+.tile-icon{width:52%;height:52%;translate:0 calc(var(--tile) * -.04);fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .mp-host .mp-choice-head .brand-tile{background:#F5C443}
 .mp-join .mp-choice-head .brand-tile{background:#A98BF5}
 .code-entry-label{font-size:14px;font-weight:600;color:var(--soft)}

@@ -1,3 +1,4 @@
+import { HashIcon, PlusIcon } from '../ui/TileIcons.tsx'
 import { SubpageBar } from '../ui/SubpageBar.tsx'
 import { MatchResults } from './ResultViews.tsx'
 import { recordResult } from './results.ts'
@@ -265,12 +266,12 @@ export default function MultiplayerScreen({ username, onBack, preferences, backe
 
       </> : <>
         <section className="mp-choice mp-host" aria-labelledby="host-heading">
-          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true">+</span><h2 id="host-heading">Host a game</h2></div>
+          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><PlusIcon /></span><h2 id="host-heading">Host a game</h2></div>
           <button className="button button-primary" disabled={busy || !available} onClick={() => void run(async () => (await rooms()).create(username))}>Host Game</button>
           {previous && <button className="secondary-card" disabled={busy || !available} onClick={() => void run(async () => (await rooms()).reopen(previous, username))}>Reopen Previous Room</button>}
         </section>
         <form className="mp-choice mp-join" aria-labelledby="join-heading" onSubmit={event => { event.preventDefault(); void run(async () => (await rooms()).join(code, username)) }}>
-          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true">#</span><h2 id="join-heading">Join a game</h2></div>
+          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><HashIcon /></span><h2 id="join-heading">Join a game</h2></div>
           <label htmlFor="join-room-code" className="code-entry-label">Room code</label>
           <div className="code-entry" style={{ '--count': slots } as CSSProperties}>
             <input ref={input} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} id="join-room-code" maxLength={8} value={code} onChange={event => setCode(event.target.value.toUpperCase())} />

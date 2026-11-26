@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-047 — 2026-11-26
+
+Owner screenshots: the "+" hangs low; titles too close to the back button, once seen changing from thin to bold. `src/ui/TileIcons.tsx` (plus and hash as SVG, nudged up 4 % for the tile's darker bottom edge); `.subpage-bar` gap 16 px; `.subpage-title` gets the heading's bold display font itself, so the plain-text title in a room (SubpageBar `heading={false}`) matches. Checked: icon centres 0 px off the tile centre before the nudge; browser 34, network 4.
+
 ## F-074 Soft click in the game — 2026-11-26
 
 Owner: "Låt oss prova med mjukt klick". `move`, `rotate` and `hardDrop` in `src/audio/effects.ts` replaced by the Soft click proposal (same specs as on the test page); lock and all other effects unchanged; no pitch variation. On the test page the old sounds are kept as "Tidigare" and Soft click carries "I spelet nu" (hosted copy updated with two text edits). Checked: unit 229, browser 34.
