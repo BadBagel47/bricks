@@ -1,4 +1,3 @@
-import { scheduleEffect } from '../audio/effects.ts'
 import type { Voices } from '../audio/voices.ts'
 
 /**
@@ -18,10 +17,15 @@ export interface SoundProposal {
 
 export const PROPOSALS: readonly SoundProposal[] = [
   {
-    id: 'current', name: 'Nuvarande', description: 'Dagens ljud i spelet, för jämförelse.',
-    move: (v, t) => scheduleEffect(v, 'move', t),
-    rotate: (v, t) => scheduleEffect(v, 'rotate', t),
-    hardDrop: (v, t) => scheduleEffect(v, 'hardDrop', t),
+    // The sounds the game had before Soft click went in (2026-11-26), kept for comparison.
+    id: 'current', name: 'Tidigare', description: 'Ljuden spelet hade innan Mjukt klick lades in, för jämförelse.',
+    move: (v, t) => v.tone({ t, dur: 0.035, f: 1046, wave: 'p50', vol: 0.08, a: 0.001, rel: 0.02 }),
+    rotate: (v, t) => v.tone({ t, dur: 0.065, f: 740, f2: 1175, wave: 'p25', vol: 0.1, a: 0.002 }),
+    hardDrop(v, t) {
+      v.noise({ t, dur: 0.09, f: 3500, f2: 400, q: 1.2, vol: 0.2 })
+      v.tone({ t: t + 0.07, dur: 0.18, f: 170, f2: 42, wave: 'tri', vol: 0.5, a: 0.001, dec: 0.04 })
+      v.noise({ t: t + 0.07, dur: 0.14, type: 'lowpass', f: 700, vol: 0.22 })
+    },
   },
   {
     id: 'muted', name: 'Dämpat original', description: 'Samma idé som i dag, men en mjukare ton (triangel), lägre och tystare. Hård drop: samma duns utan det höga suset.',

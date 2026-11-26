@@ -20,16 +20,16 @@ function lineClear(v: Voices, t: number, count: number) {
 }
 
 const EFFECTS: Record<EffectName, (v: Voices, t: number) => void> = {
-  move: (v, t) => v.tone({ t, dur: 0.035, f: 1046, wave: 'p50', vol: 0.08, a: 0.001, rel: 0.02 }),
-  rotate: (v, t) => v.tone({ t, dur: 0.065, f: 740, f2: 1175, wave: 'p25', vol: 0.1, a: 0.002 }),
+  // F-074 (owner, 2026-11-26: "Låt oss prova med mjukt klick"): softer move, rotate and hard drop.
+  move: (v, t) => v.tone({ t, dur: 0.028, f: 620, wave: 'sine', vol: 0.06, a: 0.001, rel: 0.018 }),
+  rotate: (v, t) => v.tone({ t, dur: 0.045, f: 520, f2: 700, lin: true, wave: 'sine', vol: 0.06, a: 0.002, rel: 0.025 }),
   lock(v, t) {
     v.tone({ t, dur: 0.1, f: 230, f2: 80, wave: 'tri', vol: 0.38, a: 0.001, dec: 0.03 })
     v.noise({ t, dur: 0.06, type: 'lowpass', f: 1200, vol: 0.12 })
   },
   hardDrop(v, t) {
-    v.noise({ t, dur: 0.09, f: 3500, f2: 400, q: 1.2, vol: 0.2 })
-    v.tone({ t: t + 0.07, dur: 0.18, f: 170, f2: 42, wave: 'tri', vol: 0.5, a: 0.001, dec: 0.04 })
-    v.noise({ t: t + 0.07, dur: 0.14, type: 'lowpass', f: 700, vol: 0.22 })
+    v.noise({ t, dur: 0.05, type: 'bandpass', f: 1200, f2: 350, q: 1.5, vol: 0.08 })
+    v.tone({ t: t + 0.035, dur: 0.15, f: 140, f2: 55, wave: 'sine', vol: 0.24, a: 0.002, dec: 0.05 })
   },
   hold(v, t) {
     v.tone({ t, dur: 0.05, f: m('D6'), wave: 'p12', vol: 0.1 })

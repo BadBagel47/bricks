@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-074 Soft click in the game — 2026-11-26
+
+Owner: "Låt oss prova med mjukt klick". `move`, `rotate` and `hardDrop` in `src/audio/effects.ts` replaced by the Soft click proposal (same specs as on the test page); lock and all other effects unchanged; no pitch variation. On the test page the old sounds are kept as "Tidigare" and Soft click carries "I spelet nu" (hosted copy updated with two text edits). Checked: unit 229, browser 34.
+
 ## F-074 hard drop proposals — 2026-11-26
 
 Owner: "I vår ljudtest, kan du prova att även dämpa ljudet för en hårt släppt bit". Each proposal in `src/sfx-player/proposals.ts` got a `hardDrop`; the test page has a Hard drop button and the play sequence uses the proposal's hard drop (the lock sound stays today's). Measured offline: today's hard drop −20.8 dB, proposals −26.2 to −28.2 dB. Page rebuilt (`npm run sfx:player`) and the hosted copy republished. Nothing in the game changed.

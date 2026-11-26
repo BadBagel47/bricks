@@ -65,7 +65,7 @@ for (const proposal of PROPOSALS) {
   card.className = 'sound card'
   card.dataset.id = proposal.id
   card.setAttribute('aria-labelledby', `name-${proposal.id}`)
-  card.innerHTML = `<div class="head"><h3 id="name-${proposal.id}"></h3>${proposal.id === 'current' ? '<span class="chip">I spelet nu</span>' : ''}</div><p></p>
+  card.innerHTML = `<div class="head"><h3 id="name-${proposal.id}"></h3>${proposal.id === 'soft-click' ? '<span class="chip">I spelet nu</span>' : ''}</div><p></p>
     <div class="buttons"><button type="button" data-play="move">Flytta</button><button type="button" data-play="rotate">Vrid</button><button type="button" data-play="drop">Hård drop</button><button type="button" data-play="held">Håll in</button><button type="button" data-play="sequence" class="primary">Spelsekvens</button></div>
     <button type="button" class="pick" aria-pressed="false">Välj</button>`
   card.querySelector('h3')!.textContent = proposal.name

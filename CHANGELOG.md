@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-11-26, F-074)
+- F-074: softer sounds for moving, rotating and hard dropping a piece ("Soft click": short sine clicks and a low, round thump instead of the sharp pulse tones and the high whoosh).
+
 ### Changed (2026-11-26, F-077)
 - F-077: the 2 Players lobby no longer has falling bricks; on the start screen the logo tiles float gently, each at its own pace (still with reduced motion).
 
