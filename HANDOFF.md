@@ -55,7 +55,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Sound effects (2026-11-26, F-074, owner):** "Låt oss prova med mjukt klick": Soft click for move, rotate and hard drop, as a try; the lock sound stays.
 - **Lobby and start screen motion (2026-11-26, F-077, owner):** no falling bricks in the lobby (F-073 idea 7 dropped); the start-screen logo tiles float out of step (a try).
 - **Rules order (2026-11-26, F-076, owner):** Modern comes before Classic wherever the rules are chosen.
-- **Offline 1 Player (2026-11-25, F-075, owner; ADR 0010):** own service worker; a new version is used the next time the app opens (Q1); offline 2 Players is dimmed and inactive with "Needs a connection" (Q2, recommendation for the text line approved).
+- **Offline 1 Player (2026-11-25, F-075, owner; ADR 0010):** own service worker; a new version is used the next time the app opens (Q1; since B-048, 2026-11-26, owner: as soon as it is downloaded and the player is on a screen without a game); offline 2 Players is dimmed and inactive with "Needs a connection" (Q2, recommendation for the text line approved).
 - **1 Player always open (2026-11-25, B-045, owner):** "1 player [ska] inte kunna stängas av alls": operating controls apply only to 2 Players (networked play); the 1 Player admission check goes, and no `solo` mode is needed in network-kit (T-009). Project rule in `AGENTS.md` and spec section on operating controls updated.
 - **Lobby and swipe build (2026-11-24, F-073/B-044, "Kör A och B rek"):** the new lobby is built for Cloudflare 2 Players only (the Firebase lobby is unchanged until T-009); Ready replaces "Guest approves settings" and a settings change clears the guest's Ready; after a match both start not ready. Swipe: the first direction locks the swipe, one swipe acts on one piece, an upward swipe still hard drops, and with Drop only a downward flick adds nothing.
 - **Lobby sketch answers (2026-11-23, F-073, owner):** the host counts as ready only after actively pressing Ready; the head-to-head record is kept by each device (it starts over on a new device).
@@ -100,6 +100,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); admin https://bricks-operating.l8p1.workers.dev/admin/ (Worker from `feature/operating-controls`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-11-26: B-048 a new version takes over on the start screen as soon as it is downloaded.
   - 2026-11-26: B-047 centred + and # tiles; title spacing and weight beside the back button.
   - 2026-11-26: F-074 Soft click move, rotate and hard drop sounds in the game.
   - 2026-11-26: F-077 no falling bricks in the lobby; floating logo tiles on the start screen.

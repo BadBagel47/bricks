@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-11-26, B-048)
+- B-048: a new version of the game is used as soon as it has been downloaded while you are on the start screen (never during a game), instead of on the second start.
+
 ### Fixed (2026-11-26, B-047)
 - B-047: the "+" and "#" in the 2 Players tiles are centred; the screen title has more space after the back button and no longer turns thin inside a 2 Players room.
 

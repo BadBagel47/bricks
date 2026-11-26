@@ -30,6 +30,7 @@ import type { Backend } from './multiplayer/connection-stats.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { useOnline } from './offline/online.ts'
 import { usePageLock } from './ui/page-lock.ts'
+import { setUpdateSafe } from './offline/register.ts'
 import { crossFade } from './ui/motion.ts'
 import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
 import type { PlayRules } from './play-rules.ts'
@@ -143,6 +144,8 @@ function App() {
   const online = useOnline()
   const gameScreen = useRef<HTMLElement>(null)
   usePageLock(view === 'game')
+  // B-048: a downloaded new version takes over only where a reload interrupts nothing.
+  useEffect(() => { setUpdateSafe(view === 'menu' || view === 'welcome' || view === 'settings' || view === 'highScores') }, [view])
   const gameRef = useRef(game)
   const bindingsRef = useRef(bindings)
   const gamepadBindingsRef = useRef(gamepadBindings)
