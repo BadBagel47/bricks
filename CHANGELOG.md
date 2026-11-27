@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-11-27, B-050)
+- B-050: the ghost piece is easy to see in every colour: a lighter outline in the piece's colour and a faint fill, instead of the see-through outline that disappeared with dark colours.
+
 ### Removed (2026-11-27, T-009)
 - T-009: the Firebase version of 2 Players, the Server switch and Bricks' own admin page; 2 Players runs only on Cloudflare (network-kit) and is controlled on network-kit's admin page. The last version with Firebase is kept as the tag `archive/restore-before-t009`.
 

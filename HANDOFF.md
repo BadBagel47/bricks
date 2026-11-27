@@ -52,6 +52,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Runs A–D of 2026-11-21 ("Kör alla rek"):** F-067: everyone with Bottom saved moves to Top once (Q4) and Bottom stays available (Q5, F-060 not decided); F-066: both result screens (1 Player Game Over and the 2 Players result) (Q1), Space chooses only when pressed anew after the screen has been open a moment (Q2), the highlight starts on the first choice and the arrows move between the large choices only (Q3); F-068: on devices without a touch screen the touch-only choices in Settings are hidden too, Drop and repeat stay (Q6).
 - **Shift-click shows all settings (2026-11-21, F-070, owner)** and **arrow keys reach Settings/fullscreen and work in Settings, left/right change multi-part choices (2026-11-21, F-071, owner).**
 - **Hard Drop as a wide bar (2026-11-22, F-072, owner; Q1, Q2 with recommendation):** with both drops, Hard Drop is a bar as low as the Hold button, as wide as the three buttons below and level with Hold; with Hold at the bottom or no Hold it sits at the top of the pad; the one-drop row is unchanged.
+- **Ghost piece (2026-11-27, B-050, owner):** the piece's colour lightened with white, dashed, with a faint fill (Q1).
 - **Firebase retired (2026-11-27, T-009, "Kör a, b och c rek"; ADR 0011):** saved as tag `archive/restore-before-t009`; 2 Players only on Cloudflare; Transfer Host added to the Cloudflare lobby (Q1); the owner deletes the Firebase project and the admin Worker with D1 (Q2); `feature/operating-controls` archived as a tag (Q3).
 - **Faster publishing (2026-11-27, T-015, owner):** all tests still run before a publish (Q1); browser tests in their own job beside the build.
 - **Rotation (2026-11-27, B-049, owner):** I, S and Z have two positions in Classic and Modern (Q1) and in 2 Players (Q2).
@@ -103,6 +104,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-11-27: B-050 ghost piece lighter with a faint fill, visible in every colour.
   - 2026-11-27: T-009 Firebase 2 Players and the admin Worker retired (tag `archive/restore-before-t009`); Transfer Host in the lobby; T-015 faster publishing; B-049 I, S and Z keep their place when rotated.
   - 2026-11-26: B-048 a new version takes over on the start screen as soon as it is downloaded.
   - 2026-11-26: B-047 centred + and # tiles; title spacing and weight beside the back button.

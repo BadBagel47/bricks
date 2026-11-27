@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-050 — 2026-11-27
+
+Owner: ghost pieces in the piece's colour are hard to see for some pieces; "Kör A rek" (Q1 faint fill). Measured outline contrast against an empty cell: Retro down to 1.81:1, Tones 1.33:1, Vivid 2.65:1. `.board-cell.ghost` now: dashed border `color-mix(piece 55 %, white)`, background `color-mix(piece 18 %, transparent)`, no opacity (at least 5.5:1 everywhere). Comparison page published as an artifact; `docs/ghost-varianter.png`. Checked: browser 35 (new ghost style test), unit 157.
+
 ## T-009, T-015 and B-049 — 2026-11-27
 
 Owner: "Kör a, b och c rek" (T-009 Q1 Transfer Host, Q2 owner deletes Firebase and the admin Worker, Q3 archive `feature/operating-controls`; T-015 Q1 all tests before publishing; B-049 Q1 Classic and Modern, Q2 also 2 Players).

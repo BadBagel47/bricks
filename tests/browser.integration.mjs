@@ -375,6 +375,26 @@ test('F-075: after one online visit 1 Player opens and plays offline; 2 Players 
   assert.equal(await page.getByRole('button', { name: '2 Players', exact: true }).isDisabled(), false)
 })
 
+test('B-050: the ghost piece is drawn at full strength, lighter than its piece, with a faint fill', async () => {
+  const page = await open({ personal: { blockColors: 'tones' } })
+  await start(page)
+  const ghost = page.locator('.board-cell.ghost').first()
+  await ghost.waitFor()
+  const style = await ghost.evaluate(element => { const c = getComputedStyle(element); return { opacity: c.opacity, border: c.borderTopStyle, fill: c.backgroundColor } })
+  assert.equal(style.opacity, '1', 'no longer see-through')
+  assert.equal(style.border, 'dashed')
+  assert.notEqual(style.fill, 'rgba(0, 0, 0, 0)', 'a faint fill')
+  // The outline is lighter than the piece itself: its luminance is higher.
+  const light = await page.evaluate(() => {
+    const probe = (css) => { const el = document.createElement('i'); el.style.color = css; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c }
+    const ghost = getComputedStyle(document.querySelector('.board-cell.ghost')).borderTopColor
+    const piece = getComputedStyle(document.querySelector('.board-cell.ghost')).getPropertyValue('--cell-color')
+    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n > 1 ? n / 255 : n); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }
+    return lum(ghost) > lum(probe(piece))
+  })
+  assert.equal(light, true, 'outline lighter than the piece colour')
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)
