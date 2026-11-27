@@ -108,16 +108,33 @@ test('orientation counts retain all four pivot positions for symmetric pieces; O
   assert.deepEqual(PIECE_TYPES.map(orientationCount), [4, 1, 4, 4, 4, 4, 4])
 })
 
-test('I, S and Z preserve their true pivot through a half turn and return after four turns', () => {
+test('B-049: I, S and Z have two positions and keep them whichever way they turn', () => {
   for (const type of ['I', 'S', 'Z'] as const) {
     const initial = spawnPiece(type)
-    const halfTurn = rotatedPiece(rotatedPiece(initial, 'clockwise'), 'clockwise')
-    assert.notDeepEqual(pieceCells(halfTurn), pieceCells(initial), `${type} half turn must keep its pivot offset`)
-    let fullTurn = initial
-    for (let turn = 0; turn < 4; turn++) fullTurn = rotatedPiece(fullTurn, 'clockwise')
-    assert.deepEqual(pieceCells(fullTurn), pieceCells(initial), `${type} returns after four quarter turns`)
-    assert.deepEqual(rotatedPiece(rotatedPiece(initial, 'clockwise'), 'counterclockwise'), initial)
+    const upright = rotatedPiece(initial, 'clockwise')
+    assert.deepEqual(rotatedPiece(initial, 'counterclockwise'), upright, `${type}: either direction gives the same upright position`)
+    assert.deepEqual(rotatedPiece(upright, 'clockwise'), initial, `${type}: turning again returns to the lying position`)
+    assert.deepEqual(rotatedPiece(upright, 'counterclockwise'), initial)
+    // A state 2 or 3 saved by an older version turns to the other kind of position.
+    assert.equal(rotatedPiece({ ...initial, rotation: 2 }, 'clockwise').rotation, 1)
+    assert.equal(rotatedPiece({ ...initial, rotation: 3 }, 'clockwise').rotation, 0)
   }
+  // T, J and L still have four positions.
+  const t = spawnPiece('T')
+  assert.notDeepEqual(rotatedPiece(rotatedPiece(t, 'clockwise'), 'clockwise'), t)
+})
+
+test('B-049: rotating S the same way twice puts it back in the same columns, also in play', () => {
+  let game = createScenario({ seed: 3, active: { type: 'S', rotation: 0, x: 3, y: 5 }, next: 'O' })
+  const columns = () => [...new Set(pieceCells(game.active!).map(([x]) => x))].sort()
+  game = dispatch(game, 'rotateClockwise').state
+  const first = columns()
+  game = dispatch(game, 'rotateClockwise').state
+  game = dispatch(game, 'rotateClockwise').state
+  assert.deepEqual(columns(), first)
+  game = dispatch(game, 'rotateCounterclockwise').state
+  game = dispatch(game, 'rotateCounterclockwise').state
+  assert.deepEqual(columns(), first)
 })
 
 test('T clockwise and counterclockwise rotations use anchored orientations', () => {

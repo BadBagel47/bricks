@@ -29,7 +29,12 @@ export function pieceCells(piece: ActivePiece): readonly Offset[] {
   return SHAPES[piece.type][piece.rotation].map(([x, y]) => [piece.x + x, piece.y + y] as const)
 }
 
+/** B-049 (owner, 2026-11-27): I, S and Z have two positions, lying and upright, whichever way they turn. */
+const TWO_POSITIONS: ReadonlySet<PieceType> = new Set(['I', 'S', 'Z'])
+
 export function rotatedPiece(piece: ActivePiece, direction: Direction): ActivePiece {
+  // State 1 (upright) and state 0 (lying); a state 2 or 3 from an older saved game turns to the other kind.
+  if (TWO_POSITIONS.has(piece.type)) return { ...piece, rotation: piece.rotation % 2 === 0 ? 1 : 0 }
   const count = orientationCount(piece.type)
   const delta = direction === 'clockwise' ? 1 : -1
   return { ...piece, rotation: (piece.rotation + delta + count) % count }

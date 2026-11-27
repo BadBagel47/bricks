@@ -37,7 +37,8 @@ function withActive(rules = MODERN_RULES, active: GameState['active']): GameStat
 test('F-052: a vertical I piece at the right wall turns with wall kicks, and not without', () => {
   const piece = { type: 'I' as const, rotation: 1, x: 7, y: 5 }
   const modern = dispatch(withActive(MODERN_RULES, piece), 'rotateClockwise')
-  assert.equal(modern.state.active?.rotation, 2)
+  // B-049: the I piece has two positions, so it turns back to lying (state 0), kicked one column left.
+  assert.equal(modern.state.active?.rotation, 0)
   assert.equal(modern.state.active?.x, 6)
   const classic = dispatch(withActive(CLASSIC_RULES, piece), 'rotateClockwise')
   assert.deepEqual(classic.state.active, piece)
