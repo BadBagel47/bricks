@@ -155,7 +155,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-11-27, after B-050)
 
-- **A – B-050 ghost piece easy to see in every colour**, priority High, no dependencies, Standard. The outline keeps the piece's colour, lightened with white (55 % colour, 45 % white) at full strength: at least 5.5:1 against an empty cell in every palette and level (today 1.33–2.65:1). Questions: Q1 with a faint fill in the piece's colour inside the outline (rec, the shape reads at a glance) or outline only; Q2 the same ghost in the 2 Players match (rec; today the Firebase-era match showed no ghost, the Cloudflare match shows it with Modern rules).
+- **A – B-050 ghost piece easy to see in every colour**, priority High, no dependencies, Standard. The outline keeps the piece's colour, lightened with white (55 % colour, 45 % white) at full strength: at least 5.5:1 against an empty cell in every palette and level (today 1.33–2.65:1). Applies to 1 Player and 2 Players alike. Questions: Q1 with a faint fill in the piece's colour inside the outline (rec, the shape reads at a glance) or outline only. Options page: https://claude.ai/artifact/S49uDdRm4EDCUUmNjXLwnp
 
 Not proposed: F-006 (music studio chat); adaptation item 1.1 (web basics, see HANDOFF).
 
