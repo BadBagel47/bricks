@@ -44,7 +44,7 @@ export interface NetRound {
   readonly otherUid: string
 }
 
-/** Board updates at most this often (Firebase: every 250 ms because of its write rules). */
+/** Board updates at most this often. */
 export const NET_BOARD_SPACING_MS = 100
 const POLL_MS = 40
 

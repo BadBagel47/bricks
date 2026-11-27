@@ -1,21 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { archiveOwner, battleHighscores, duelHighscores, headToHead, parseResults, readResults, recordResult, RESULT_STORAGE_KEY, ResultCollector, validResult } from '../src/multiplayer/results.ts'
+import { archiveOwner, battleHighscores, duelHighscores, headToHead, parseResults, readResults, recordResult, RESULT_STORAGE_KEY, validResult } from '../src/multiplayer/results.ts'
 import type { MatchResult } from '../src/multiplayer/results.ts'
-import type { MatchStart } from '../src/multiplayer/match-start.ts'
-import type { JoinedRoom } from '../src/multiplayer/room-model.ts'
-import type { GameSnapshot } from '../src/multiplayer/game-snapshot.ts'
 
-const start: MatchStart = { id: 'a'.repeat(32), status: 'ready', seed: 47, countdownAt: 10000, settings: { revision: 0, mode: 'score-duel', startLevel: 0, hold: false, requireApproval: false }, roleRevision: 0, hostUid: 'host', guestUid: 'guest', hostConnection: 'b'.repeat(32), guestConnection: 'c'.repeat(32) }
-const joined: JoinedRoom = { code: 'BRKS', uid: 'host', room: { version: 1, ownerUid: 'host', hostUid: 'host', epoch: 1, createdAt: 1, status: 'waiting', players: { host: { uid: 'host', name: 'Original Host' }, guest: { uid: 'guest', name: 'Guest' } } } }
-const own = { status: 'gameOver' as const, score: 100, level: 1, lines: 2 }
-const other: GameSnapshot = { ...own, matchId: start.id, connection: start.guestConnection, seq: 1, board: '0'.repeat(200), next: 'I', held: '-', score: 40, updatedAt: 1 }
-function completed(id = start.id): MatchResult {
-  let result: MatchResult | null = null
-  const collector = new ResultCollector({ ...start, id }, structuredClone(joined), value => { result = value })
-  collector.opponent({ ...other, matchId: id }); collector.acknowledgeOwn(own)
-  assert.ok(result)
-  return result
+/** A finished Score Duel between Original Host (100) and Guest (40). */
+function completed(id = 'a'.repeat(32)): MatchResult {
+  const player = (uid: string, name: string, score: number, outcome: 'win' | 'loss'): MatchResult['players'][0] => ({ uid, name, score, level: 1, lines: 2, outcome })
+  return { version: 1, id, mode: 'score-duel', roomCode: 'BRKS', epoch: 1, playedAt: new Date(15000).toISOString(), players: [player('host', 'Original Host', 100, 'win'), player('guest', 'Guest', 40, 'loss')] }
 }
 function battle(id: string, a = 10, b = 20): MatchResult {
   const result = completed(id); result.mode = 'battle'
@@ -32,45 +23,6 @@ class MemoryStorage {
   setItem(key: string, value: string) { assert.equal(key, RESULT_STORAGE_KEY); this.value = value; this.writes++ }
 }
 
-test('partial/abandoned matches and unacknowledged finals produce no result; stale sessions cannot finish a match', () => {
-  const results: MatchResult[] = []
-  const c = new ResultCollector(start, joined, result => results.push(result))
-  c.opponent({ ...other, matchId: 'f'.repeat(32) }); c.acknowledgeOwn(own)
-  assert.equal(results.length, 0)
-  c.opponent({ ...other, connection: 'f'.repeat(32) }); assert.equal(results.length, 0)
-  c.opponent({ ...other, status: 'playing' }); assert.equal(results.length, 0)
-  c.opponent({ ...other, seq: 2 }); assert.equal(results.length, 1)
-  c.acknowledgeOwn(own); c.opponent({ ...other, seq: 3 }); assert.equal(results.length, 1)
-})
-test('late final acknowledgement completes after the view leaves; names and both participant records are frozen', () => {
-  const room = { ...joined, room: { ...joined.room, players: { host: { uid: 'host', name: 'Original Host' }, guest: { ...joined.room.players.guest! } } } }
-  const results: MatchResult[] = []
-  const c = new ResultCollector(start, room, result => results.push(result))
-  c.opponent(other)
-  assert.equal(results.length, 0)
-  room.room.players.host = { uid: 'host', name: 'Renamed Host' }
-  c.acknowledgeOwn(own)
-  assert.equal(results[0].players[0].name, 'Original Host')
-  assert.deepEqual(results[0].players.map(p => p.outcome), ['win', 'loss'])
-  assert.equal(results[0].playedAt, '1970-01-01T00:00:15.000Z')
-  assert.equal(validResult(results[0]), true)
-})
-test('recovered matches accept the opponent’s acknowledged final from the prior connection', () => {
-  const results: MatchResult[] = []
-  const resumed = { ...start, guestConnection: 'd'.repeat(32) }
-  const collector = new ResultCollector(resumed, joined, value => results.push(value), start.guestConnection)
-  collector.opponent(other); collector.acknowledgeOwn(own)
-  assert.equal(results.length, 1)
-  assert.equal(results[0].players[1].score, other.score)
-})
-test('Battle waits for both confirmed frames and uses survival, including a draw despite unequal scores', () => {
-  const results: MatchResult[] = []
-  const c = new ResultCollector({ ...start, battleVersion: 1, settings: { ...start.settings, mode: 'battle', revision: 1 } }, joined, result => results.push(result))
-  c.opponent(other); c.acknowledgeOwn(own, { frame: 60, sent: 0, received: 0, applied: 0, cancelled: 0 })
-  assert.equal(results.length, 0)
-  c.opponentFinish({ matchId: start.id, connection: start.guestConnection, frame: 60, sent: 0, received: 0, applied: 0, cancelled: 0, updatedAt: 1 })
-  assert.deepEqual(results[0].players.map(p => p.outcome), ['draw', 'draw'])
-})
 test('versioned storage saves both identities once across duplicate notifications and concurrent calls', async () => {
   const storage = new MemoryStorage(), result = completed()
   await Promise.all([recordResult(result, storage), recordResult(result, storage)])

@@ -25,8 +25,7 @@ import { addHighscore, DEFAULT_PERSONAL_SETTINGS, DEFAULT_SINGLE_PLAYER_SETTINGS
 import type { HighscoreRecord, PersonalSettings, SinglePlayerSettings } from './persistence.ts'
 import { BricksAudio } from './audio/synth.ts'
 import './App.css'
-import { cloudflareLink, saveBackend, savedBackend } from './net/BackendChoice.tsx'
-import type { Backend } from './multiplayer/connection-stats.ts'
+import { cloudflareLink } from './net/links.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { useOnline } from './offline/online.ts'
 import { usePageLock } from './ui/page-lock.ts'
@@ -48,7 +47,6 @@ type View = 'welcome' | 'menu' | 'settings' | 'highScores' | 'game' | 'multiplay
 const GAME_OVER_INPUT_GUARD_MS = 700
 
 // B-040: after a new version is published these files are gone from an older open page; reload once.
-const MultiplayerScreen = lazy(importOrReload(() => import('./multiplayer/MultiplayerScreen.tsx'), 'multiplayer'))
 const NetMultiplayer = lazy(importOrReload(() => import('./net/NetMultiplayer.tsx'), 'multiplayer'))
 
 function readControls() {
@@ -86,7 +84,7 @@ function readUsername() {
 function App() {
   const [username, setUsername] = useState(readUsername)
   const [draft, setDraft] = useState(username)
-  const [view, setViewState] = useState<View>(() => username ? (new URL(location.href).searchParams.has('room') || cloudflareLink() || takeReopen(sessionStorage) === 'multiplayer' ? 'multiplayer' : 'menu') : 'welcome')
+  const [view, setViewState] = useState<View>(() => username ? (cloudflareLink() || takeReopen(sessionStorage) === 'multiplayer' ? 'multiplayer' : 'menu') : 'welcome')
   const [notice, setNotice] = useState('')
   const [gameAnnouncement, setGameAnnouncement] = useState('')
   const [bindings, setBindings] = useState<KeyboardBindings>(readControls)
@@ -99,9 +97,6 @@ function App() {
   const [personal, setPersonal] = useState<PersonalSettings>(() => readStored(PERSONAL_KEY, parsePersonalSettings, DEFAULT_PERSONAL_SETTINGS))
   // The game starts instantly: a transition would briefly swallow the first taps.
   function setView(next: View) { crossFade(() => setViewState(next), next === 'game') }
-  // F-028: Firebase or Cloudflare 2 Players while both exist; a Cloudflare link opens Cloudflare.
-  const [backend, setBackend] = useState<Backend>(() => cloudflareLink() ? 'cloudflare' : new URL(location.href).searchParams.has('room') ? 'firebase' : savedBackend())
-  function chooseBackend(value: Backend) { saveBackend(value); crossFade(() => setBackend(value)) } // F-043: cross-fades like other screen changes
   // F-064: the installed home-screen app is always fullscreen, so it shows no fullscreen button.
   const [canFullscreen] = useState(() => fullscreenSupported(document) && !runsAsInstalledApp(window, document))
   const [touchScreen] = useState(() => hasTouchScreen(window))
@@ -208,7 +203,7 @@ function App() {
     setGamepadCapture(null)
     setUsername(cleanName)
     usernameRef.current = cleanName
-    setView(view === 'welcome' && (new URL(location.href).searchParams.has('room') || cloudflareLink()) ? 'multiplayer' : 'menu')
+    setView(view === 'welcome' && cloudflareLink() ? 'multiplayer' : 'menu')
     setNotice(saveFailed ? 'Your browser could not save this name. You can still continue.' : '')
   }
 
@@ -505,9 +500,7 @@ function App() {
     </section>
   </main>
 
-  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}>{backend === 'cloudflare'
-    ? <NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backendSwitch={chooseBackend} />
-    : <MultiplayerScreen preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backendSwitch={chooseBackend} />}</Suspense></LoadErrorBoundary>
+  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} /></Suspense></LoadErrorBoundary>
 
   if (view === 'settings') return <main className="shell" ref={settingsRef}>
     <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu') }} />
@@ -598,9 +591,8 @@ function App() {
       <h2 className="settings-heading">Privacy</h2>
       <ul className="privacy-list">
         <li>Saved on this device only: player name, settings, high scores, match results and the last room code. Nothing is used for ads or tracking, and there is no analytics.</li>
-        <li>2 Players on Firebase, and the check whether play is open, use an anonymous sign-in at Google Firebase. Your player name and game data are shared with the other player in the room and stored at Firebase while the room exists.</li>
-        <li>2 Players on Cloudflare keeps your player name and the room's settings in a room on Cloudflare in the EU, deleted 24 hours after the last player left. Game data goes to the other player through the room.</li>
-        <li>Google Firebase, Cloudflare and GitHub Pages see your IP address when you connect.</li>
+        <li>2 Players keeps your player name and the room's settings in a room on Cloudflare in the EU, deleted 24 hours after the last player left. Game data goes to the other player through the room.</li>
+        <li>Cloudflare and GitHub Pages see your IP address when you connect.</li>
         <li>Clear your browser data to remove what is saved on this device.</li>
       </ul>
       {notice && <p className="notice" role="status" key={notice}>{notice}</p>}

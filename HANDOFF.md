@@ -11,7 +11,7 @@ guides. Owner instructions and the specification take precedence.
   - Sensitive information: git history on all branches scanned for keys, tokens and personal e-mail addresses; only test fixtures with fake service-account keys were found. The Firebase web config is public by design and protected by database rules. The repo is public.
   - Laws and regulations: brief review done; findings T-006 and T-007 in `docs/BACKLOG.md`.
 - **network-kit updates:** `.github/workflows/update-network-kit.yml` (T-011) proposes network-kit fix versions daily on a branch `network-kit/vX.Y.Z` with an issue; the agent merges it after checking. New minor versions are only announced.
-- **Publishing method:** GitHub Pages from `main` via `.github/workflows/pages.yml`, custom domain https://bricks.trythis.one ; admin Worker via the `feature/operating-controls` branch (see Decisions); Cloudflare room Worker `bricks` (https://bricks.l8p1.workers.dev) from `main` via `.github/workflows/rooms.yml`.
+- **Publishing method:** GitHub Pages from `main` via `.github/workflows/pages.yml`, custom domain https://bricks.trythis.one ; Cloudflare room Worker `bricks` (https://bricks.l8p1.workers.dev) from `main` via `.github/workflows/rooms.yml`.
 - **Project language:** English for all player-facing text and the README; chat with the owner in Swedish.
 - **Environment (2026-11-18):** a Bricks session can message the network-kit session (cross-session messages) and read `BadBagel47/network-kit` when it is added to the session; the network-kit agent answers questions and records needs on its own (its Decisions). Pushes that go beyond what the owner asked for in the current message may be stopped by the session's safety check; the owner then confirms in chat. The Firebase emulator suite can run locally with proxies unset (database emulator jar downloaded to `.firebase/`), but `tests/firebase.rooms.mjs` alone stops after 60 s for the whole file here, so CI is the gate for it.
 - **Environment (checked 2026-11-12):** agents can push to `main` and `feature/operating-controls`; GitHub REST works through `gh api`, GraphQL (`gh pr list`, `gh issue list`) is blocked in Claude cloud sessions; setting repository variables via `gh` is blocked (owner sets them); pushing tags and writing refs through the REST API are blocked, so tags are created by `.github/workflows/archive-branches.yml` (list branches in `.github/archive-branches.txt`; it tags, verifies, then deletes). A fresh cloud checkout may fetch only one branch: run `git fetch origin '+refs/heads/*:refs/remotes/origin/*'` before comparing branches.
@@ -21,7 +21,7 @@ guides. Owner instructions and the specification take precedence.
 Owner decisions that adjust the shared rules for this repo. Older product decisions are in `docs/adr/` and *Project rules* below.
 
 - **IDs (2026-11-10):** Bricks keeps `F-`/`B-`/`T-` (T = operational/owner task) instead of `D-`.
-- **Publishing (2026-11-11):** push to `main` after every run (temporary breakage is acceptable, the owner is the only tester); changes to `server/operating/` or `wrangler.operating.jsonc` are also merged into `feature/operating-controls` with `[deploy operating]` to deploy the admin Worker. No `auto-merge.yml` is needed because agents can push to `main`. Firebase rule changes are published by the owner before the client that depends on them.
+- **Publishing (2026-11-11):** push to `main` after every run (temporary breakage is acceptable, the owner is the only tester); no `auto-merge.yml` is needed because agents can push to `main`. (Until 2026-11-27 the admin Worker was deployed from `feature/operating-controls` and Firebase rules were published by the owner; both retired in T-009.)
 - **`CLAUDE.md`:** kept as a one-line import of `AGENTS.md`; no rules live in it.
 - **Workstreams (2026-11-11):** music is composed in a separate "music studio" chat; other agents leave `src/audio/music.ts` and music behavior alone unless asked.
 - **Music tempo (2026-11-11, T-005):** new music keeps a stable BPM; *Bricks Theme* keeps its danger tempo rise (132 → 172 BPM).
@@ -52,6 +52,9 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Runs A–D of 2026-11-21 ("Kör alla rek"):** F-067: everyone with Bottom saved moves to Top once (Q4) and Bottom stays available (Q5, F-060 not decided); F-066: both result screens (1 Player Game Over and the 2 Players result) (Q1), Space chooses only when pressed anew after the screen has been open a moment (Q2), the highlight starts on the first choice and the arrows move between the large choices only (Q3); F-068: on devices without a touch screen the touch-only choices in Settings are hidden too, Drop and repeat stay (Q6).
 - **Shift-click shows all settings (2026-11-21, F-070, owner)** and **arrow keys reach Settings/fullscreen and work in Settings, left/right change multi-part choices (2026-11-21, F-071, owner).**
 - **Hard Drop as a wide bar (2026-11-22, F-072, owner; Q1, Q2 with recommendation):** with both drops, Hard Drop is a bar as low as the Hold button, as wide as the three buttons below and level with Hold; with Hold at the bottom or no Hold it sits at the top of the pad; the one-drop row is unchanged.
+- **Firebase retired (2026-11-27, T-009, "Kör a, b och c rek"; ADR 0011):** saved as tag `archive/restore-before-t009`; 2 Players only on Cloudflare; Transfer Host added to the Cloudflare lobby (Q1); the owner deletes the Firebase project and the admin Worker with D1 (Q2); `feature/operating-controls` archived as a tag (Q3).
+- **Faster publishing (2026-11-27, T-015, owner):** all tests still run before a publish (Q1); browser tests in their own job beside the build.
+- **Rotation (2026-11-27, B-049, owner):** I, S and Z have two positions in Classic and Modern (Q1) and in 2 Players (Q2).
 - **Sound effects (2026-11-26, F-074, owner):** "Låt oss prova med mjukt klick": Soft click for move, rotate and hard drop, as a try; the lock sound stays.
 - **Lobby and start screen motion (2026-11-26, F-077, owner):** no falling bricks in the lobby (F-073 idea 7 dropped); the start-screen logo tiles float out of step (a try).
 - **Rules order (2026-11-26, F-076, owner):** Modern comes before Classic wherever the rules are chosen.
@@ -85,7 +88,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Hold button (2026-11-20, F-050, Q1 with recommendation):** Split: the pad's free top corner on the outer side; Row: last in the row, the seven buttons may be drawn down to 36 px (owner's choice during the run).
 - **Borders (2026-11-20, F-051, Q2 with recommendation):** `--line` #3A4268.
 - **Orange (2026-11-19, F-044, Q1 with recommendation):** orange fill is for Start Match and selected options; Copy Invite Link is outlined like the other room buttons.
-- **Hosting (2026-11-10):** GitHub Pages with the custom domain https://bricks.trythis.one instead of the spec's Firebase Hosting; Firebase stays the auth/database backend (`docs/DEPLOYMENT.md`).
+- **Hosting (2026-11-10):** GitHub Pages with the custom domain https://bricks.trythis.one instead of the spec's Firebase Hosting; Firebase was the auth/database backend until T-009 (2026-11-27) (`docs/DEPLOYMENT.md`).
 - **Visual refresh (2026-11-10):** spec section 5.0 design, generated audio, optional Ghost piece (off by default); block colors since F-024 are Retro / Tones / Vivid (Vivid was called Modern until F-062, 2026-11-20).
 - **Operating controls (2026-11-09):** approved as described in the project rules; public modes start On.
 - **Shared rules adaptation (2026-11-12):** model advice and translation follow the shared rules (only models in the agent's own environment; working documents are never translated); finished milestone authorizations and duplicated working rules were removed; old branches are kept as `archive/*` tags (restore: `git push origin archive/<branch>:refs/heads/<branch>`).
@@ -96,10 +99,11 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 
 Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12: 11 old branches archived as `archive/<branch>` tags and deleted, project rules moved to `AGENTS.md` (outdated and duplicated ones removed; shared rules apply for model advice and untranslated working documents), history moved to `PROGRESS.md`.
 
-## Current state (2026-11-26)
+## Current state (2026-11-27)
 
-- Live: https://bricks.trythis.one (Pages from `main`); admin https://bricks-operating.l8p1.workers.dev/admin/ (Worker from `feature/operating-controls`).
+- Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-11-27: T-009 Firebase 2 Players and the admin Worker retired (tag `archive/restore-before-t009`); Transfer Host in the lobby; T-015 faster publishing; B-049 I, S and Z keep their place when rotated.
   - 2026-11-26: B-048 a new version takes over on the start screen as soon as it is downloaded.
   - 2026-11-26: B-047 centred + and # tiles; title spacing and weight beside the back button.
   - 2026-11-26: F-074 Soft click move, rotate and hard drop sounds in the game.
@@ -114,8 +118,8 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
   - 2026-11-22: B-042 password managers leave the player name field alone.
   - 2026-11-21: F-061 own touch layout (Settings → Edit layout, Reset); F-059 Row touch layout removed.
   - 2026-11-21: F-056 Repeat delay and Repeat speed settings for held buttons.
-- Waiting on the owner: no scrolling and swiping beside the board on the phone (B-046, also a large phone in landscape); 1 Player offline in the home-screen app (F-075: open once online, then flight mode) and the instant start (B-045); Soft click sounds in play (F-074; the earlier sounds remain on the test page `docs/sfx/player.html` as "Tidigare"); the new lobby on two devices (F-073; both need the new version); swipe with the finger (B-044); F-072 Hard Drop bar with the thumb; F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
-- Next: run A, T-009 retire Firebase 2 Players (see `docs/BACKLOG.md`); deleting the Firebase project and the admin Worker needs the owner's explicit yes. F-006 music in the music studio chat.
+- Waiting on the owner: deleting the retired Firebase and admin Worker resources (T-009); S, Z and I rotation in play (B-049); Transfer Host on two devices; no scrolling and swiping beside the board on the phone (B-046, also a large phone in landscape); 1 Player offline in the home-screen app (F-075: open once online, then flight mode) and the instant start (B-045); Soft click sounds in play (F-074; the earlier sounds remain on the test page `docs/sfx/player.html` as "Tidigare"); the new lobby on two devices (F-073; both need the new version); swipe with the finger (B-044); F-072 Hard Drop bar with the thumb; F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
+- Next: the owner deletes the retired resources listed under *Provisioned resources* (Firebase project, admin Worker and D1, repository variables). Nothing else ready to propose. F-006 music in the music studio chat.
 - Older checkpoints and history: `PROGRESS.md` (section *Handoff history*) and git history.
 
 ## Documentation map
@@ -130,19 +134,20 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 | Done work per milestone, with checks | `PROGRESS.md` |
 | Released changes | `CHANGELOG.md` |
 | Why things are built this way | `docs/adr/` |
-| Subsystems | `docs/ENGINE.md`, `docs/AUDIO.md`, `docs/INPUT.md`, `docs/MULTIPLAYER.md`, `docs/OPERATING_CONTROLS.md`, `docs/OPERATING_SETUP.md`, `docs/FIREBASE_QUOTA.md`, `docs/FIREBASE_ACCESS.md` |
+| Subsystems | `docs/ENGINE.md`, `docs/AUDIO.md`, `docs/INPUT.md`, `docs/archive/MULTIPLAYER.md`, `docs/archive/OPERATING_CONTROLS.md`, `docs/archive/OPERATING_SETUP.md`, `docs/archive/FIREBASE_QUOTA.md`, `docs/archive/FIREBASE_ACCESS.md` |
 | Music themes and the owner test player | `docs/music/` (see its README) |
 
 ## Product direction (goals)
 
 - A polished, NES-inspired falling-block game for casual play with friends, on
-  phone and desktop, in the browser.
-- Two-player Score Duel and Battle with honest reconnection, results and rematch.
-- Owner-controlled access: public on/off/timer and private invitations.
-- Free to run: Firebase Spark, Cloudflare free tier, GitHub Pages; no paid
-  services without owner approval.
-- Later: more music (F-006) and moving 2 Players to the shared room server in
-  `BadBagel47/network-kit` (F-007) once it is proven with Boomers (`BadBagel47/boomers`).
+  phone and desktop, in the browser; 1 Player also offline (F-075).
+- Two-player Score Duel and Battle on network-kit (Cloudflare) with reconnection,
+  results, head-to-head record and rematch.
+- Owner-controlled access for 2 Players on network-kit's admin page; 1 Player is
+  always open.
+- Free to run: Cloudflare free tier and GitHub Pages; no paid services without
+  owner approval.
+- Later: more music (F-006).
 
 ## Provisioned resources and private configuration
 
@@ -151,139 +156,54 @@ These resource identifiers are not credentials:
 | Resource | Current value |
 | --- | --- |
 | Cloudflare account | Ofi's Account, `ba62b17cf838a334c50450438732f225` |
-| Worker | `bricks-operating`, origin above |
-| D1 | `bricks-operating`, `665b9d70-e43f-47f3-a15b-875abfb256a5`, binding `DB`, EU |
-| Firebase project | `bricks-8f56b` |
-| Realtime Database | `https://bricks-8f56b-default-rtdb.europe-west1.firebasedatabase.app` |
-| Publisher service account | `bricks-operating@bricks-8f56b.iam.gserviceaccount.com` |
-| Mail sender | `system@trythis.one` via Mailjet |
+| Room Worker | `bricks`, https://bricks.l8p1.workers.dev (deployed by `.github/workflows/rooms.yml`) |
+| GitHub Actions secret | `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit and D1 Edit on Ofi's Account; D1 Edit is no longer needed and can be removed when the token is renewed) |
 
-- `wrangler.operating.jsonc` contains nonprivate configuration. Preview
-  ADMIN_ORIGIN is the Worker origin; GAME_URL is its `/play/` URL.
-- Owner installed Production Worker secrets FIREBASE_SERVICE_ACCOUNT (full JSON),
-  FIREBASE_API_KEY, SUBJECT_SECRET, MAILJET_API_KEY and MAILJET_SECRET_KEY.
-  Actual secret values stay private. VITE_FIREBASE_API_KEY belongs in frontend
-  build variables, not as the Worker's Firebase API key name.
-- GitHub Actions secret CLOUDFLARE_API_TOKEN was supplied privately. Its token
-  has Workers Scripts Edit and D1 Edit scoped to Ofi's Account. No expiration or
-  IP restriction was selected. Never print credentials or request them in chat.
-- Owner reports verified Mailjet sender DNS through Cloudflare. Actual delivery
-  and first login succeeded. Mailjet Free allowance reported by owner:
-  200/day and 6,000/month. Project cap is 90 attempts/day (at most 2,790/31 days);
-  other projects share provider-account usage. Earlier Resend and tentative
-  `l8p.one` plans are superseded.
-- Owner screenshot confirmed six D1 application tables. Full production
-  column/index/concurrency verification is still pending.
-- Firebase `operating/config` was confirmed persisted with numeric version=1,
-  revision=1, single.mode="on", multi.mode="on". RTDB omits null expiresAt fields;
-  the parser handles this. Never reset existing policy to initialize again.
+Retired on 2026-11-27 (T-009, ADR 0011); the owner deletes them (Q2), the agent cannot reach them:
 
-### Google key creation and first administrator
+| Resource | Value |
+| --- | --- |
+| Admin Worker | `bricks-operating` (https://bricks-operating.l8p1.workers.dev) |
+| D1 database | `bricks-operating`, `665b9d70-e43f-47f3-a15b-875abfb256a5` |
+| Firebase project | `bricks-8f56b` (Realtime Database, Anonymous Auth, service account `bricks-operating@bricks-8f56b.iam.gserviceaccount.com`) |
+| Repository variables | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_OPERATING_ORIGIN` (no longer read by the build) |
+| Mail sender | `system@trythis.one` via Mailjet (only the admin Worker's sign-in links used it) |
 
-The blocking constraint was the **legacy** `iam.disableServiceAccountKeyCreation`,
-even though `iam.managed.disableServiceAccountKeyCreation` was Not enforced.
-Owner temporarily overrode the legacy policy for the Bricks project, downloaded
-the dedicated service-account JSON key, then reported restoring **Inherit parent's
-policy**. Existing credentials now work for live policy reads; effective restored
-policy and IAM cleanup have not been independently read back. Workspace and
-personal administrator accounts differed. Organization Administrator alone does
-not imply Organization Policy Administrator. Preserve the project-only scope.
-
-Exact legacy policy:
-https://console.cloud.google.com/iam-admin/orgpolicies/iam-disableServiceAccountKeyCreation?project=bricks-8f56b
-
-Owner has no local Node and chose browser-only first-admin provisioning.
-`docs/admin-subject-local.html` generates the project/email HMAC locally from
-private inputs, without requests/storage, then clears inputs and provides the
-first-time D1 SQL. Owner executed it and added the same subject as boolean true
-under the **existing** Firebase `adminAllowlist`. Never replace that parent or
-collect the real email, HMAC secret or subject here. First login succeeded.
-
-For later full revocation/reprovisioning, follow `docs/OPERATING_SETUP.md` and
-`scripts/operating-admin.mjs`; the browser helper is only first-time insertion,
-not a complete revocation tool. Local Node is optional for the owner's chosen
-first-time route. Secret values and the real allowlist deliberately are not in Git.
+The setup history of these resources is in `docs/archive/OPERATING_SETUP.md` and in the tag
+`archive/restore-before-t009`. Never print credentials or request them in chat.
 
 ## Architecture, reuse and deployment
 
-- `modules/access-control`: reusable core; `server/operating`: Bricks Worker,
-  admin UI, Mailjet, Google OAuth/identity and Firebase publication adapters.
-  `docs/OPERATING_CONTROLS.md` explains contracts and reuse boundaries;
-  `docs/OPERATING_SETUP.md` is the concrete private setup/rollout runbook.
-- RTDB is policy source of truth, with ETag conflict protection. D1 stores private
-  subjects, hashed links/sessions/invites and durable limits. Magic links last
-  1 hour; sessions/cookies last 8 hours.
-- Publisher auth override and path rules constrain ordinary requests; the
-  underlying service-account credential remains privileged. Reuse requires its
-  own database, secrets, origins and application-specific admission/rules tests.
-- Worker `/play/` keeps admin cookies first-party. Pages controls activate only
-  with VITE_OPERATING_ORIGIN; after activation missing policy fails closed.
-- Feature CI does not deploy Pages. Worker deployment requires a feature push
-  containing `[deploy operating]`, after full CI, and uses the exact checked
-  Pages artifact. The deployment job runs `scripts/check-operating-preview.mjs`.
-  Main pushes deploy Pages; Firebase rules are published separately by the owner.
-  Documentation commits use `[skip ci]` and do not deploy.
-- Never roll back to pre-control rules while private rooms exist: doing so removes
-  their protection. Retain policy/private markers and follow the staged guide.
+- Engine (`src/engine/`) independent of React, input, audio and networking; UI in `src/ui/`
+  and `src/App.tsx`; 2 Players in `src/net/` on the vendored network-kit client; shared match
+  pieces (results, snapshots, connection measurements, result views) in `src/multiplayer/`.
+- Publishing, offline copy and the room Worker: `docs/DEPLOYMENT.md`.
 
 ## Durable product and workflow
 
 - Hobby game for friends: NES-inspired mechanics, engine independent of UI,
-  ordinary authorization, quota efficiency over advanced anti-cheat.
-- Independent public single/multi On/Off/Until; admins play while closed.
-  Shared private links require no player email, admit two simultaneous players,
-  bypass public closure and remain private while public is On. Codes alone
-  grant no access. A room invitation is distinct from an administrator login.
-- Admitted ready games and bounded recovery/results finish after closure; a
-  countdown is not admission. New starts/rematches recheck access. Offline solo
-  code cannot reliably be revoked remotely.
-- Keep changed-only snapshots (about 4 per player per second since B-004, at most 5), no heartbeat/polling. Measure
-  retained private markers/reservations/UID grants. WebRTC/P2P is a future quota
-  evaluation, not an approved migration. No paid plan/billing upgrade authorized.
-- Owner prefers practical handling of low-risk room-invite test links; avoid
-  repeating excessive masking warnings. Real administrator tokens, secrets and
-  allowlists remain private.
+  ordinary authorization, simple operation over advanced anti-cheat.
+- 2 Players: admitted games finish after closure; new starts and rematches are
+  refused while 2 Players takes no new players; game links and admin lobbies
+  still work. 1 Player cannot be closed.
 - Keep the current state short and retain durable requirements in the spec.
 - Model choice is per run. Saved documents use neutral levels: a strong model with high reasoning for multiplayer, rules or access work; a standard model at medium level for focused features; an economical model for copy or styling only. Do not claim a model switch happened.
 
 ## Verification and environment limits
 
-Latest observed: 181 local unit/runtime/adapter tests, lint/build passed. Latest
-complete feature CI above passed gameplay, operating browser and Firebase suites.
-The recorded suites include 15 gameplay browser checks, 3 operating/helper browser
-checks and 51 Firebase checks, including a real two-identity emulator private game.
-Those are not evidence of an owner-completed production private match.
+Latest (2026-11-27): 157 unit tests, 34 browser tests and 4 two-player tests (local room Worker)
+passed; lint and build passed.
 
 ```sh
 npm run lint
 npm test
 npm run build
 npm run test:browser
-npm run test:operating
-npm run test:firebase
+npm run test:net
 ```
 
-Restricted environments without package installs (observed in a Claude cloud
-session, 2026-11-10): Node 22+ runs `node --test tests/*.test.ts` directly via
-type stripping for every suite that does not need `firebase`, `miniflare` or
-`esbuild`; a global `tsc` can type-check `tsconfig.tests.json` apart from those
-modules. If React, esbuild and playwright-core exist globally, the gameplay and
-operating browser suites can run against an esbuild bundle with Firebase
-stubbed. Treat such runs as supporting evidence; CI remains the gate.
+The two-player tests start a local room Worker with Wrangler (proxies unset for it) and two
+browsers; `XDG_CONFIG_HOME` points Wrangler at a writable folder. The managed environment cannot
+reach workers.dev or bricks.trythis.one; CI is the gate for the live site.
 
-Cached Firebase emulator JAR works with proxies unset **only for loopback tests**:
-
-```sh
-env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy npm run test:firebase
-```
-
-Local Wrangler: `XDG_CONFIG_HOME=/tmp/bricks-wrangler-config WRANGLER_SEND_METRICS=false`.
-Local dry-run/D1 checks need no real credentials. Test seeds never initialize
-production policy. Managed runtime proxy blocks workers.dev/Firebase production;
-GitHub post-deploy checks provided actual read-only preview evidence. Do not
-bypass network policy. Helper browser tests use localhost HTTPS because managed
-Chromium blocks file opening; owner completed the local helper route.
-
-Further references: `docs/MULTIPLAYER.md`, `docs/FIREBASE_QUOTA.md`,
-`docs/FIREBASE_ACCESS.md`, `docs/PHASE3_REVIEW.md`, `PROGRESS.md`.
-
+Further references: `docs/adr/`, `docs/archive/` (Firebase and admin Worker), `PROGRESS.md`.

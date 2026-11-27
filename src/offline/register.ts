@@ -1,6 +1,5 @@
 /**
- * F-075: offline play. Registers the service worker in the published game (not in development
- * or the admin Worker's /play/ copy).
+ * F-075: offline play. Registers the service worker in the published game (not in development).
  *
  * B-048 (owner, 2026-11-26: "Ja, gör så"): a new version takes over as soon as it has been
  * downloaded and the player is on a screen without a game (start screen, settings, high
@@ -21,7 +20,7 @@ export function setUpdateSafe(value: boolean): void {
 
 export function registerOffline(win: Window = window, enabled = Boolean((import.meta as { env?: { PROD?: boolean } }).env?.PROD)): void {
   const nav = win.navigator
-  if (!enabled || !('serviceWorker' in nav) || win.location.pathname.startsWith('/play/')) return
+  if (!enabled || !('serviceWorker' in nav)) return
   let reloading = false
   activateNow = () => {
     if (!safe || !ready || !nav.serviceWorker.controller) return

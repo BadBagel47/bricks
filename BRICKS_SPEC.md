@@ -4,7 +4,7 @@
 **Development environment:** OpenAI Codex  
 **Initial preview:** ChatGPT Sites if available, otherwise a standard browser preview  
 **Technology:** React, TypeScript, Vite  
-**Future multiplayer:** Firebase  
+**Multiplayer:** network-kit room server on Cloudflare (Firebase until 2026-11-27; retired in T-009, ADR 0011; the Firebase sections below are historical)  
 **Application language:** English  
 **Communication with project owner:** Swedish  
 **Priority:** High software quality with economical ChatGPT Plus usage
@@ -1500,6 +1500,8 @@ Adjust structure where sound engineering justifies it.
 
 # 32. FIREBASE DESIGN
 
+> **Historical (2026-11-27):** Firebase was retired (T-009, ADR 0011). 2 Players runs on network-kit (Cloudflare, ADR 0008); the code before the retirement is the tag `archive/restore-before-t009`.
+
 Implement only when Phase 3 is approved.
 
 Use Firebase for:
@@ -2025,4 +2027,4 @@ Remember that I have limited ChatGPT Plus usage and several other projects.
 
 This enhancement is authorized separately from later gameplay phases. Public multiplayer starts On, with on/off/timer controls. Singleplayer is always available and cannot be closed (owner decision 2026-11-25, B-045; it replaces the earlier independent singleplayer control). Approved administrators use private allowlisted email links, without passwords or Google accounts, and can play while public access is closed. They may create timed private two-person rooms and share bearer invitation links; the short room code alone grants no private access. Private rooms remain private when public multiplayer is On. Closing/expiry stops new starts and rematches; admitted games and bounded recovery can finish.
 
-Prioritize quota efficiency and reusable provider-independent core/adapters. No routine polling, heartbeat or advanced anti-cheat system is required. The existing static singleplayer cannot be securely revoked offline. Never publish real allowlist emails or credentials. A focused Terra High review and private service setup precede publication. See `docs/OPERATING_CONTROLS.md` and `docs/OPERATING_SETUP.md`.
+Prioritize quota efficiency and reusable provider-independent core/adapters. No routine polling, heartbeat or advanced anti-cheat system is required. The existing static singleplayer cannot be securely revoked offline. Never publish real allowlist emails or credentials. A focused Terra High review and private service setup precede publication. See `docs/archive/OPERATING_CONTROLS.md` and `docs/archive/OPERATING_SETUP.md`.

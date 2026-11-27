@@ -1,3 +1,5 @@
+> **Archived (2026-11-27, T-009):** this describes the Firebase 2 Players version and Bricks' own admin Worker, both retired. The code is kept in the tag `archive/restore-before-t009`; 2 Players now runs on network-kit (Cloudflare), see ADR 0008 and ADR 0011.
+
 # Operating controls: private deployment setup
 
 The Bricks Worker preview is provisioned and deployed; the owner confirmed real

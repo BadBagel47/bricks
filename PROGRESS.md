@@ -9,6 +9,14 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## T-009, T-015 and B-049 — 2026-11-27
+
+Owner: "Kör a, b och c rek" (T-009 Q1 Transfer Host, Q2 owner deletes Firebase and the admin Worker, Q3 archive `feature/operating-controls`; T-015 Q1 all tests before publishing; B-049 Q1 Classic and Modern, Q2 also 2 Players).
+- B-049: `rotatedPiece` gives I, S and Z two states (0 lying, 1 upright); engine and rules tests updated (the I wall-kick test now turns back to lying, kicked one column left).
+- T-009: branch `restore-before-t009` pushed and listed with `feature/operating-controls` in `.github/archive-branches.txt` (the archive workflow tags and deletes them). Removed: Firebase client and screens in `src/multiplayer/` (kept: results, result views, snapshots, checkpoint validation, connection measurements, match clock, live options), `src/access/`, `modules/access-control/`, `server/operating/`, `wrangler.operating.jsonc`, `firebase/`, `firebase.json`, Firebase and operating tests, scripts and fixtures, `src/net/BackendChoice.tsx` (link check moved to `src/net/links.ts`), the `firebase`, `firebase-tools`, `@firebase/rules-unit-testing` and `miniflare` packages (about 670 packages). App opens `NetMultiplayer` directly; privacy text and Settings → Connection without Firebase; `ResultCollector` (Firebase only) removed from `results.ts`. Transfer Host (`room.handover`) in the lobby, covered by the two-player test. Docs: `AGENTS.md` rules, README, `docs/DEPLOYMENT.md` rewritten, Firebase and admin docs to `docs/archive/` with a notice, spec marked, ADR 0011 (0002 and 0003 superseded).
+- T-015: `pages.yml` jobs `build` (lint, unit, build, artifact), `browser` (build, browser tests) and `deploy` (needs both); Firebase steps, the operating preview job and old branch triggers removed.
+Checked: unit 157, browser 34, network 4, lint, build.
+
 ## B-048 — 2026-11-26
 
 Owner: "Två gånger?", "Ja, gör så". `src/offline/register.ts`: `setUpdateSafe` (App: start screen, name screen, Settings, High Scores) and a waiting or newly installed worker is activated when safe, then one reload (at most one per 15 s); `registration.update()` when the page becomes visible. ADR 0010's "next time the app opens" now reads "as soon as it is downloaded and no game runs" (noted here, ADR unchanged as accepted record; this refines its consequence). Checked: simulated versions 2 and 3 (on the start screen: taken over by itself; during a game: not; back on the start screen: taken over); unit 229, browser 34.

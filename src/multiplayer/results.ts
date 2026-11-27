@@ -1,7 +1,4 @@
-import type { MatchStart } from './match-start.ts'
-import type { JoinedRoom } from './room-model.ts'
 import type { GameSnapshot } from './game-snapshot.ts'
-import type { BattleFinish } from './battle-repository.ts'
 import { battleOutcome } from '../engine/battle.ts'
 
 export type FinalBoard = Pick<GameSnapshot, 'status' | 'score' | 'level' | 'lines'>
@@ -12,7 +9,7 @@ export interface ResultPlayer {
   level: number
   lines: number
   outcome: 'win' | 'loss' | 'draw'
-  battle?: Pick<BattleFinish, 'frame' | 'sent' | 'received' | 'applied' | 'cancelled'>
+  battle?: { frame: number; sent: number; received: number; applied: number; cancelled: number }
 }
 export interface MatchResult {
   version: 1
@@ -22,53 +19,6 @@ export interface MatchResult {
   epoch: number
   playedAt: string
   players: [ResultPlayer, ResultPlayer]
-}
-
-/** Lives independently of the game view: a late final-write acknowledgement can
- * still complete saving after the other participant has returned to the lobby. */
-export class ResultCollector {
-  private own: FinalBoard | null = null
-  private other: FinalBoard | null = null
-  private ownBattle: ResultPlayer['battle'] | null = null
-  private otherBattle: ResultPlayer['battle'] | null = null
-  private emitted = false
-  private opponentSequence = 0
-  private readonly context: { start: MatchStart; roomCode: string; epoch: number; own: { uid: string; name: string }; other: { uid: string; name: string }; host: boolean; previousOpponentConnection?: string }
-  private readonly completed: (result: MatchResult) => void
-  constructor(start: MatchStart, joined: JoinedRoom, completed: (result: MatchResult) => void, previousOpponentConnection?: string) {
-    const host = joined.uid === start.hostUid
-    const players = joined.room.players
-    this.context = { start, roomCode: joined.code, epoch: joined.room.epoch, own: { ...(host ? players.host : players.guest!) }, other: { ...(host ? players.guest! : players.host) }, host, previousOpponentConnection }
-    this.completed = completed
-  }
-  opponent(snapshot: GameSnapshot) {
-    const { start, host, previousOpponentConnection } = this.context
-    if (snapshot.matchId !== start.id || (!previousOpponentConnection && snapshot.connection !== (host ? start.guestConnection : start.hostConnection))) return
-    if (snapshot.seq <= this.opponentSequence || this.other?.status === 'gameOver') return
-    this.opponentSequence = snapshot.seq
-    this.other = { status: snapshot.status, score: snapshot.score, level: snapshot.level, lines: snapshot.lines }
-    this.tryComplete()
-  }
-  opponentFinish(finish: BattleFinish) {
-    const { start, host, previousOpponentConnection } = this.context
-    if (finish.matchId !== start.id || (!previousOpponentConnection && finish.connection !== (host ? start.guestConnection : start.hostConnection))) return
-    this.otherBattle = { frame: finish.frame, sent: finish.sent, received: finish.received, applied: finish.applied, cancelled: finish.cancelled }
-    this.tryComplete()
-  }
-  acknowledgeOwn(snapshot: FinalBoard, battle: ResultPlayer['battle'] | null = null) {
-    this.own = { ...snapshot }; this.ownBattle = battle && { ...battle }; this.tryComplete()
-  }
-  private tryComplete() {
-    if (this.emitted || this.own?.status !== 'gameOver' || this.other?.status !== 'gameOver') return
-    const c = this.context
-    const result = c.start.settings.mode === 'battle' ? battleOutcome(this.ownBattle?.frame ?? null, this.otherBattle?.frame ?? null) : this.own.score > this.other.score ? 'win' : this.own.score < this.other.score ? 'loss' : 'draw'
-    if (!result) return
-    const player = (identity: { uid: string; name: string }, board: FinalBoard, outcome: ResultPlayer['outcome'], battle: ResultPlayer['battle'] | null): ResultPlayer => ({ ...identity, score: board.score, level: board.level, lines: board.lines, outcome, ...(battle ? { battle: { ...battle } } : {}) })
-    const own = player(c.own, this.own, result, this.ownBattle)
-    const other = player(c.other, this.other, result === 'win' ? 'loss' : result === 'loss' ? 'win' : 'draw', this.otherBattle)
-    this.emitted = true
-    this.completed({ version: 1, id: c.start.id, mode: c.start.settings.mode, roomCode: c.roomCode, epoch: c.epoch, playedAt: new Date(c.start.countdownAt + 5000).toISOString(), players: c.host ? [own, other] : [other, own] })
-  }
 }
 
 export const RESULT_STORAGE_KEY = 'bricks.multiplayer-results.v1'

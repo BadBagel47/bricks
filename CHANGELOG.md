@@ -6,6 +6,16 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Removed (2026-11-27, T-009)
+- T-009: the Firebase version of 2 Players, the Server switch and Bricks' own admin page; 2 Players runs only on Cloudflare (network-kit) and is controlled on network-kit's admin page. The last version with Firebase is kept as the tag `archive/restore-before-t009`.
+
+### Added (2026-11-27, T-009)
+- Transfer Host in the 2 Players lobby: the host can hand the host role to the guest.
+
+### Changed (2026-11-27, B-049, T-015)
+- B-049: the I, S and Z pieces have two positions, so turning them keeps them in the same place whichever way they turn (Classic, Modern and 2 Players).
+- T-015: publishing runs the browser tests beside the build and no longer runs the Firebase checks (about 2.5 instead of 6.5 minutes).
+
 ### Fixed (2026-11-26, B-048)
 - B-048: a new version of the game is used as soon as it has been downloaded while you are on the start screen (never during a game), instead of on the second start.
 

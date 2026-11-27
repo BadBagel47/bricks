@@ -35,11 +35,6 @@ after(async () => { await browser?.close(); server?.kill('SIGTERM') })
 async function open({ viewport = { width: 1280, height: 800 }, personal = {}, singlePlayer = {}, mobile = false, touch = true, serviceWorkers = 'allow' } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: mobile, serviceWorkers })
   contexts.push(context)
-  // Gameplay regression tests use an explicitly open admission response when
-  // the production build has an operating origin. Access behavior has its own
-  // real HTTP/browser suite; never contact a live backend from these checks.
-  const admissionHeaders = { 'Access-Control-Allow-Origin': baseURL, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Request', 'Content-Type': 'application/json' }
-  await context.route('**/api/access', route => route.fulfill({ status: 200, headers: admissionHeaders, body: JSON.stringify({ config: { version: 1, revision: 1, single: { mode: 'on', expiresAt: null }, multi: { mode: 'on', expiresAt: null } }, serverTime: Date.now() }) }))
   await context.addInitScript(({ personal, singlePlayer }) => {
     // Deterministic piece stream, simulated controller hardware, and real Web Audio instrumentation.
     const nativeRandom = crypto.getRandomValues.bind(crypto)
@@ -603,7 +598,7 @@ test('B-040: a missing 2 Players file reloads once and opens 2 Players; if it st
   assert.equal(await alert.getByRole('button', { name: 'Try again', exact: true }).isVisible(), true)
   await alert.getByRole('button', { name: 'Main menu', exact: true }).click()
   await page2.getByRole('heading', { name: 'Make room for one more' }).waitFor()
-  errors.splice(0) // the missing files and the 2 Players backends (not running here) report errors by design
+  errors.splice(0) // the missing files and the room server (not running here) report errors by design
 })
 
 // F-065: ↑ also rotates and Shift also holds by default; a second key can be set and removed.

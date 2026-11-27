@@ -3,7 +3,7 @@
 Date: 2026-11-10 (records a decision made during Phase 3)
 
 ## Status
-Accepted
+Superseded by [0011](0011-retire-firebase-and-the-admin-worker.md) (2026-11-27)
 
 ## Context
 Bricks needs two-player matches for friends without running a server or paying

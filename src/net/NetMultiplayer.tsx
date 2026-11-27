@@ -3,7 +3,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties } from 'react'
 import { SubpageBar } from '../ui/SubpageBar.tsx'
 import { Segmented, Stepper } from '../ui/SettingsControls.tsx'
-import { BackendChoice } from './BackendChoice.tsx'
 import { BricksAudio } from '../audio/synth.ts'
 import { MatchResults } from '../multiplayer/ResultViews.tsx'
 import { recordResult } from '../multiplayer/results.ts'
@@ -22,7 +21,6 @@ import { readNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import type { NetRound } from './NetLiveGame.tsx'
 import { crossFade } from '../ui/motion.ts'
-import type { Backend } from '../multiplayer/connection-stats.ts'
 
 export const LAST_ROOM_KEY = 'bricks.net-last-room.v1'
 const ROUND_KEY = 'bricks.net-round.v1'
@@ -36,7 +34,7 @@ function message(reason: unknown, fallback: string) {
   return typeof text === 'string' && text.trim() ? text : fallback
 }
 
-export default function NetMultiplayer({ username, onBack, preferences, backendSwitch }: { username: string; onBack: () => void; preferences: MultiplayerPreferences; backendSwitch: (value: Backend) => void }) {
+export default function NetMultiplayer({ username, onBack, preferences }: { username: string; onBack: () => void; preferences: MultiplayerPreferences }) {
   const [audio] = useState(() => new BricksAudio(preferences.personal))
   const [player] = useState(() => localPlayerId())
   const [room, setRoom] = useState<KitRoom | null>(null)
@@ -222,7 +220,6 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
   return <><main className="shell" inert={playing || completed !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
     <SubpageBar title="2 Players" heading={!room} headingRef={room ? undefined : heading} disabled={busy} onBack={back} aside={room ? undefined : <>Playing as <b>{username}</b></>} />
     <section className="settings-card multiplayer-card" aria-busy={busy}>
-      {!room && <BackendChoice value="cloudflare" onChange={backendSwitch} disabled={busy} />}
       {room && <section className="lobby-versus" aria-label="Players">
         {host ? <PlayerCard name={host.name} role="Host" state={cardState(host.id, host.status === 'online')} me={host.id === me} index={0} /> : <WaitingCard />}
         <span className="lobby-vs" aria-hidden="true">VS</span>
@@ -268,7 +265,11 @@ export default function NetMultiplayer({ username, onBack, preferences, backendS
           </button>
           {startHint && <p role="status" className="lobby-hint">{startHint}</p>}
         </div>
-        <div className="room-actions"><button className="back-button" onClick={leaveRoom}>Leave Lobby</button></div>
+        <div className="room-actions">
+          {/* T-009 Q1: as in the Firebase version, the host can hand the host role to the guest in the lobby. */}
+          {isHost && other && otherOnline && (state?.phase === 'lobby' || state?.phase === 'ended') && <button className="back-button" onClick={() => { setError(''); room.handover(other.id) }}>Transfer Host</button>}
+          <button className="back-button" onClick={leaveRoom}>Leave Lobby</button>
+        </div>
       </> : <>
         <section className="mp-choice mp-host" aria-labelledby="host-heading">
           <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><PlusIcon /></span><h2 id="host-heading">Host a game</h2></div>

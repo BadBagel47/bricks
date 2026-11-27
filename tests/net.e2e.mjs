@@ -47,7 +47,6 @@ async function player(name) {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } })
   await context.addInitScript(([n]) => {
     localStorage.setItem('bricks.username', n)
-    localStorage.setItem('bricks.net-backend.v1', 'cloudflare')
     localStorage.setItem('bricks.personal.v1', JSON.stringify({ musicEnabled: false, effectsEnabled: false }))
   }, [name])
   const page = await context.newPage()
@@ -138,6 +137,11 @@ test('Score Duel through a network-kit room: invite link, countdown, play, share
   await guest.page.getByRole('button', { name: 'Ready', exact: true, pressed: false }).waitFor({ timeout: 10000 })
   for (let i = 0; i < 50 && !await start.isDisabled(); i++) await host.page.waitForTimeout(100)
   assert.equal(await start.isDisabled(), true, 'a settings change needs the guest to be ready again')
+  // T-009 Q1: the host hands the host role to the guest.
+  await host.page.getByRole('button', { name: 'Transfer Host', exact: true }).click()
+  await guest.page.getByRole('button', { name: 'Transfer Host', exact: true }).waitFor({ timeout: 10000 })
+  await host.page.getByRole('button', { name: 'Transfer Host', exact: true }).waitFor({ state: 'detached', timeout: 10000 })
+  assert.match(await guest.page.getByRole('region', { name: 'Players' }).textContent(), /Guest Two \(you\)Host/, 'the guest is now the host')
   assert.deepEqual([...host.errors, ...guest.errors], [])
   await host.context.close(); await guest.context.close()
 }, { timeout: 120000 })

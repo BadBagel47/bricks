@@ -4,8 +4,6 @@ import { BattleGame, addGarbage, battleOutcome, garbageHole, penaltyRows } from 
 import { createGame, createBoard, drawPiece } from '../src/engine/index.ts'
 import { createScenario } from '../src/dev/scenario.ts'
 import { decodeBoard, visibleBoard } from '../src/multiplayer/game-snapshot.ts'
-import { parseAttackStream, parseBattleFinish } from '../src/multiplayer/battle-repository.ts'
-import { parseMatchStart } from '../src/multiplayer/match-start.ts'
 import type { GameState } from '../src/engine/types.ts'
 
 function clearScenario(count: number): GameState {
@@ -78,13 +76,4 @@ test('survival uses shared 60 Hz frame numbers, finishes precisely during catch-
   assert.equal(battleOutcome(20, 10), 'win')
   assert.equal(battleOutcome(10, 20), 'loss')
   assert.equal(battleOutcome(20, 20), 'draw')
-})
-test('network Battle records reject malformed streams and inconsistent final counters', () => {
-  const attack = { matchId: 'a'.repeat(32), connection: 'b'.repeat(32), seq: 1, total: 4, updatedAt: 1 }
-  assert.deepEqual(parseAttackStream(attack), attack)
-  for (const bad of [{ ...attack, total: 0 }, { ...attack, total: 1000001 }, { ...attack, extra: 1 }, { ...attack, seq: 1.5 }]) assert.throws(() => parseAttackStream(bad))
-  const finish = { matchId: attack.matchId, connection: attack.connection, frame: 60, sent: 4, received: 2, applied: 1, cancelled: 1, updatedAt: 1 }
-  assert.deepEqual(parseBattleFinish(finish), finish)
-  assert.throws(() => parseBattleFinish({ ...finish, cancelled: 2 }))
-  assert.throws(() => parseMatchStart({ settings: { mode: 'battle' } }))
 })

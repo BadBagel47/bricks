@@ -3,7 +3,7 @@
 Date: 2026-11-10 (records a decision made 2026-11-08)
 
 ## Status
-Accepted
+Superseded by [0011](0011-retire-firebase-and-the-admin-worker.md) (2026-11-27)
 
 ## Context
 The owner needs to open/close public play, play while closed and create private

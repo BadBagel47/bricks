@@ -3,11 +3,10 @@
 A portable React + TypeScript + Vite falling-block puzzle game with single-player,
 multiplayer Score Duel/Battle, results, rematches and bounded recovery.
 
-**Continuing development? Start with [HANDOFF.md](HANDOFF.md).** Current operating
-controls work is on `feature/operating-controls`, including the live Worker preview;
-it is not merged to main. [PROGRESS.md](PROGRESS.md) records verified checkpoints,
-and [OPERATING_SETUP.md](docs/OPERATING_SETUP.md) explains private setup and reuse.
-Public Pages operating-control activation remains pending.
+**Continuing development? Start with [HANDOFF.md](HANDOFF.md).** [PROGRESS.md](PROGRESS.md)
+records verified checkpoints. 2 Players runs on network-kit (Cloudflare, ADR 0008); the earlier
+Firebase version and Bricks' own admin Worker were retired on 2026-11-27 (ADR 0011, tag
+`archive/restore-before-t009`).
 
 ## Development
 

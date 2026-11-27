@@ -45,6 +45,8 @@ export interface KitRoom {
   start(): unknown
   cancelStart(): unknown
   end(): unknown
+  /** Host: hand the host role to another player (Transfer Host). */
+  handover(id: string): unknown
   leave(): unknown
   disconnect(): void
 }
@@ -64,7 +66,7 @@ export const forgetShareKey = kit.forgetShareKey as () => void
 export const readLobbyLink = kit.readLobbyLink as (hash?: string) => string | null
 export const watchNotices = kit.watchNotices as (server: string, options?: { mode?: string }) => (() => void) | { stop?: () => void } | undefined
 
-/** Create, join or open a lobby with Bricks' client options: one participant per device (as with the Firebase sign-in), fast notice of lost connections. */
+/** Create, join or open a lobby with Bricks' client options: one participant per device, fast notice of lost connections. */
 export const createRoom = (name: string) => NetworkRoom.create(ROOMS_SERVER, { name, ...SHARED })
 export const joinRoom = (name: string, code: string, key: string | null = null) => NetworkRoom.join(ROOMS_SERVER, { name, code, key, ...SHARED })
 export const joinLobby = (name: string) => NetworkRoom.joinLobby(ROOMS_SERVER, { name, ...SHARED })
