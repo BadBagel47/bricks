@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-078 — 2026-11-27
+
+Owner: the original sounds are sharp, the new ones very muted; sound sets to try out; "Kör rek a". `SOUND_SETS` in `src/audio/effects.ts` (original, muted, soft) for move, rotate and hard drop; `scheduleEffect(…, set)`; `BricksAudio` passes `soundSet` and has `previewSoundSet()`; `soundSet` in the personal settings (default original). Settings → Audio → Sound set (Segmented) with a sample. Test page and hosted copy mark the three sets in the game. Checked: unit 158 (sets differ, lock shared, default original), browser 36 (choice saved and restored).
+
 ## B-050 — 2026-11-27
 
 Owner: ghost pieces in the piece's colour are hard to see for some pieces; "Kör A rek" (Q1 faint fill). Measured outline contrast against an empty cell: Retro down to 1.81:1, Tones 1.33:1, Vivid 2.65:1. `.board-cell.ghost` now: dashed border `color-mix(piece 55 %, white)`, background `color-mix(piece 18 %, transparent)`, no opacity (at least 5.5:1 everywhere). Comparison page published as an artifact; `docs/ghost-varianter.png`. Checked: browser 35 (new ghost style test), unit 157.

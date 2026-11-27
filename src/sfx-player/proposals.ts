@@ -18,7 +18,7 @@ export interface SoundProposal {
 export const PROPOSALS: readonly SoundProposal[] = [
   {
     // The sounds the game had before Soft click went in (2026-11-26), kept for comparison.
-    id: 'current', name: 'Tidigare', description: 'Ljuden spelet hade innan Mjukt klick lades in, för jämförelse.',
+    id: 'current', name: 'Original', description: 'Spelets första ljud. I spelet: Sound set → Original.',
     move: (v, t) => v.tone({ t, dur: 0.035, f: 1046, wave: 'p50', vol: 0.08, a: 0.001, rel: 0.02 }),
     rotate: (v, t) => v.tone({ t, dur: 0.065, f: 740, f2: 1175, wave: 'p25', vol: 0.1, a: 0.002 }),
     hardDrop(v, t) {
@@ -28,7 +28,7 @@ export const PROPOSALS: readonly SoundProposal[] = [
     },
   },
   {
-    id: 'muted', name: 'Dämpat original', description: 'Samma idé som i dag, men en mjukare ton (triangel), lägre och tystare. Hård drop: samma duns utan det höga suset.',
+    id: 'muted', name: 'Dämpat original', description: 'I spelet: Sound set → Muted. Samma idé som originalet, men en mjukare ton (triangel), lägre och tystare. Hård drop: samma duns utan det höga suset.',
     move: (v, t, p) => v.tone({ t, dur: 0.03, f: 523 * p, wave: 'tri', vol: 0.07, a: 0.001, rel: 0.02 }),
     rotate: (v, t, p) => v.tone({ t, dur: 0.055, f: 370 * p, f2: 587 * p, wave: 'tri', vol: 0.065, a: 0.002 }),
     // Today's drop without the high whoosh: a shorter, lower and quieter thud.
@@ -39,7 +39,7 @@ export const PROPOSALS: readonly SoundProposal[] = [
     },
   },
   {
-    id: 'soft-click', name: 'Mjukt klick', description: 'Ren sinuston, kort och rund. Vridningen glider lite uppåt. Hård drop: en rund, låg duns.',
+    id: 'soft-click', name: 'Mjukt klick', description: 'I spelet: Sound set → Soft. Ren sinuston, kort och rund. Vridningen glider lite uppåt. Hård drop: en rund, låg duns.',
     move: (v, t, p) => v.tone({ t, dur: 0.028, f: 620 * p, wave: 'sine', vol: 0.06, a: 0.001, rel: 0.018 }),
     rotate: (v, t, p) => v.tone({ t, dur: 0.045, f: 520 * p, f2: 700 * p, lin: true, wave: 'sine', vol: 0.06, a: 0.002, rel: 0.025 }),
     // A round, low sine thump with a faint swish before it.

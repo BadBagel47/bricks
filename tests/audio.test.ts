@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createBoard } from '../src/engine/board.ts'
-import { EFFECT_NAMES, scheduleEffect } from '../src/audio/effects.ts'
+import { EFFECT_NAMES, scheduleEffect, SOUND_SET_NAMES } from '../src/audio/effects.ts'
 import { MUSIC_BARS, scheduleMusicStep, stepSeconds, STEPS_PER_BAR, THEME } from '../src/audio/music.ts'
 import { isDangerStack, nextDangerState } from '../src/audio/tempo.ts'
 import type { NoiseSpec, ToneSpec, Voices } from '../src/audio/voices.ts'
@@ -28,6 +28,21 @@ test('the original theme has 16 complete bars and loops twice with an arpeggio p
     scheduleMusicStep(second.voices, 16, step, step, false)
   }
   assert.ok(second.tones.length > first.tones.length, 'second pass adds the arpeggio layer')
+})
+
+test('F-078: each sound set has its own move, rotate and hard drop; other effects are shared', () => {
+  const play = (name: (typeof EFFECT_NAMES)[number], set: (typeof SOUND_SET_NAMES)[number]) => { const r = recorder(); scheduleEffect(r.voices, name, 10, set); return JSON.stringify([r.tones, r.noises]) }
+  for (const name of ['move', 'rotate', 'hardDrop'] as const) {
+    const sounds = SOUND_SET_NAMES.map(set => play(name, set))
+    assert.equal(new Set(sounds).size, SOUND_SET_NAMES.length, `${name} differs per set`)
+    for (const set of SOUND_SET_NAMES) {
+      const { voices, tones, noises } = recorder()
+      scheduleEffect(voices, name, 10, set)
+      for (const spec of [...tones, ...noises]) assert.ok(spec.t >= 10 && spec.dur > 0 && spec.dur < 2, `${set} ${name}`)
+    }
+  }
+  assert.equal(play('move', 'original'), (() => { const r = recorder(); scheduleEffect(r.voices, 'move', 10); return JSON.stringify([r.tones, r.noises]) })(), 'Original is the default')
+  assert.equal(play('lock', 'soft'), play('lock', 'original'), 'the landing sound is shared')
 })
 
 test('note helpers follow MIDI tuning', () => {

@@ -395,6 +395,17 @@ test('B-050: the ghost piece is drawn at full strength, lighter than its piece, 
   assert.equal(light, true, 'outline lighter than the piece colour')
 })
 
+test('F-078: Settings → Sound set chooses Original, Muted or Soft and saves it', async () => {
+  const page = await open()
+  await settings(page)
+  const group = page.getByRole('radiogroup', { name: 'Sound set' })
+  assert.equal(await group.getByRole('radio', { name: 'Original', exact: true }).getAttribute('aria-checked'), 'true', 'Original by default')
+  await group.getByRole('radio', { name: 'Soft', exact: true }).click()
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.personal.v1')).soundSet), 'soft')
+  await page.reload(); await settings(page)
+  assert.equal(await page.getByRole('radiogroup', { name: 'Sound set' }).getByRole('radio', { name: 'Soft', exact: true }).getAttribute('aria-checked'), 'true')
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

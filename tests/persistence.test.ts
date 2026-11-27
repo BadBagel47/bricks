@@ -9,11 +9,15 @@ function score(id: string, points: number, username = 'Player'): HighscoreRecord
 
 test('personal and single-player settings load safe defaults and validate saved values', () => {
   assert.deepEqual(parsePersonalSettings(null), DEFAULT_PERSONAL_SETTINGS)
-  assert.deepEqual(parsePersonalSettings('{"hardDropEnabled":false}'), { version: 1, hardDropEnabled: false, dropMode: 'drop', musicEnabled: true, musicVolume: 70, effectsEnabled: true, effectsVolume: 70, mobileControlMethod: 'dpad', touchButtonSize: 56, leftHandedControls: false, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true, blockColors: 'level' })
-  assert.deepEqual(parsePersonalSettings('{"musicEnabled":false,"musicVolume":120,"effectsEnabled":false,"effectsVolume":25,"mobileControlMethod":"swipe","touchButtonSize":72,"leftHandedControls":true}'), { version: 1, hardDropEnabled: true, dropMode: 'both', musicEnabled: false, musicVolume: 70, effectsEnabled: false, effectsVolume: 25, mobileControlMethod: 'swipe', touchButtonSize: 72, leftHandedControls: true, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true, blockColors: 'level' })
+  assert.deepEqual(parsePersonalSettings('{"hardDropEnabled":false}'), { version: 1, hardDropEnabled: false, dropMode: 'drop', musicEnabled: true, musicVolume: 70, effectsEnabled: true, effectsVolume: 70, mobileControlMethod: 'dpad', touchButtonSize: 56, leftHandedControls: false, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true, blockColors: 'level', soundSet: 'original' })
+  assert.deepEqual(parsePersonalSettings('{"musicEnabled":false,"musicVolume":120,"effectsEnabled":false,"effectsVolume":25,"mobileControlMethod":"swipe","touchButtonSize":72,"leftHandedControls":true}'), { version: 1, hardDropEnabled: true, dropMode: 'both', musicEnabled: false, musicVolume: 70, effectsEnabled: false, effectsVolume: 25, mobileControlMethod: 'swipe', touchButtonSize: 72, leftHandedControls: true, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true, blockColors: 'level', soundSet: 'original' })
   assert.deepEqual(parsePersonalSettings('{"ghostPiece":true,"blockColors":"classic"}'), { ...DEFAULT_PERSONAL_SETTINGS, blockColors: 'classic' })
   assert.deepEqual(parsePersonalSettings('{"ghostPiece":"yes","blockColors":"neon"}'), DEFAULT_PERSONAL_SETTINGS)
   assert.equal(parsePersonalSettings('{"blockColors":"tones"}').blockColors, 'tones')
+  // F-078: sound set, Original by default; unknown values fall back to it.
+  assert.equal(parsePersonalSettings(null).soundSet, 'original')
+  assert.equal(parsePersonalSettings('{"soundSet":"soft"}').soundSet, 'soft')
+  assert.equal(parsePersonalSettings('{"soundSet":"loud"}').soundSet, 'original')
   assert.deepEqual(parsePersonalSettings('{"dropMode":"hard","hardDropEnabled":false}'), { ...DEFAULT_PERSONAL_SETTINGS, dropMode: 'hard', hardDropEnabled: true })
   assert.equal(parsePersonalSettings('{"rotateButtons":"one"}').rotateButtons, 'one')
   assert.equal(parsePersonalSettings('{"rotateButtons":3}').rotateButtons, 'two')

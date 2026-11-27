@@ -19,18 +19,52 @@ function lineClear(v: Voices, t: number, count: number) {
   v.noise({ t, dur: 0.25 + count * 0.05, type: 'highpass', f: 5000, f2: 9000, vol: 0.05 })
 }
 
+/**
+ * F-078 (owner, 2026-11-27): sound sets for moving, rotating and hard dropping a piece, to try
+ * out which suits best. Original is the game's first sound; Muted keeps its idea with a softer,
+ * lower triangle tone; Soft is the Soft click set from F-074. Every other sound is shared.
+ */
+export const SOUND_SET_NAMES = ['original', 'muted', 'soft'] as const
+export type SoundSet = (typeof SOUND_SET_NAMES)[number]
+type SetSound = (v: Voices, t: number) => void
+export const SOUND_SETS: Record<SoundSet, { move: SetSound; rotate: SetSound; hardDrop: SetSound }> = {
+  original: {
+    move: (v, t) => v.tone({ t, dur: 0.035, f: 1046, wave: 'p50', vol: 0.08, a: 0.001, rel: 0.02 }),
+    rotate: (v, t) => v.tone({ t, dur: 0.065, f: 740, f2: 1175, wave: 'p25', vol: 0.1, a: 0.002 }),
+    hardDrop(v, t) {
+      v.noise({ t, dur: 0.09, f: 3500, f2: 400, q: 1.2, vol: 0.2 })
+      v.tone({ t: t + 0.07, dur: 0.18, f: 170, f2: 42, wave: 'tri', vol: 0.5, a: 0.001, dec: 0.04 })
+      v.noise({ t: t + 0.07, dur: 0.14, type: 'lowpass', f: 700, vol: 0.22 })
+    },
+  },
+  muted: {
+    move: (v, t) => v.tone({ t, dur: 0.03, f: 523, wave: 'tri', vol: 0.07, a: 0.001, rel: 0.02 }),
+    rotate: (v, t) => v.tone({ t, dur: 0.055, f: 370, f2: 587, wave: 'tri', vol: 0.065, a: 0.002 }),
+    hardDrop(v, t) {
+      v.noise({ t, dur: 0.05, type: 'lowpass', f: 1400, f2: 400, vol: 0.06 })
+      v.tone({ t: t + 0.03, dur: 0.14, f: 150, f2: 50, wave: 'tri', vol: 0.3, a: 0.001, dec: 0.04 })
+      v.noise({ t: t + 0.03, dur: 0.1, type: 'lowpass', f: 500, vol: 0.1 })
+    },
+  },
+  soft: {
+    move: (v, t) => v.tone({ t, dur: 0.028, f: 620, wave: 'sine', vol: 0.06, a: 0.001, rel: 0.018 }),
+    rotate: (v, t) => v.tone({ t, dur: 0.045, f: 520, f2: 700, lin: true, wave: 'sine', vol: 0.06, a: 0.002, rel: 0.025 }),
+    hardDrop(v, t) {
+      v.noise({ t, dur: 0.05, type: 'bandpass', f: 1200, f2: 350, q: 1.5, vol: 0.08 })
+      v.tone({ t: t + 0.035, dur: 0.15, f: 140, f2: 55, wave: 'sine', vol: 0.24, a: 0.002, dec: 0.05 })
+    },
+  },
+}
+
 const EFFECTS: Record<EffectName, (v: Voices, t: number) => void> = {
-  // F-074 (owner, 2026-11-26: "Låt oss prova med mjukt klick"): softer move, rotate and hard drop.
-  move: (v, t) => v.tone({ t, dur: 0.028, f: 620, wave: 'sine', vol: 0.06, a: 0.001, rel: 0.018 }),
-  rotate: (v, t) => v.tone({ t, dur: 0.045, f: 520, f2: 700, lin: true, wave: 'sine', vol: 0.06, a: 0.002, rel: 0.025 }),
+  move: (v, t) => SOUND_SETS.original.move(v, t),
+  rotate: (v, t) => SOUND_SETS.original.rotate(v, t),
   lock(v, t) {
     v.tone({ t, dur: 0.1, f: 230, f2: 80, wave: 'tri', vol: 0.38, a: 0.001, dec: 0.03 })
     v.noise({ t, dur: 0.06, type: 'lowpass', f: 1200, vol: 0.12 })
   },
-  hardDrop(v, t) {
-    v.noise({ t, dur: 0.05, type: 'bandpass', f: 1200, f2: 350, q: 1.5, vol: 0.08 })
-    v.tone({ t: t + 0.035, dur: 0.15, f: 140, f2: 55, wave: 'sine', vol: 0.24, a: 0.002, dec: 0.05 })
-  },
+  hardDrop: (v, t) => SOUND_SETS.original.hardDrop(v, t),
+
   hold(v, t) {
     v.tone({ t, dur: 0.05, f: m('D6'), wave: 'p12', vol: 0.1 })
     v.tone({ t: t + 0.06, dur: 0.08, f: m('A6'), wave: 'p12', vol: 0.1 })
@@ -137,6 +171,7 @@ const EFFECTS: Record<EffectName, (v: Voices, t: number) => void> = {
   },
 }
 
-export function scheduleEffect(voices: Voices, name: EffectName, t: number) {
-  EFFECTS[name](voices, t)
+export function scheduleEffect(voices: Voices, name: EffectName, t: number, set: SoundSet = 'original') {
+  if (name === 'move' || name === 'rotate' || name === 'hardDrop') SOUND_SETS[set][name](voices, t)
+  else EFFECTS[name](voices, t)
 }

@@ -1,3 +1,5 @@
+import { SOUND_SET_NAMES } from './audio/effects.ts'
+import type { SoundSet } from './audio/effects.ts'
 import { DEFAULT_RULES_CHOICE, parseRulesChoice } from './play-rules.ts'
 import type { RulesChoice, RulesPreset } from './play-rules.ts'
 import type { BlockColors } from './ui/level-palettes.ts'
@@ -34,6 +36,8 @@ export interface PersonalSettings {
   readonly customLayout: CustomLayout | null
   readonly hideTouchControlsWhenController: boolean
   readonly blockColors: BlockColors
+  /** F-078: which move, rotate and hard drop sounds play. */
+  readonly soundSet: SoundSet
   /** Menu and screen transitions, switches, dialogs (F-021). */
   /** Line clears, landing and level-up effects on the board (F-022). */
 }
@@ -66,6 +70,7 @@ export const DEFAULT_PERSONAL_SETTINGS: PersonalSettings = {
   version: 1, hardDropEnabled: true, dropMode: 'both', musicEnabled: true, musicVolume: 70, effectsEnabled: true, effectsVolume: 70,
   mobileControlMethod: 'dpad', touchButtonSize: 56, leftHandedControls: false, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true,
   blockColors: 'level',
+  soundSet: 'original',
 }
 export const DEFAULT_SINGLE_PLAYER_SETTINGS: SinglePlayerSettings = { version: 1, startLevel: 0, rules: DEFAULT_RULES_CHOICE }
 
@@ -101,6 +106,7 @@ export function parsePersonalSettings(raw: string | null): PersonalSettings {
     customLayout: parseCustomLayout(value?.customLayout),
     hideTouchControlsWhenController: typeof value?.hideTouchControlsWhenController === 'boolean' ? value.hideTouchControlsWhenController : true,
     blockColors: value?.blockColors === 'classic' || value?.blockColors === 'tones' ? value.blockColors : 'level',
+    soundSet: SOUND_SET_NAMES.find(name => name === value?.soundSet) ?? 'original',
   }
 }
 

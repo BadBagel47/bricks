@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-11-27, F-078)
+- F-078: Settings → Sound set: Original (the first sounds, the default again), Muted or Soft for moving, rotating and hard dropping a piece, with a short sample when changed.
+
 ### Fixed (2026-11-27, B-050)
 - B-050: the ghost piece is easy to see in every colour: a lighter outline in the piece's colour and a faint fill, instead of the see-through outline that disappeared with dark colours.
 

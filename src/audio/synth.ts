@@ -7,7 +7,7 @@ import { nextDangerState } from './tempo.ts'
 import type { Voices } from './voices.ts'
 import { VoicePool } from './web-voices.ts'
 
-type AudioSettings = Pick<PersonalSettings, 'musicEnabled' | 'musicVolume' | 'effectsEnabled' | 'effectsVolume'>
+type AudioSettings = Pick<PersonalSettings, 'musicEnabled' | 'musicVolume' | 'effectsEnabled' | 'effectsVolume'> & Partial<Pick<PersonalSettings, 'soundSet'>>
 
 /** Seconds of music scheduled ahead of the audio clock. */
 const LOOKAHEAD = 0.12
@@ -95,7 +95,12 @@ export class BricksAudio {
   /** Play a named effect now, for menus and multiplayer moments outside engine events. */
   cue(name: EffectName, delay = 0) {
     if (!effectsAudible(this.settings) || !this.ensureContext() || !this.context) return
-    scheduleEffect(this.effectVoices, name, this.context.currentTime + 0.005 + delay)
+    scheduleEffect(this.effectVoices, name, this.context.currentTime + 0.005 + delay, this.settings.soundSet ?? 'original')
+  }
+
+  /** F-078: a short sample of the chosen sound set (two moves, a turn and a hard drop). */
+  previewSoundSet() {
+    this.cue('move'); this.cue('move', 0.12); this.cue('rotate', 0.3); this.cue('hardDrop', 0.55)
   }
 
   handleEvents(events: readonly GameEvent[]) {

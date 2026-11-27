@@ -535,6 +535,15 @@ function App() {
       <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
       <label className="audio-volume"><span>Effects volume</span><input aria-label="Effects volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, effectsVolume: Number(event.target.value) })} type="range" value={personal.effectsVolume} /><output>{personal.effectsVolume}%</output></label>
       </div>
+      {/* F-078: sound sets for moving, rotating and hard dropping, to try out which suits best. */}
+      <span className="setting-label">Sound set</span>
+      <Segmented label="Sound set" value={personal.soundSet} options={[{ value: 'original', label: 'Original' }, { value: 'muted', label: 'Muted' }, { value: 'soft', label: 'Soft' }]} onChange={(soundSet) => {
+        const next = { ...personal, soundSet }
+        savePersonal(next)
+        const audio = audioRef.current ?? new BricksAudio(next)
+        audioRef.current = audio
+        audio.unlock(); audio.updateSettings(next); audio.previewSoundSet()
+      }} />
       {/* F-069: touch controls together, only on devices with a touch screen (F-068). */}
       {(touchScreen || showAllSettings) && <>
       <h2 className="settings-heading">Touch controls</h2>
