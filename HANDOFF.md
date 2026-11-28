@@ -171,7 +171,7 @@ Retired on 2026-11-27 (T-009, ADR 0011); the owner deletes them (Q2), the agent 
 | D1 database | `bricks-operating`, `665b9d70-e43f-47f3-a15b-875abfb256a5` |
 | Firebase project | `bricks-8f56b` (Realtime Database, Anonymous Auth, service account `bricks-operating@bricks-8f56b.iam.gserviceaccount.com`) |
 | Repository variables | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_OPERATING_ORIGIN` (no longer read by the build) |
-| Mail sender | `system@trythis.one` via Mailjet (only the admin Worker's sign-in links used it) |
+| Mail sender | `system@trythis.one` via Mailjet (only the admin Worker's sign-in links used it; the owner keeps the Mailjet account for possible later use, 2026-11-28, so it is not deleted) |
 
 The setup history of these resources is in `docs/archive/OPERATING_SETUP.md` and in the tag
 `archive/restore-before-t009`. Never print credentials or request them in chat.
