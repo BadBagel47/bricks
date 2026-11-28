@@ -161,7 +161,7 @@ These resource identifiers are not credentials:
 | --- | --- |
 | Cloudflare account | Ofi's Account, `ba62b17cf838a334c50450438732f225` |
 | Room Worker | `bricks`, https://bricks.l8p1.workers.dev (deployed by `.github/workflows/rooms.yml`) |
-| GitHub Actions secret | `CLOUDFLARE_API_TOKEN` (owner screenshot 2026-11-28: D1 is not granted; Cloudflare Pages Edit and Containers Edit are, which Bricks does not use but the token may be shared with other projects) |
+| GitHub Actions secret | `CLOUDFLARE_API_TOKEN` (owner screenshot 2026-11-28: D1 is not granted; Cloudflare Pages Edit and Containers Edit are, which Bricks does not use; the token is shared with other projects, so they stay (owner, 2026-11-28)) |
 
 Retired on 2026-11-27 (T-009, ADR 0011); the owner deletes them (Q2), the agent cannot reach them:
 
