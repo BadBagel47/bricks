@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## T-009 follow-up — 2026-11-30
+
+Owner confirmed the retired resources are deleted: Firebase project `bricks-8f56b`, Worker `bricks-operating` with its D1 database, and the `VITE_FIREBASE_*` and `VITE_OPERATING_ORIGIN` repository variables. Kept: Mailjet (sender `system@trythis.one`) and the shared `CLOUDFLARE_API_TOKEN` with its permissions. Both reported to the INFRA session.
+
 ## F-078 — 2026-11-27
 
 Owner: the original sounds are sharp, the new ones very muted; sound sets to try out; "Kör rek a". `SOUND_SETS` in `src/audio/effects.ts` (original, muted, soft) for move, rotate and hard drop; `scheduleEffect(…, set)`; `BricksAudio` passes `soundSet` and has `previewSoundSet()`; `soundSet` in the personal settings (default original). Settings → Audio → Sound set (Segmented) with a sample. Test page and hosted copy mark the three sets in the game. Checked: unit 158 (sets differ, lock shared, default original), browser 36 (choice saved and restored).
