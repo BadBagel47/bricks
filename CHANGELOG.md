@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-11-30, F-080)
+- F-080: the back gesture goes back inside the game (Settings, High Scores, 2 Players, the layout editor) instead of leaving the site; during a game it opens the pause menu, and in 2 Players it does what the screen's own buttons do.
+
 ### Added (2026-11-27, F-078)
 - F-078: Settings → Sound set: Original (the first sounds, the default again), Muted or Soft for moving, rotating and hard dropping a piece, with a short sample when changed.
 

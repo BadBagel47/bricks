@@ -1,5 +1,6 @@
 import { HashIcon, PlusIcon } from '../ui/TileIcons.tsx'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { MutableRefObject } from 'react'
 import type { CSSProperties } from 'react'
 import { SubpageBar } from '../ui/SubpageBar.tsx'
 import { Segmented, Stepper } from '../ui/SettingsControls.tsx'
@@ -34,7 +35,7 @@ function message(reason: unknown, fallback: string) {
   return typeof text === 'string' && text.trim() ? text : fallback
 }
 
-export default function NetMultiplayer({ username, onBack, preferences }: { username: string; onBack: () => void; preferences: MultiplayerPreferences }) {
+export default function NetMultiplayer({ username, onBack, preferences, backRef }: { username: string; onBack: () => void; preferences: MultiplayerPreferences; backRef?: MutableRefObject<(() => boolean) | null> }) {
   const [audio] = useState(() => new BricksAudio(preferences.personal))
   const [player] = useState(() => localPlayerId())
   const [room, setRoom] = useState<KitRoom | null>(null)
@@ -85,7 +86,7 @@ export default function NetMultiplayer({ username, onBack, preferences }: { user
       if (!alive.current) { joined.disconnect(); return }
       store.set(LAST_ROOM_KEY, joined.code)
       // While in a room the address names it, so a reload comes straight back (F-038); no key is kept.
-      history.replaceState(null, '', `${location.pathname}${location.search}#room=${joined.code}`)
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#room=${joined.code}`)
       setRoom(joined); setState(joined.room); setInLobby(true); setReady(false); setOtherReady(null); setHellos({})
     } catch (reason) {
       if (alive.current) setError(message(reason, 'Unable to connect. Check your connection and try again.'))
@@ -98,7 +99,7 @@ export default function NetMultiplayer({ username, onBack, preferences }: { user
     else {
       const link = readShareLink(location.hash)
       // The link is used once: coming back to this screen later must not join again.
-      if (link) { void connect(() => joinRoom(username, link.code, link.key)); history.replaceState(null, '', `${location.pathname}${location.search}`) }
+      if (link) { void connect(() => joinRoom(username, link.code, link.key)); history.replaceState(history.state, '', `${location.pathname}${location.search}`) }
     }
     // Only the address the screen opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,7 +119,7 @@ export default function NetMultiplayer({ username, onBack, preferences }: { user
         if (msg.t === 'hello') setHellos(value => value[from] === msg.player ? value : { ...value, [from]: msg.player })
         else if (msg.t === 'ready') setOtherReady({ round: msg.round, revision: msg.revision, ready: msg.ready })
       }),
-      room.on('closed', closed => { history.replaceState(null, '', `${location.pathname}${location.search}`); setRoom(null); setState(null); setLive(null); setError(closed.text || 'The room has closed.') }),
+      room.on('closed', closed => { history.replaceState(history.state, '', `${location.pathname}${location.search}`); setRoom(null); setState(null); setLive(null); setError(closed.text || 'The room has closed.') }),
       room.on('error', failure => { if (failure.text) setError(failure.text); else if (failure.code === 'game-closed') setError('2 Players is not taking new players right now.') }),
     ]
     hello()
@@ -189,10 +190,22 @@ export default function NetMultiplayer({ username, onBack, preferences }: { user
     if (room && isHost && state?.phase === 'playing') room.end()
   }
   function leaveRoom() {
-    history.replaceState(null, '', `${location.pathname}${location.search}`)
+    history.replaceState(history.state, '', `${location.pathname}${location.search}`)
     room?.leave(); setRoom(null); setState(null); setLive(null); setCompleted(null)
   }
   function back() { leaveRoom(); onBack() }
+  // F-080 Q2: the back gesture does what this screen's own buttons do; false leaves 2 Players.
+  const liveBack = useRef<(() => boolean) | null>(null)
+  useLayoutEffect(() => {
+    if (!backRef) return
+    backRef.current = () => {
+      if (completed) { toLobby(); return true }
+      if (live) return liveBack.current?.() ?? true
+      if (room) { leaveRoom(); return true }
+      return false
+    }
+    return () => { backRef.current = null }
+  })
   async function copy(value: string, success: string) {
     try { await navigator.clipboard.writeText(value); setCopyFallback(null); setNotice(success) }
     catch { setCopyFallback(value); setNotice('Clipboard is unavailable. Select and copy the text below.') }
@@ -288,7 +301,7 @@ export default function NetMultiplayer({ username, onBack, preferences }: { user
       </>}
     </section>
   </main>
-    {room && live && <NetLiveGame key={`${live.code}:${live.round}`} room={room} round={live} options={options} paused={Boolean(state?.paused)} onExit={toLobby} onConnection={setConnection} restored={restored} otherUid={hellos[live.otherId] ? `nk:${hellos[live.otherId]}` : undefined} />}
+    {room && live && <NetLiveGame key={`${live.code}:${live.round}`} backRef={liveBack} room={room} round={live} options={options} paused={Boolean(state?.paused)} onExit={toLobby} onConnection={setConnection} restored={restored} otherUid={hellos[live.otherId] ? `nk:${hellos[live.otherId]}` : undefined} />}
     {completed && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError="" busy={false} connection={connection ? summaryLine(connection) : undefined} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={toLobby} onMenu={back} />}
   </>
 }

@@ -110,7 +110,7 @@ async function topOut(page) {
 }
 
 test('Score Duel through a network-kit room: invite link, countdown, play, shared result, measurement, rematch', async () => {
-  const { host, guest } = await lobby()
+  const { host, guest, code } = await lobby()
   await startMatch(host, guest)
   await topOut(host.page); await topOut(guest.page)
   for (const p of [host.page, guest.page]) await p.getByRole('button', { name: 'Rematch', exact: true }).waitFor({ timeout: 20000 })
@@ -137,6 +137,12 @@ test('Score Duel through a network-kit room: invite link, countdown, play, share
   await guest.page.getByRole('button', { name: 'Ready', exact: true, pressed: false }).waitFor({ timeout: 10000 })
   for (let i = 0; i < 50 && !await start.isDisabled(); i++) await host.page.waitForTimeout(100)
   assert.equal(await start.isDisabled(), true, 'a settings change needs the guest to be ready again')
+  // F-080 Q2: back in the lobby leaves the room, like Leave Lobby.
+  await guest.page.goBack()
+  await guest.page.getByRole('button', { name: 'Host Game', exact: true }).waitFor({ timeout: 10000 })
+  assert.equal(guest.page.url().startsWith('http://127.0.0.1:4173/'), true, 'the guest is still in the game')
+  await guest.page.getByRole('button', { name: 'Rejoin Last Room', exact: true }).click({ timeout: 10000 })
+  await guest.page.locator(`h1[aria-label="Room ${code}"]`).waitFor({ timeout: 20000 })
   // T-009 Q1: the host hands the host role to the guest.
   await host.page.getByRole('button', { name: 'Transfer Host', exact: true }).click()
   await guest.page.getByRole('button', { name: 'Transfer Host', exact: true }).waitFor({ timeout: 10000 })

@@ -30,6 +30,8 @@ import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { useOnline } from './offline/online.ts'
 import { usePageLock } from './ui/page-lock.ts'
 import { setUpdateSafe } from './offline/register.ts'
+import { useBackNavigation } from './ui/back-navigation.ts'
+import type { MutableRefObject } from 'react'
 import { crossFade } from './ui/motion.ts'
 import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
 import type { PlayRules } from './play-rules.ts'
@@ -209,6 +211,24 @@ function App() {
 
   /** Game over opens with focus on its heading, not on Play Again, so held or repeated
    *  Space presses meant for the last piece cannot restart (B-006, B-014). Enter or a tap restarts. */
+  // F-080 (owner, 2026-11-30, Q1 and Q2 with recommendations): back goes back inside the game.
+  const multiplayerBack: MutableRefObject<(() => boolean) | null> = useRef(null)
+  const VIEW_DEPTH: Record<View, number> = { welcome: 0, menu: 0, settings: 1, highScores: 1, multiplayer: 1, game: 1, layout: 2 }
+  useBackNavigation(VIEW_DEPTH[view], () => {
+    if (view === 'game') {
+      // Q1: a running game pauses; while paused nothing happens, so a game is never lost by accident.
+      if (game.status === 'playing') { apply('pause'); return true }
+      if (game.status === 'paused') return true
+      audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu'); return false
+    }
+    // Q2: in 2 Players back does what the screen's own buttons do (leave the room, ask before leaving a match).
+    if (view === 'multiplayer') { if (multiplayerBack.current?.()) return true; setView('menu'); return false }
+    if (view === 'layout') { setView('settings'); return false }
+    if (view === 'settings') { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu'); return false }
+    if (view === 'highScores') { setView('menu'); return false }
+    return false
+  })
+
   function playAgain() {
     if (performance.now() - gameOverAtRef.current >= GAME_OVER_INPUT_GUARD_MS) beginGame()
   }
@@ -500,7 +520,7 @@ function App() {
     </section>
   </main>
 
-  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} /></Suspense></LoadErrorBoundary>
+  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backRef={multiplayerBack} /></Suspense></LoadErrorBoundary>
 
   if (view === 'settings') return <main className="shell" ref={settingsRef}>
     <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu') }} />

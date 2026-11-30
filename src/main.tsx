@@ -10,7 +10,7 @@ trackInputModality()
 registerOffline()
 // A Cloudflare room or lobby link (F-028) stays for the 2 Players screen, which removes its keys
 // itself; anything else after # is taken out of the address.
-if (location.hash && !cloudflareLink()) history.replaceState(null, '', `${location.pathname}${location.search}`)
+if (location.hash && !cloudflareLink()) history.replaceState(history.state, '', `${location.pathname}${location.search}`)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,5 +1,6 @@
 import { usePageLock } from '../ui/page-lock.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { MutableRefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from '../engine/index.ts'
 import type { GameAction, GameState, Transition } from '../engine/index.ts'
@@ -62,7 +63,7 @@ export function netResult(round: NetRound, own: Final, other: Final, ownBattle: 
   return { version: 1, id: matchId(round.code, round.round, round.seed), mode: round.settings.mode, roomCode: round.code, epoch: round.round, playedAt: new Date(round.startsAt).toISOString(), players: round.host ? [mine, theirs] : [theirs, mine] }
 }
 
-export default function NetLiveGame({ room, round: startRound, options, paused, onExit, onConnection, restored = null, otherUid }: { room: KitRoom; round: NetRound; options: LiveOptions; paused: boolean; onExit: () => void; onConnection: (summary: ConnectionSummary | null) => void; restored?: NetCheckpoint | null; otherUid?: string }) {
+export default function NetLiveGame({ room, round: startRound, options, paused, onExit, onConnection, restored = null, otherUid, backRef }: { room: KitRoom; round: NetRound; options: LiveOptions; paused: boolean; onExit: () => void; onConnection: (summary: ConnectionSummary | null) => void; restored?: NetCheckpoint | null; otherUid?: string; backRef?: MutableRefObject<(() => boolean) | null> }) {
   // The opponent's local player id can arrive after the start (their hello); the latest one is used for the result.
   const latestUid = otherUid ?? startRound.otherUid
   const round = useMemo(() => latestUid === startRound.otherUid ? startRound : { ...startRound, otherUid: latestUid }, [startRound, latestUid])
@@ -327,6 +328,12 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     options.onCompleted(result, round.ownUid)
   }, [result, completed, stats, onConnection, options, round.ownUid, audio])
 
+  // F-080 Q2: the back gesture asks before leaving the match, like the leave button.
+  useLayoutEffect(() => {
+    if (!backRef) return
+    backRef.current = () => { if (abandoned) leave(); else setConfirm(true); return true }
+    return () => { backRef.current = null }
+  })
   function leave() {
     clearNetCheckpoint()
     if (!completed && !abandoned) room.send({ t: 'quit', round: round.round })

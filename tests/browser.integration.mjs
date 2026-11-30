@@ -406,6 +406,31 @@ test('F-078: Settings → Sound set chooses Original, Muted or Soft and saves it
   assert.equal(await page.getByRole('radiogroup', { name: 'Sound set' }).getByRole('radio', { name: 'Soft', exact: true }).getAttribute('aria-checked'), 'true')
 })
 
+test('F-080: back goes back inside the game: Settings to the start screen, a game pauses, the start screen leaves', async () => {
+  const page = await open()
+  const menu = page.getByRole('heading', { name: 'Make room for one more' })
+  await settings(page)
+  await page.getByRole('heading', { name: 'Settings' }).waitFor()
+  await page.goBack()
+  await menu.waitFor()
+  assert.equal(page.url().startsWith(baseURL), true, 'still in the game')
+  await page.getByRole('button', { name: 'High Scores', exact: true }).click()
+  await page.getByRole('heading', { name: 'High Scores' }).waitFor()
+  await page.goBack()
+  await menu.waitFor()
+  // A running game opens its pause menu; back while paused keeps it paused.
+  await start(page)
+  await page.goBack()
+  await page.getByRole('dialog', { name: 'Paused' }).waitFor()
+  await page.goBack()
+  await page.waitForTimeout(300)
+  assert.equal(await page.getByRole('dialog', { name: 'Paused' }).count(), 1, 'still paused')
+  // Leaving with the game's own button removes the extra history entry again.
+  await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
+  await menu.waitFor()
+  await page.waitForFunction(() => !(history.state && history.state.bricksDepth))
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

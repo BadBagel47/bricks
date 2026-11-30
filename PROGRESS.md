@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-080 — 2026-11-30
+
+Owner: "Går det att göra så att man kan backa (med swipe) från t ex settings…"; "Kör A" with Q1 and Q2 recommendations chosen. `src/ui/back-navigation.ts` (`useBackNavigation(depth, onBack)`: one history entry per level below the start screen, marked `bricksDepth`; a back press calls `onBack`, which returns true when the screen stays and the entry is put back; leaving with the screen's buttons removes the entries with `history.go`). App: depths and the back handler (game pause, layout → Settings, others → start screen); NetMultiplayer and NetLiveGame register 2 Players handlers; `replaceState` calls keep `history.state`. Checked: unit 158, browser 37 (new back test), network 4 (back in the lobby leaves the room, Rejoin Last Room returns), lint.
+
 ## T-009 follow-up — 2026-11-30
 
 Owner confirmed the retired resources are deleted: Firebase project `bricks-8f56b`, Worker `bricks-operating` with its D1 database, and the `VITE_FIREBASE_*` and `VITE_OPERATING_ORIGIN` repository variables. Kept: Mailjet (sender `system@trythis.one`) and the shared `CLOUDFLARE_API_TOKEN` with its permissions. Both reported to the INFRA session.

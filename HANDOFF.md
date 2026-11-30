@@ -52,6 +52,8 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Runs A–D of 2026-11-21 ("Kör alla rek"):** F-067: everyone with Bottom saved moves to Top once (Q4) and Bottom stays available (Q5, F-060 not decided); F-066: both result screens (1 Player Game Over and the 2 Players result) (Q1), Space chooses only when pressed anew after the screen has been open a moment (Q2), the highlight starts on the first choice and the arrows move between the large choices only (Q3); F-068: on devices without a touch screen the touch-only choices in Settings are hidden too, Drop and repeat stay (Q6).
 - **Shift-click shows all settings (2026-11-21, F-070, owner)** and **arrow keys reach Settings/fullscreen and work in Settings, left/right change multi-part choices (2026-11-21, F-071, owner).**
 - **Hard Drop as a wide bar (2026-11-22, F-072, owner; Q1, Q2 with recommendation):** with both drops, Hard Drop is a bar as low as the Hold button, as wide as the three buttons below and level with Hold; with Hold at the bottom or no Hold it sits at the top of the pad; the one-drop row is unchanged.
+- **Back gesture (2026-11-30, F-080, owner):** back goes back inside the game; in a game it opens the pause menu and does nothing while paused (Q1); in 2 Players it does what the screen's buttons do (Q2).
+- **Swipe as default (2026-11-30, F-079, owner):** "Vänta"; not built.
 - **Sound sets (2026-11-27, F-078, owner):** Original, Muted and Soft for move, rotate and hard drop, chosen in Settings; Original by default (replaces F-074's switch to Soft for everyone).
 - **Ghost piece (2026-11-27, B-050, owner):** the piece's colour lightened with white, dashed, with a faint fill (Q1).
 - **Firebase retired (2026-11-27, T-009, "Kör a, b och c rek"; ADR 0011):** saved as tag `archive/restore-before-t009`; 2 Players only on Cloudflare; Transfer Host added to the Cloudflare lobby (Q1); the owner deletes the Firebase project and the admin Worker with D1 (Q2); `feature/operating-controls` archived as a tag (Q3).
@@ -101,10 +103,11 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 
 Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12: 11 old branches archived as `archive/<branch>` tags and deleted, project rules moved to `AGENTS.md` (outdated and duplicated ones removed; shared rules apply for model advice and untranslated working documents), history moved to `PROGRESS.md`.
 
-## Current state (2026-11-27)
+## Current state (2026-11-30)
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-11-30: F-080 back gesture goes back inside the game.
   - 2026-11-27: F-078 Sound set (Original, Muted, Soft) in Settings, Original by default.
   - 2026-11-27: B-050 ghost piece lighter with a faint fill, visible in every colour.
   - 2026-11-27: T-009 Firebase 2 Players and the admin Worker retired (tag `archive/restore-before-t009`); Transfer Host in the lobby; T-015 faster publishing; B-049 I, S and Z keep their place when rotated.
@@ -122,7 +125,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
   - 2026-11-22: B-042 password managers leave the player name field alone.
   - 2026-11-21: F-061 own touch layout (Settings → Edit layout, Reset); F-059 Row touch layout removed.
   - 2026-11-21: F-056 Repeat delay and Repeat speed settings for held buttons.
-- Waiting on the owner: S, Z and I rotation in play (B-049); Transfer Host on two devices; no scrolling and swiping beside the board on the phone (B-046, also a large phone in landscape); 1 Player offline in the home-screen app (F-075: open once online, then flight mode) and the instant start (B-045); trying the sound sets in play (F-078: Original, Muted, Soft); the new lobby on two devices (F-073; both need the new version); swipe with the finger (B-044); F-072 Hard Drop bar with the thumb; F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
+- Waiting on the owner: the back gesture on the phone (F-080); F-079 Swipe as default (owner: wait); S, Z and I rotation in play (B-049); Transfer Host on two devices; no scrolling and swiping beside the board on the phone (B-046, also a large phone in landscape); 1 Player offline in the home-screen app (F-075: open once online, then flight mode) and the instant start (B-045); trying the sound sets in play (F-078: Original, Muted, Soft); the new lobby on two devices (F-073; both need the new version); swipe with the finger (B-044); F-072 Hard Drop bar with the thumb; F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
 - Next: nothing ready to propose. F-006 music in the music studio chat.
 - Older checkpoints and history: `PROGRESS.md` (section *Handoff history*) and git history.
 
