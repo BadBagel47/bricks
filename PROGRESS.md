@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-053 and F-081 — 2026-12-03
+
+Owner: the Waiting card as tall as the host's; better pictures for Battle (and Score Duel). Options page published as an artifact; owner chose Battle A and Score Duel A with a clearer three-point crown; "Kör A". `WaitingCard` gets a hidden `lobby-state placeholder` badge (both cards 175 px at 390 px wide); new SVGs in `MODES` in `src/net/NetLobby.tsx`. Checked: browser 38, network 4, unit, lint; lobby screenshot.
+
 ## T-016 steps 2–3 — 2026-12-03
 
 trythis-infra: shared secret `TRYTHIS_COUNTRY_BYPASS`, header `x-trythis-country-bypass`; Origin irrelevant to the block. Owner added the secret. `wrangler.rooms.jsonc`: `workers_dev: false`, `preview_urls: false`; `rooms.yml` checks https://bricks-rooms.trythis.one/rooms with the header (secret never printed; missing secret fails the check with a clear message). Validated with `wrangler deploy --dry-run`.

@@ -286,6 +286,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-state{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600}
 .lobby-state.ready{border-color:transparent;background:#143524;color:var(--ok)}
 .lobby-state.offline{color:var(--bad)}
+.lobby-state.placeholder{visibility:hidden}
 .lobby-state svg,.lobby-ready svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lobby-vs{font:700 24px var(--display);color:var(--accent)}
 .lobby-rivalry{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:16px;background:var(--panel)}

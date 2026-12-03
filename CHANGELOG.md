@@ -6,6 +6,10 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-03, B-053, F-081)
+- B-053: in the 2 Players lobby the Waiting card is as tall as the host's card.
+- F-081: new pictures for the game modes: Battle sends garbage rows to the opponent's board; Score Duel crowns the taller stack.
+
 ### Fixed (2026-12-03, B-052)
 - B-052: reloading the page on Settings or another screen no longer loads the page a second time.
 

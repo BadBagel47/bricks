@@ -53,6 +53,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Shift-click shows all settings (2026-11-21, F-070, owner)** and **arrow keys reach Settings/fullscreen and work in Settings, left/right change multi-part choices (2026-11-21, F-071, owner).**
 - **Hard Drop as a wide bar (2026-11-22, F-072, owner; Q1, Q2 with recommendation):** with both drops, Hard Drop is a bar as low as the Hold button, as wide as the three buttons below and level with Hold; with Hold at the bottom or no Hold it sits at the top of the pad; the one-drop row is unchanged.
 - **Sweden-only and room address (2026-12-03, trythis-infra F-013, T-016, owner):** bricks.trythis.one and bricks-rooms.trythis.one go through Cloudflare with the Sweden block; Bricks sets no routes or custom domains itself; workers.dev is closed right after the switch (Q2); how deploy checks pass the block is asked of trythis-infra (Q1).
+- **Mode pictures (2026-12-03, F-081, owner):** Battle: garbage sent to the opponent's board; Score Duel: the taller stack with a three-point crown.
 - **Start screen lock (2026-12-03, B-051, owner):** the start screen is locked only while it fits the window (Q1).
 - **Back gesture (2026-11-30, F-080, owner):** back goes back inside the game; in a game it opens the pause menu and does nothing while paused (Q1); in 2 Players it does what the screen's buttons do (Q2).
 - **Swipe as default (2026-11-30, F-079, owner):** "Vänta"; not built.
@@ -109,6 +110,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-03: B-053 equal lobby cards; F-081 new Battle and Score Duel pictures.
   - 2026-12-03: B-051 start screen locked when it fits; every screen change starts at the top.
   - 2026-12-03: T-016 2 Players only at bricks-rooms.trythis.one; workers.dev closed.
   - 2026-11-30: F-080 back gesture goes back inside the game.
