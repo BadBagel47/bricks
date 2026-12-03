@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## CI test fix — 2026-12-03
+
+The B-053/F-081 publish was stopped by the desktop-flow browser test: Save name returns to the start screen, which steps the browser history back (F-080), and the test's immediate reload raced that step (`ERR_ABORTED`). Not a player-facing problem; the test now waits for the start screen and the history step before reloading.
+
 ## B-053 and F-081 — 2026-12-03
 
 Owner: the Waiting card as tall as the host's; better pictures for Battle (and Score Duel). Options page published as an artifact; owner chose Battle A and Score Duel A with a clearer three-point crown; "Kör A". `WaitingCard` gets a hidden `lobby-state placeholder` badge (both cards 175 px at 390 px wide); new SVGs in `MODES` in `src/net/NetLobby.tsx`. Checked: browser 38, network 4, unit, lint; lobby screenshot.

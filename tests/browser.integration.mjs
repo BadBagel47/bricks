@@ -173,6 +173,9 @@ test('desktop flow: all preview cells, movement, hold, pause/blur, results, rena
   await settings(page)
   await page.getByLabel('Player name', { exact: true }).fill('New Name')
   await page.getByRole('button', { name: 'Save name', exact: true }).click()
+  // Saving returns to the start screen, which also steps the browser history back (F-080); reload after that.
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  await page.waitForFunction(() => !(history.state && history.state.bricksDepth))
   await page.reload()
   await page.getByRole('button', { name: 'High Scores', exact: true }).click()
   assert.equal(await page.locator('tbody tr').first().locator('td').nth(1).textContent(), 'Original Name')
