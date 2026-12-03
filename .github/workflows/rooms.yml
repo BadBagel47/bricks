@@ -1,5 +1,7 @@
 # Deploys Bricks' 2 Players room server (network-kit, F-028) to Cloudflare from main.
-# Uses the same CLOUDFLARE_API_TOKEN secret as the operating Worker.
+# Uses the shared CLOUDFLARE_API_TOKEN secret. The room server is reached at bricks-rooms.trythis.one
+# (routed by trythis-infra, T-016), behind the Sweden-only block; the check passes it with the
+# shared TRYTHIS_COUNTRY_BYPASS secret in the x-trythis-country-bypass header (never printed).
 name: Deploy room server
 
 on:
@@ -38,14 +40,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
       - name: Check that the room server answers
+        env:
+          TRYTHIS_COUNTRY_BYPASS: ${{ secrets.TRYTHIS_COUNTRY_BYPASS }}
         run: |
-          url=$(grep -o 'https://[a-z0-9.-]*workers\.dev' deploy.log | head -1)
-          test -n "$url"
+          url=https://bricks-rooms.trythis.one
+          test -n "$TRYTHIS_COUNTRY_BYPASS" || { echo "::error::The TRYTHIS_COUNTRY_BYPASS secret is missing"; exit 1; }
           echo "Room server: $url" >> "$GITHUB_STEP_SUMMARY"
           # Wait until the new version answers (a fresh upload can take a little while to take over).
           want=$(tr -d '[:space:]' < vendor/network-kit/VERSION)
           for i in $(seq 1 18); do
-            body=$(curl -fsS -H 'Origin: https://bricks.trythis.one' "$url/rooms" || true)
+            body=$(curl -fsS -H 'Origin: https://bricks.trythis.one' -H "x-trythis-country-bypass: $TRYTHIS_COUNTRY_BYPASS" "$url/rooms" || true)
             echo "$body" | grep -q "\"version\":\"$want\"" && { echo "$body"; exit 0; }
             sleep 10
           done
