@@ -170,7 +170,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 - **A – Viewer for 2 Players on a computer or tv (F-082)**, priority Medium, no dependencies, Strong. Arena layout (B): boards at the edges, score, lines, garbage sent (Battle only) and level as bars in the middle, head to head, plus a before-match screen (players, Ready, QR code to watch) and an after-match screen. Uses network-kit's viewer seats. Questions: Q1 how a viewer joins: a Watch link and QR code in the lobby, plus Watch with the room code on the 2 Players screen (rec), or only the link; Q2 how many: up to 4 (rec, network-kit's default) or 2; Q3 the players see "2 watching" in the lobby and the match (rec) or nothing; Q4 viewers are anonymous, no name (rec) or enter a name.
 - **B – Prylen shows your Bricks games (F-083), design first**, priority Medium, after A, Strong. Plan and ADR for both repos before code: how Prylen gets a compact summary (match scoreboard C for 2 Players; Hold, next three and score for 1 Player) without holding a full game connection, and how Bricks knows which Prylen is yours. Questions: Q1 pairing: Prylen shows a short code that you enter once in Bricks Settings (rec), or Prylen follows a room code typed on its screen; Q2 send the Prylen part to the Prylen session when the Bricks side is ready (rec) or build it later.
 
-Waiting: F-079 (Swipe as the default; owner "Vänta"); 
+Waiting: F-079 (Swipe as the default; owner "Vänta").
 
 Not proposed: F-006 (music studio chat); adaptation item 1.1 (web basics, see HANDOFF).
 
