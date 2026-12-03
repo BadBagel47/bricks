@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-051 — 2026-12-03
+
+Owner screenshot: the start screen shifted up and scrollable after a 1 Player game (iPhone home-screen app). Not reproduced in Chromium (page as tall as the window, scroll 0). "Kör A rek" (Q1 lock only when it fits). `usePageLock(active, fits)` locks the start screen while its `main` fits the window (re-checked on resize, scrolls to the top when locking); `useScrollTopOnChange(view)` resets the scroll position on every screen change. Checked: browser 38 (new test with a forced scroll during the game and a 300 px tall window), unit 158, lint.
+
 ## T-016 step 1 — 2026-12-03
 
 From trythis-infra (F-013, owner's decision there): bricks.trythis.one behind Cloudflare with the Sweden block; bricks-rooms.trythis.one routed to the Worker `bricks`. Owner: "Kör A", Q2 close workers.dev right after, Q1 ask trythis-infra. `ROOMS_SERVER` default is now https://bricks-rooms.trythis.one (wss derived by network-kit); the retired admin origin removed from the room server's allowed origins. Asked trythis-infra how the deploy check passes the block. Checked: unit 158, browser 37, network 4, network-kit smoke test. The new address cannot be reached from this environment; checked after publishing.

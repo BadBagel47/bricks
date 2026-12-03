@@ -343,7 +343,9 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   await page.keyboard.press('Escape')
   await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
   await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
-  await page.waitForFunction(() => !document.documentElement.classList.contains('page-locked'))
+  // B-051: the start screen fits this phone, so it is locked too and stands at the top.
+  assert.equal(await page.evaluate(() => scrollY), 0)
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-locked')), true, 'the start screen does not scroll when it fits')
 })
 
 test('F-075: after one online visit 1 Player opens and plays offline; 2 Players is dimmed until the connection is back', async () => {
@@ -429,6 +431,23 @@ test('F-080: back goes back inside the game: Settings to the start screen, a gam
   await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
   await menu.waitFor()
   await page.waitForFunction(() => !(history.state && history.state.bricksDepth))
+})
+
+test('B-051: after a game the start screen stands at the top; a start screen taller than the window still scrolls', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 }, mobile: true })
+  await start(page)
+  // Something left the page scrolled during the game (as seen on an iPhone).
+  await page.evaluate(() => { document.documentElement.style.height = '3000px'; scrollTo(0, 400) })
+  await finish(page)
+  await page.getByRole('dialog').getByRole('button', { name: 'Main Menu', exact: true }).click()
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  await page.evaluate(() => { document.documentElement.style.height = '' })
+  await page.waitForFunction(() => scrollY === 0)
+  // A window too short for the start screen keeps scrolling so every button can be reached.
+  await page.setViewportSize({ width: 390, height: 300 })
+  await page.waitForFunction(() => !document.documentElement.classList.contains('page-locked'))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForFunction(() => document.documentElement.classList.contains('page-locked'))
 })
 
 test('a new game clears keys held during the previous Game Over', async () => {

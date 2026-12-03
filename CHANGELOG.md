@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-03, B-051)
+- B-051: the start screen no longer stays scrolled or shifted after a game: every screen starts at the top, and the start screen does not scroll when it fits the screen.
+
 ### Changed (2026-12-03, T-016)
 - T-016: 2 Players connects to the room server at bricks-rooms.trythis.one.
 
