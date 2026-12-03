@@ -110,7 +110,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
   - 2026-12-03: B-051 start screen locked when it fits; every screen change starts at the top.
-  - 2026-12-03: T-016 step 1, the game uses bricks-rooms.trythis.one (in progress).
+  - 2026-12-03: T-016 2 Players only at bricks-rooms.trythis.one; workers.dev closed.
   - 2026-11-30: F-080 back gesture goes back inside the game.
   - 2026-11-27: F-078 Sound set (Original, Muted, Soft) in Settings, Original by default.
   - 2026-11-27: B-050 ghost piece lighter with a faint fill, visible in every colour.
@@ -129,8 +129,8 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
   - 2026-11-22: B-042 password managers leave the player name field alone.
   - 2026-11-21: F-061 own touch layout (Settings → Edit layout, Reset); F-059 Row touch layout removed.
   - 2026-11-21: F-056 Repeat delay and Repeat speed settings for held buttons.
-- Waiting on the owner: the secret `TRYTHIS_COUNTRY_BYPASS` for T-016 steps 2–3; the start screen after a game on the iPhone (B-051); the back gesture on the phone (F-080); F-079 Swipe as default (owner: wait); S, Z and I rotation in play (B-049); Transfer Host on two devices; no scrolling and swiping beside the board on the phone (B-046, also a large phone in landscape); 1 Player offline in the home-screen app (F-075: open once online, then flight mode) and the instant start (B-045); trying the sound sets in play (F-078: Original, Muted, Soft); the new lobby on two devices (F-073; both need the new version); swipe with the finger (B-044); F-072 Hard Drop bar with the thumb; F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
-- Next: T-016 steps 2–3 (close workers.dev, deploy check on the new address) when trythis-infra answers. F-006 music in the music studio chat.
+- Waiting on the owner: a 2 Players match on the new address (T-016); the start screen after a game on the iPhone (B-051); the back gesture on the phone (F-080); F-079 Swipe as default (owner: wait); S, Z and I rotation in play (B-049); Transfer Host on two devices; no scrolling and swiping beside the board on the phone (B-046, also a large phone in landscape); 1 Player offline in the home-screen app (F-075: open once online, then flight mode) and the instant start (B-045); trying the sound sets in play (F-078: Original, Muted, Soft); the new lobby on two devices (F-073; both need the new version); swipe with the finger (B-044); F-072 Hard Drop bar with the thumb; F-057 and F-058 in play; F-061 own layout on the phone; F-056 repeat settings; B-035/B-037 with the thumb (Hard Drop neither by mistake nor hard to press); B-038 and B-039 on the iPad (portrait and landscape); run A on a phone (match side column and top bar, 1 Player top bar, landscape with Row, no fullscreen button in the home-screen app); the QR box on the iPad (B-031); the countdown, Split default and stopped abandoned game on a phone (run A of 2026-11-19); a real Cloudflare 2 Players match on two devices and a look at Settings → Connection (F-028, F-036); phone checks of F-030 – F-035, B-019, B-018 and B-017; a two-device check of B-004; whether the privacy text is enough.
+- Next: nothing ready to propose. F-006 music in the music studio chat.
 - Older checkpoints and history: `PROGRESS.md` (section *Handoff history*) and git history.
 
 ## Documentation map
@@ -167,7 +167,8 @@ These resource identifiers are not credentials:
 | Resource | Current value |
 | --- | --- |
 | Cloudflare account | Ofi's Account, `ba62b17cf838a334c50450438732f225` |
-| Room Worker | `bricks`, https://bricks-rooms.trythis.one (route set by trythis-infra, T-016; https://bricks.l8p1.workers.dev until closed in T-016), deployed by `.github/workflows/rooms.yml` |
+| Room Worker | `bricks`, https://bricks-rooms.trythis.one only (route set by trythis-infra; workers.dev and preview addresses closed, T-016), deployed by `.github/workflows/rooms.yml` |
+| GitHub Actions secret | `TRYTHIS_COUNTRY_BYPASS` (shared with trythis-infra and network-kit; sent as `x-trythis-country-bypass` so the deploy check passes the Sweden block; added by the owner 2026-12-03) |
 | GitHub Actions secret | `CLOUDFLARE_API_TOKEN` (owner screenshot 2026-11-28: D1 is not granted; Cloudflare Pages Edit and Containers Edit are, which Bricks does not use; the token is shared with other projects, so they stay (owner, 2026-11-28)) |
 
 Retired on 2026-11-27 (T-009, ADR 0011); deleted by the owner (confirmed 2026-11-30), except Mailjet, which is kept:
