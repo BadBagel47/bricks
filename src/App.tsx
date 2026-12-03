@@ -28,7 +28,7 @@ import './App.css'
 import { cloudflareLink } from './net/links.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { useOnline } from './offline/online.ts'
-import { usePageLock } from './ui/page-lock.ts'
+import { usePageLock, useScrollTopOnChange } from './ui/page-lock.ts'
 import { setUpdateSafe } from './offline/register.ts'
 import { useBackNavigation } from './ui/back-navigation.ts'
 import type { MutableRefObject } from 'react'
@@ -141,6 +141,9 @@ function App() {
   const online = useOnline()
   const gameScreen = useRef<HTMLElement>(null)
   usePageLock(view === 'game')
+  // B-051: the start screen does not scroll when it fits, and every screen change starts at the top.
+  usePageLock(view === 'menu', menuChoices)
+  useScrollTopOnChange(view)
   // B-048: a downloaded new version takes over only where a reload interrupts nothing.
   useEffect(() => { setUpdateSafe(view === 'menu' || view === 'welcome' || view === 'settings' || view === 'highScores') }, [view])
   const gameRef = useRef(game)
