@@ -431,6 +431,14 @@ test('F-080: back goes back inside the game: Settings to the start screen, a gam
   await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main menu', exact: true }).click()
   await menu.waitFor()
   await page.waitForFunction(() => !(history.state && history.state.bricksDepth))
+  // A reload on a screen below the start screen opens the start screen without loading the page again.
+  await settings(page)
+  await page.getByRole('heading', { name: 'Settings' }).waitFor()
+  await page.reload()
+  await menu.waitFor()
+  await page.waitForTimeout(500)
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload', 'no extra page load after the reload')
+  assert.equal(await page.evaluate(() => history.state?.bricksDepth ?? 0), 0)
 })
 
 test('B-051: after a game the start screen stands at the top; a start screen taller than the window still scrolls', async () => {

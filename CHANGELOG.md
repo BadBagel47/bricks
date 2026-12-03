@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-03, B-052)
+- B-052: reloading the page on Settings or another screen no longer loads the page a second time.
+
 ### Fixed (2026-12-03, B-051)
 - B-051: the start screen no longer stays scrolled or shifted after a game: every screen starts at the top, and the start screen does not scroll when it fits the screen.
 

@@ -35,7 +35,18 @@ export function useBackNavigation(depth: number, onBack: () => boolean, win: Win
     }
   }
 
-  useEffect(settle, [depth]) // eslint-disable-line react-hooks/exhaustive-deps
+  // After a reload the current entry may carry a deeper level than the screen that opens (the
+  // earlier entries belong to the old page). Going back across that reload would load the page
+  // again, so the first check only relabels the current entry.
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current && wanted.current < current.current) {
+      win.history.replaceState({ ...(win.history.state ?? {}), [KEY]: wanted.current }, '', win.location.href)
+      current.current = wanted.current
+    }
+    first.current = false
+    settle()
+  }, [depth]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const pop = (event: PopStateEvent) => {

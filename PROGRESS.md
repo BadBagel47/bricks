@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-052 — 2026-12-03
+
+The B-051 publish failed: the browser test's `page.reload` on Settings was aborted. Cause: F-080's hook found `bricksDepth` 1 in the reloaded entry and called `history.go(-1)`, which crosses the reload and loads the page again. Fix: on the first check after loading, a deeper entry is relabelled with `replaceState` instead. The F-080 test now reloads on Settings and checks that the navigation stays a single reload. Checked: browser 38 twice, unit.
+
 ## B-051 — 2026-12-03
 
 Owner screenshot: the start screen shifted up and scrollable after a 1 Player game (iPhone home-screen app). Not reproduced in Chromium (page as tall as the window, scroll 0). "Kör A rek" (Q1 lock only when it fits). `usePageLock(active, fits)` locks the start screen while its `main` fits the window (re-checked on resize, scrolls to the top when locking); `useScrollTopOnChange(view)` resets the scroll position on every screen change. Checked: browser 38 (new test with a forced scroll during the game and a 300 px tall window), unit 158, lint.
