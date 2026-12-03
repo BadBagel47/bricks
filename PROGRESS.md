@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-054 and F-084 — 2026-12-03
+
+Owner: the Battle card's text wraps when chosen; Battle to the left and the default. "Kör A rek" (Q1: Battle first in the High Scores tabs too). B-054 not reproduced in Chromium; the chosen card no longer changes border width (1 px border plus an inset ring), so its text area is identical in both states. `DEFAULT_NET_SETTINGS.mode` is `battle`; `MODES` and `SCORE_TABS` list Battle first; the net tests choose Score Duel explicitly. Checked: unit 158, lint, build, browser 38, network 4.
+
 ## CI test fix — 2026-12-03
 
 The B-053/F-081 publish was stopped by the desktop-flow browser test: Save name returns to the start screen, which steps the browser history back (F-080), and the test's immediate reload raced that step (`ERR_ABORTED`). Not a player-facing problem; the test now waits for the start screen and the history step before reloading.

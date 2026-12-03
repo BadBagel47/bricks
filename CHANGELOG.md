@@ -6,6 +6,10 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-03, B-054, F-084)
+- B-054: a chosen mode card in the 2 Players lobby keeps the same text width, so its text no longer wraps differently.
+- F-084: Battle is the left mode card and the default for new 2 Players rooms; Battle also comes before Score Duel in High Scores.
+
 ### Changed (2026-12-03, B-053, F-081)
 - B-053: in the 2 Players lobby the Waiting card is as tall as the host's card.
 - F-081: new pictures for the game modes: Battle sends garbage rows to the opponent's board; Score Duel crowns the taller stack.

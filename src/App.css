@@ -310,7 +310,8 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-mode svg{width:56px;height:36px}
 .lobby-mode strong{font:700 17px var(--display)}
 .lobby-mode span{font-size:13px;line-height:1.35;color:var(--soft)}
-.lobby-mode.selected{border:2px solid var(--accent);padding:13px;background:#1F1A10}
+/* B-054: the chosen card keeps its 1 px border and adds an inner ring, so the text area does not change width. */
+.lobby-mode.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#1F1A10}
 .lobby-modes.fixed .lobby-mode{cursor:default;opacity:1}
 .lobby-modes.fixed .lobby-mode:not(.selected){opacity:.55}
 @media(hover:hover){.lobby-modes:not(.fixed) .lobby-mode:not(.selected):hover{border-color:var(--accent);transform:translateY(-1px)}}

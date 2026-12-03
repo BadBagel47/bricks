@@ -62,15 +62,7 @@ export function Rivalry({ ownUid, otherUid, ownName, otherName }: { ownUid: stri
 }
 
 const MODES: readonly { value: NetMode; label: string; rule: string; picture: ReactNode }[] = [
-  {
-    value: 'score-duel', label: 'Score Duel', rule: 'Highest score wins when both games are over.',
-    // F-081 (owner, 2026-12-03): the taller stack of bricks wears a three-point crown.
-    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
-      <rect x="12" y="28" width="10" height="6" rx="1.5" fill="#5B9CF6" /><rect x="12" y="21" width="10" height="6" rx="1.5" fill="#5B9CF6" />
-      <rect x="30" y="28" width="10" height="6" rx="1.5" fill="#FFB547" /><rect x="30" y="21" width="10" height="6" rx="1.5" fill="#FFB547" /><rect x="30" y="14" width="10" height="6" rx="1.5" fill="#FFB547" />
-      <path d="M29.5 12.5L28.5 4.5L32 8L35 2.5L38 8L41.5 4.5L40.5 12.5Z" fill="#FFB547" /><circle cx="28.5" cy="4" r="1.3" fill="#FFB547" /><circle cx="35" cy="2.2" r="1.3" fill="#FFB547" /><circle cx="41.5" cy="4" r="1.3" fill="#FFB547" />
-    </svg>,
-  },
+  // F-084 (owner, 2026-12-03): Battle first (left).
   {
     value: 'battle', label: 'Battle', rule: 'Clear 2+ lines to send garbage. Last one standing wins.',
     // F-081 (owner, 2026-12-03): a red arrow sends grey garbage rows to the opponent's board.
@@ -80,6 +72,15 @@ const MODES: readonly { value: NetMode; label: string; rule: string; picture: Re
       <rect x="35" y="2" width="20" height="32" rx="3" fill="none" stroke="#3A4268" strokeWidth="1.5" />
       <rect x="38" y="27" width="6" height="6" rx="1.5" fill="#4A5170" /><rect x="45" y="27" width="6" height="6" rx="1.5" fill="#4A5170" /><rect x="38" y="20" width="6" height="6" rx="1.5" fill="#4A5170" /><rect x="45" y="20" width="3" height="6" rx="1.5" fill="#4A5170" /><rect x="45" y="13" width="6" height="6" rx="1.5" fill="#A98BF5" />
       <path d="M23 18h7" stroke="#F2706D" strokeWidth="3" strokeLinecap="round" /><path d="M29 13l5 5-5 5z" fill="#F2706D" />
+    </svg>,
+  },
+  {
+    value: 'score-duel', label: 'Score Duel', rule: 'Highest score wins when both games are over.',
+    // F-081 (owner, 2026-12-03): the taller stack of bricks wears a three-point crown.
+    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
+      <rect x="12" y="28" width="10" height="6" rx="1.5" fill="#5B9CF6" /><rect x="12" y="21" width="10" height="6" rx="1.5" fill="#5B9CF6" />
+      <rect x="30" y="28" width="10" height="6" rx="1.5" fill="#FFB547" /><rect x="30" y="21" width="10" height="6" rx="1.5" fill="#FFB547" /><rect x="30" y="14" width="10" height="6" rx="1.5" fill="#FFB547" />
+      <path d="M29.5 12.5L28.5 4.5L32 8L35 2.5L38 8L41.5 4.5L40.5 12.5Z" fill="#FFB547" /><circle cx="28.5" cy="4" r="1.3" fill="#FFB547" /><circle cx="35" cy="2.2" r="1.3" fill="#FFB547" /><circle cx="41.5" cy="4" r="1.3" fill="#FFB547" />
     </svg>,
   },
 ]

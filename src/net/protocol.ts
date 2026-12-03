@@ -11,7 +11,8 @@ export type NetMode = 'score-duel' | 'battle'
 /** F-046: Classic or Modern rules for the match (Hold and the ghost piece come with Modern). */
 export type NetRules = 'classic' | 'modern'
 export interface NetSettings { readonly revision: number; readonly mode: NetMode; readonly startLevel: number; readonly rules: NetRules; readonly requireApproval: boolean }
-export const DEFAULT_NET_SETTINGS: NetSettings = { revision: 0, mode: 'score-duel', startLevel: 0, rules: 'modern', requireApproval: false }
+/** F-084 (owner, 2026-12-03): Battle is the default mode for new rooms. */
+export const DEFAULT_NET_SETTINGS: NetSettings = { revision: 0, mode: 'battle', startLevel: 0, rules: 'modern', requireApproval: false }
 
 /** Shared room data, set by the host: settings, the guest's approval and the round's players. */
 export interface RoomData {

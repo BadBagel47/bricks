@@ -43,7 +43,8 @@ const GAMEPAD_CONTROLS_KEY = 'bricks.gamepad-controls.v1'
 const PERSONAL_KEY = 'bricks.personal.v1'
 const SINGLE_PLAYER_KEY = 'bricks.single-player.v1'
 const HIGHSCORES_KEY = 'bricks.highscores.v1'
-const SCORE_TABS = [{ id: 'single', label: '1 Player' }, { id: 'score-duel', label: 'Score Duel' }, { id: 'battle', label: 'Battle' }] as const
+// F-084 Q1: Battle before Score Duel, as in the 2 Players lobby.
+const SCORE_TABS = [{ id: 'single', label: '1 Player' }, { id: 'battle', label: 'Battle' }, { id: 'score-duel', label: 'Score Duel' }] as const
 type View = 'welcome' | 'menu' | 'settings' | 'highScores' | 'game' | 'multiplayer' | 'layout'
 /** Presses that arrive right after game over were meant for the last piece (B-006). */
 const GAME_OVER_INPUT_GUARD_MS = 700

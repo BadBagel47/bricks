@@ -111,6 +111,9 @@ async function topOut(page) {
 
 test('Score Duel through a network-kit room: invite link, countdown, play, shared result, measurement, rematch', async () => {
   const { host, guest, code } = await lobby()
+  // F-084: Battle is the default, so this test chooses Score Duel.
+  assert.equal(await host.page.getByRole('radio', { name: /^Battle/ }).getAttribute('aria-checked'), 'true', 'Battle by default')
+  await host.page.getByRole('radio', { name: /^Score Duel/ }).click()
   await startMatch(host, guest)
   await topOut(host.page); await topOut(guest.page)
   for (const p of [host.page, guest.page]) await p.getByRole('button', { name: 'Rematch', exact: true }).waitFor({ timeout: 20000 })
@@ -224,6 +227,7 @@ test('T-014: Battle garbage rows reach the other player and rise at their next l
 
 test('F-038: a page reload during a match continues the same game and the match still settles', async () => {
   const { host, guest } = await lobby()
+  await host.page.getByRole('radio', { name: /^Score Duel/ }).click()
   await startMatch(host, guest)
   // A few moves so the guest's board is not empty, then a reload.
   for (let i = 0; i < 3; i++) await guest.page.keyboard.press('Space')
