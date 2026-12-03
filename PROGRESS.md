@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## T-016 steps 2–3 — 2026-12-03
+
+trythis-infra: shared secret `TRYTHIS_COUNTRY_BYPASS`, header `x-trythis-country-bypass`; Origin irrelevant to the block. Owner added the secret. `wrangler.rooms.jsonc`: `workers_dev: false`, `preview_urls: false`; `rooms.yml` checks https://bricks-rooms.trythis.one/rooms with the header (secret never printed; missing secret fails the check with a clear message). Validated with `wrangler deploy --dry-run`.
+
 ## B-052 — 2026-12-03
 
 The B-051 publish failed: the browser test's `page.reload` on Settings was aborted. Cause: F-080's hook found `bricksDepth` 1 in the reloaded entry and called `history.go(-1)`, which crosses the reload and loads the page again. Fix: on the first check after loading, a deeper entry is relabelled with `replaceState` instead. The F-080 test now reloads on Settings and checks that the navigation stays a single reload. Checked: browser 38 twice, unit.

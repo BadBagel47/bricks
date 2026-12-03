@@ -19,7 +19,10 @@ admin Worker were retired on 2026-11-27 (T-009, ADR 0011); the last version with
   (F-075, ADR 0010): the game stores itself for offline play; a new version takes over as soon
   as it has been downloaded and the player is on a screen without a game (B-048).
 - The room Worker deploys itself from `main` when `server/rooms/`, `vendor/network-kit/` or
-  `wrangler.rooms.jsonc` change (`.github/workflows/rooms.yml`, secret `CLOUDFLARE_API_TOKEN`).
+  `wrangler.rooms.jsonc` change (`.github/workflows/rooms.yml`, secret `CLOUDFLARE_API_TOKEN`). It has
+  no workers.dev or preview address; the check after a deploy reads /rooms at
+  https://bricks-rooms.trythis.one with the secret `TRYTHIS_COUNTRY_BYPASS` (header
+  `x-trythis-country-bypass`) to pass the Sweden block. Addresses are set only from trythis-infra.
 - The custom domain is configured in the repository's Pages settings (a `CNAME` file in the
   artifact is ignored when deploying with Actions).
 

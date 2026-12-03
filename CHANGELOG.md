@@ -13,7 +13,7 @@ not publish version numbers yet; entries are grouped by deployment.
 - B-051: the start screen no longer stays scrolled or shifted after a game: every screen starts at the top, and the start screen does not scroll when it fits the screen.
 
 ### Changed (2026-12-03, T-016)
-- T-016: 2 Players connects to the room server at bricks-rooms.trythis.one.
+- T-016: 2 Players connects to the room server at bricks-rooms.trythis.one; the old workers.dev address is closed.
 
 ### Added (2026-11-30, F-080)
 - F-080: the back gesture goes back inside the game (Settings, High Scores, 2 Players, the layout editor) instead of leaving the site; during a game it opens the pause menu, and in 2 Players it does what the screen's own buttons do.
