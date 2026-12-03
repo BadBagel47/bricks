@@ -12,6 +12,8 @@
 | --- | --- | --- | --- | --- | --- |
 | B-044 | Bug | Swipe controls: the piece is not shown moving while the finger moves; nothing happens until the finger is lifted (owner, 2026-11-24). Wanted (owner): touch and drag down and the piece follows the finger down; a flick drops it to the bottom; the same sideways (drag follows, a flick goes all the way). Cause: `Playfield` only reads the swipe on pointer up (`actionsForSwipe(start, end)`); there is no pointer move handling. Same in 1 Player and both 2 Players versions | High | Done (2026-11-24, "Kör A och B rek"): the piece follows the finger, one column or row per cell of travel (a step comes after 0.6 cell, then one per cell, and dragging back moves it back); the first direction locks the swipe to sideways or down (Q1); once the piece has locked the rest of the swipe does nothing (Q2); at release a flick (faster than 0.75 px/ms) hard drops downward and moves sideways as far as the piece goes, an upward swipe still hard drops (Q3), and with Drop only a downward flick adds nothing (Q4); a tap still rotates by board half. Same in 1 Player and both 2 Players versions. Needs the owner's finger | Standard |
 | F-079 | Feature | Swipe as the default touch control, and Swipe to the left of Buttons in Settings (owner, 2026-11-30: "Gör swipe till standard, och lägg den till vänster i settings") | Medium | Waiting (owner, 2026-11-30: "Vänta"); proposal kept: Q1 keep saved choices (rec) or move everyone to Swipe once | Standard |
+| B-054 | Bug | 2 Players lobby: the Battle card's text wraps differently when Battle is chosen (owner, 2026-12-03). Not reproduced in Chromium (text 146 px wide and three lines either way). Likely cause on the iPhone: the chosen card has a 2 px border and 1 px less padding instead of a 1 px border, so the text area can come out a fraction narrower and a line that just fits ("Clear 2+ lines to send") wraps | Low | Proposed as run A | Standard |
+| F-084 | Feature | Battle to the left of Score Duel in the 2 Players lobby, and Battle as the default mode for new rooms (owner, 2026-12-03) | Medium | Proposed as run A | Standard |
 | F-082 | Feature | A general viewer for 2 Players: someone who watches a match without playing (owner, 2026-12-03). network-kit already has a viewer role (does not play, up to 4 seats by default); Bricks' room options have only the two player seats today. To decide: how a viewer joins (own link or code), what they see (both boards, names, scores, countdown, result), how many, whether the players see who is watching; more viewers mean more messages on Cloudflare's free tier | Medium | Idea, being investigated (2026-12-03) | Strong |
 | F-083 | Feature | A viewer "till prylen" (owner, 2026-12-03) | Medium | Idea; waiting for the owner to say what "prylen" is | Standard |
 | B-053 | Bug | 2 Players lobby: the dashed Waiting card for the missing guest is lower than the host's card (owner, 2026-12-03: "lika stor som den som hostar"). Cause: the player cards end with a Ready / Not ready badge, the waiting card has none | Low | Done (2026-12-03, "Kör A"): the Waiting card has the same (hidden) badge row as a player card, so both are equally tall | Standard |
@@ -163,9 +165,11 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-12-03, after B-053 and F-081)
+## Proposed runs (2026-12-03, after B-054 and F-084)
 
-Nothing ready to propose. Waiting: F-079 (Swipe as the default; owner "Vänta").
+- **A – Mode cards in the 2 Players lobby**, priority Medium, no dependencies, Standard. B-054: the chosen card keeps a 1 px border and shows its orange frame as an inner ring, so the text area is exactly as wide whether chosen or not. F-084: Battle first (left) and chosen by default in new rooms. Questions: Q1 also put Battle before Score Duel in the High Scores tabs (rec, the same order everywhere) or only in the lobby.
+
+Waiting: F-079 (Swipe as the default; owner "Vänta"); F-083 (what "prylen" is); F-082 (viewer questions).
 
 Not proposed: F-006 (music studio chat); adaptation item 1.1 (web basics, see HANDOFF).
 
