@@ -7,7 +7,6 @@ const rooms = createRoomServer({
   ...options,
   allowedOrigins: [
     'https://bricks.trythis.one',
-    'https://bricks-operating.l8p1.workers.dev',
     'http://localhost:5173',
     'http://localhost:4173',
     'http://127.0.0.1:4173',

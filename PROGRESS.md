@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## T-016 step 1 — 2026-12-03
+
+From trythis-infra (F-013, owner's decision there): bricks.trythis.one behind Cloudflare with the Sweden block; bricks-rooms.trythis.one routed to the Worker `bricks`. Owner: "Kör A", Q2 close workers.dev right after, Q1 ask trythis-infra. `ROOMS_SERVER` default is now https://bricks-rooms.trythis.one (wss derived by network-kit); the retired admin origin removed from the room server's allowed origins. Asked trythis-infra how the deploy check passes the block. Checked: unit 158, browser 37, network 4, network-kit smoke test. The new address cannot be reached from this environment; checked after publishing.
+
 ## F-080 — 2026-11-30
 
 Owner: "Går det att göra så att man kan backa (med swipe) från t ex settings…"; "Kör A" with Q1 and Q2 recommendations chosen. `src/ui/back-navigation.ts` (`useBackNavigation(depth, onBack)`: one history entry per level below the start screen, marked `bricksDepth`; a back press calls `onBack`, which returns true when the screen stays and the entry is put back; leaving with the screen's buttons removes the entries with `history.go`). App: depths and the back handler (game pause, layout → Settings, others → start screen); NetMultiplayer and NetLiveGame register 2 Players handlers; `replaceState` calls keep `history.state`. Checked: unit 158, browser 37 (new back test), network 4 (back in the lobby leaves the room, Rejoin Last Room returns), lint.

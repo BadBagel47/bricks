@@ -2,8 +2,11 @@
 // in vendor/network-kit; never edit the copy). Only the parts Bricks uses are typed.
 import * as kit from '../../vendor/network-kit/client/index.js'
 
-/** Bricks' room server: the `bricks` Worker on Cloudflare (EU rooms). */
-export const ROOMS_SERVER: string = import.meta.env.VITE_ROOMS_ORIGIN || 'https://bricks.l8p1.workers.dev'
+/**
+ * Bricks' room server: the `bricks` Worker on Cloudflare (EU rooms), at an address on trythis.one
+ * that trythis-infra routes to it, behind the same country block as the game (T-016).
+ */
+export const ROOMS_SERVER: string = import.meta.env.VITE_ROOMS_ORIGIN || 'https://bricks-rooms.trythis.one'
 
 export interface KitPlayer { readonly id: string; readonly name: string; readonly role: string; readonly status: string }
 export interface KitRoomState {

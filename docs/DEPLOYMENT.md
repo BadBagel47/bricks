@@ -1,8 +1,11 @@
 # Deployment
 
 Bricks is published at **https://bricks.trythis.one** with GitHub Pages and a custom domain
-(owner decision 2026-11-10). 2 Players runs through Bricks' Cloudflare room Worker `bricks`
-(https://bricks.l8p1.workers.dev, network-kit, EU rooms; ADR 0008). Firebase and Bricks' own
+(owner decision 2026-11-10). 2 Players runs through Bricks' Cloudflare room Worker `bricks` at https://bricks-rooms.trythis.one
+(network-kit, EU rooms; ADR 0008; the address is routed by trythis-infra, T-016). Since 2026-12-03
+bricks.trythis.one and the room address go through Cloudflare with trythis-infra's Sweden-only
+block (trythis-infra F-013); GitHub Pages may warn that the DNS does not point at GitHub, which is
+expected — leave the custom domain in the Pages settings as it is. Firebase and Bricks' own
 admin Worker were retired on 2026-11-27 (T-009, ADR 0011); the last version with them is the tag
 `archive/restore-before-t009`.
 
