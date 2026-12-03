@@ -25,7 +25,7 @@ import { addHighscore, DEFAULT_PERSONAL_SETTINGS, DEFAULT_SINGLE_PLAYER_SETTINGS
 import type { HighscoreRecord, PersonalSettings, SinglePlayerSettings } from './persistence.ts'
 import { BricksAudio } from './audio/synth.ts'
 import './App.css'
-import { cloudflareLink } from './net/links.ts'
+import { cloudflareLink, watchLinkCode } from './net/links.ts'
 import { ConnectionComparison } from './multiplayer/ConnectionComparison.tsx'
 import { useOnline } from './offline/online.ts'
 import { usePageLock, useScrollTopOnChange } from './ui/page-lock.ts'
@@ -45,12 +45,13 @@ const SINGLE_PLAYER_KEY = 'bricks.single-player.v1'
 const HIGHSCORES_KEY = 'bricks.highscores.v1'
 // F-084 Q1: Battle before Score Duel, as in the 2 Players lobby.
 const SCORE_TABS = [{ id: 'single', label: '1 Player' }, { id: 'battle', label: 'Battle' }, { id: 'score-duel', label: 'Score Duel' }] as const
-type View = 'welcome' | 'menu' | 'settings' | 'highScores' | 'game' | 'multiplayer' | 'layout'
+type View = 'welcome' | 'menu' | 'settings' | 'highScores' | 'game' | 'multiplayer' | 'layout' | 'watch'
 /** Presses that arrive right after game over were meant for the last piece (B-006). */
 const GAME_OVER_INPUT_GUARD_MS = 700
 
 // B-040: after a new version is published these files are gone from an older open page; reload once.
 const NetMultiplayer = lazy(importOrReload(() => import('./net/NetMultiplayer.tsx'), 'multiplayer'))
+const NetWatch = lazy(importOrReload(() => import('./net/NetWatch.tsx'), 'multiplayer'))
 
 function readControls() {
   try { return parseBindings(localStorage.getItem(CONTROLS_KEY)) } catch { return parseBindings(null) }
@@ -87,7 +88,9 @@ function readUsername() {
 function App() {
   const [username, setUsername] = useState(readUsername)
   const [draft, setDraft] = useState(username)
-  const [view, setViewState] = useState<View>(() => username ? (cloudflareLink() || takeReopen(sessionStorage) === 'multiplayer' ? 'multiplayer' : 'menu') : 'welcome')
+  // F-082: a watch link opens the viewer at once, also before a player name is chosen.
+  const [view, setViewState] = useState<View>(() => watchLinkCode() ? 'watch' : username ? (cloudflareLink() || takeReopen(sessionStorage) === 'multiplayer' ? 'multiplayer' : 'menu') : 'welcome')
+  const [watchCode, setWatchCode] = useState(() => watchLinkCode())
   const [notice, setNotice] = useState('')
   const [gameAnnouncement, setGameAnnouncement] = useState('')
   const [bindings, setBindings] = useState<KeyboardBindings>(readControls)
@@ -217,7 +220,7 @@ function App() {
    *  Space presses meant for the last piece cannot restart (B-006, B-014). Enter or a tap restarts. */
   // F-080 (owner, 2026-11-30, Q1 and Q2 with recommendations): back goes back inside the game.
   const multiplayerBack: MutableRefObject<(() => boolean) | null> = useRef(null)
-  const VIEW_DEPTH: Record<View, number> = { welcome: 0, menu: 0, settings: 1, highScores: 1, multiplayer: 1, game: 1, layout: 2 }
+  const VIEW_DEPTH: Record<View, number> = { welcome: 0, menu: 0, settings: 1, highScores: 1, multiplayer: 1, game: 1, layout: 2, watch: 1 }
   useBackNavigation(VIEW_DEPTH[view], () => {
     if (view === 'game') {
       // Q1: a running game pauses; while paused nothing happens, so a game is never lost by accident.
@@ -227,11 +230,21 @@ function App() {
     }
     // Q2: in 2 Players back does what the screen's own buttons do (leave the room, ask before leaving a match).
     if (view === 'multiplayer') { if (multiplayerBack.current?.()) return true; setView('menu'); return false }
+    if (view === 'watch') { stopWatching(); return false }
     if (view === 'layout') { setView('settings'); return false }
     if (view === 'settings') { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu'); return false }
     if (view === 'highScores') { setView('menu'); return false }
     return false
   })
+
+  function startWatching(code: string) {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#watch=${code}`)
+    setWatchCode(code); setView('watch')
+  }
+  function stopWatching() {
+    if (watchLinkCode()) history.replaceState(history.state, '', `${location.pathname}${location.search}`)
+    setWatchCode(null); setView(username ? 'menu' : 'welcome')
+  }
 
   function playAgain() {
     if (performance.now() - gameOverAtRef.current >= GAME_OVER_INPUT_GUARD_MS) beginGame()
@@ -524,8 +537,9 @@ function App() {
     </section>
   </main>
 
-  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} backRef={multiplayerBack} /></Suspense></LoadErrorBoundary>
+  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} onWatch={startWatching} backRef={multiplayerBack} /></Suspense></LoadErrorBoundary>
 
+  if (view === 'watch' && watchCode) return <LoadErrorBoundary onBack={stopWatching}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetWatch key={watchCode} code={watchCode} colors={personal.blockColors} onBack={stopWatching} /></Suspense></LoadErrorBoundary>
   if (view === 'settings') return <main className="shell" ref={settingsRef}>
     <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu') }} />
     <section className="settings-card">

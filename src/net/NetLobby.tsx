@@ -2,17 +2,10 @@ import { useEffect, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { headToHead, readResults, RESULTS_CHANGED } from '../multiplayer/results.ts'
 import type { NetMode } from './protocol.ts'
+import { tileColor } from './tile-color.ts'
 
 /** F-073: the pieces of the 2 Players lobby (sketch "Bricks – ny lobby", 2026-11-23). */
 
-const TILE_COLORS = ['#F5C443', '#5B9CF6', '#F2706D', '#4FD98A', '#A98BF5', '#38D1E8', '#F7964A']
-/** A stable tile colour per name, so a player keeps their colour; the host's default is yellow. */
-function tileColor(name: string, fallback: number) {
-  if (!name) return TILE_COLORS[fallback]
-  let hash = 0
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return TILE_COLORS[hash % TILE_COLORS.length]
-}
 const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? '?'
 
 export type CardState = 'ready' | 'not-ready' | 'offline'
@@ -23,6 +16,14 @@ export function PlayerCard({ name, role, state, me, index }: { name: string; rol
     <span className="lobby-role">{role}</span>
     <span className={`lobby-state ${state}`}>{state === 'ready' && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}{state === 'ready' ? 'Ready' : state === 'offline' ? 'Disconnected' : 'Not ready'}</span>
   </div>
+}
+
+/** F-082 Q3: an eye and how many are watching (a viewer joins with a watch link or the room code). */
+export function EyeIcon() {
+  return <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+}
+export function WatchersChip({ count }: { count: number }) {
+  return <span className="match-chip watch-count"><EyeIcon />{count}<span className="watch-word"> watching</span></span>
 }
 
 export function WaitingCard() {

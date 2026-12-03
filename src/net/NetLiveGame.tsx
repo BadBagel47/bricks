@@ -26,6 +26,7 @@ import type { KitRoom } from './kit.ts'
 import { clearNetCheckpoint, restoreBattle, restoreCatchUp, saveNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import { StartCountdown } from '../ui/StartCountdown.tsx'
+import { WatchersChip } from './NetLobby.tsx'
 import { presetRules } from '../play-rules.ts'
 import '../multiplayer/live-game.css'
 
@@ -63,7 +64,7 @@ export function netResult(round: NetRound, own: Final, other: Final, ownBattle: 
   return { version: 1, id: matchId(round.code, round.round, round.seed), mode: round.settings.mode, roomCode: round.code, epoch: round.round, playedAt: new Date(round.startsAt).toISOString(), players: round.host ? [mine, theirs] : [theirs, mine] }
 }
 
-export default function NetLiveGame({ room, round: startRound, options, paused, onExit, onConnection, restored = null, otherUid, backRef }: { room: KitRoom; round: NetRound; options: LiveOptions; paused: boolean; onExit: () => void; onConnection: (summary: ConnectionSummary | null) => void; restored?: NetCheckpoint | null; otherUid?: string; backRef?: MutableRefObject<(() => boolean) | null> }) {
+export default function NetLiveGame({ room, round: startRound, options, paused, onExit, onConnection, restored = null, otherUid, backRef, watchers = 0 }: { room: KitRoom; round: NetRound; options: LiveOptions; paused: boolean; onExit: () => void; onConnection: (summary: ConnectionSummary | null) => void; restored?: NetCheckpoint | null; otherUid?: string; backRef?: MutableRefObject<(() => boolean) | null>; watchers?: number }) {
   // The opponent's local player id can arrive after the start (their hello); the latest one is used for the result.
   const latestUid = otherUid ?? startRound.otherUid
   const round = useMemo(() => latestUid === startRound.otherUid ? startRound : { ...startRound, otherUid: latestUid }, [startRound, latestUid])
@@ -217,12 +218,14 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   // F-038: when the opponent comes back (a reload or a new connection), send the current state again.
   const ownFinishRef = useRef(ownFinish)
   ownFinishRef.current = ownFinish
+  // F-082: a viewer who arrives (or comes back) during the match gets the same, sent to it alone.
   useEffect(() => room.on('peer', peer => {
-    if (peer.id !== round.otherId || (peer.event !== 'back' && peer.event !== 'join')) return
+    if (peer.event !== 'back' && peer.event !== 'join') return
     const own = sent.current
-    if (own.seq > 0) room.send({ t: 'board', round: round.round, seq: ++own.seq, ...snapshotContent(current.current) } satisfies BoardMessage)
-    if (own.attacks > 0) room.send({ t: 'attack', round: round.round, total: own.attacks })
-    if (ownFinishRef.current) room.send({ t: 'finish', round: round.round, ...ownFinishRef.current })
+    const to = peer.id === round.otherId ? undefined : { to: [peer.id] }
+    if (own.seq > 0) room.send({ t: 'board', round: round.round, seq: ++own.seq, ...snapshotContent(current.current) } satisfies BoardMessage, to)
+    if (own.attacks > 0) room.send({ t: 'attack', round: round.round, total: own.attacks }, to)
+    if (ownFinishRef.current) room.send({ t: 'finish', round: round.round, ...ownFinishRef.current }, to)
   }), [room, round])
 
   // F-038: keep this player's game in the tab so a reload can continue the match.
@@ -354,6 +357,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
         <button tabIndex={-1} type="button" className="match-leave" aria-label="Leave match" onClick={() => setConfirm(true)}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 5 8 12 15 19" /></svg></button>
         <span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span>
         <span className={`match-chip link-${link.kind}`} title={link.text}><i aria-hidden="true" /><span className="link-text">{link.text}</span></span>
+        {watchers > 0 && <WatchersChip count={watchers} />}
         <span className="match-chip match-room"><span className="room-label">Room </span><b>{round.code}</b></span>
       </header>
       <div className="score-row">

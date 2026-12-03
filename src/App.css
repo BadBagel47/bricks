@@ -214,6 +214,10 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 /* Multiplayer lobby */
 .room-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .room-actions .back-button{min-height:48px}
+/* F-082: how many watch the room, and the button to watch with a room code. */
+.lobby-watchers{width:100%;margin:0;display:flex;align-items:center;gap:8px;color:var(--soft);font-weight:500}
+.lobby-watchers svg{color:var(--muted)}
+.mp-join .join-watch{min-height:48px}
 .room-players{display:grid;gap:8px;margin:24px 0}
 .room-players>div{padding:12px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft)}
 .room-players dt{color:var(--muted);font-size:14px}

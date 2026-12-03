@@ -11,13 +11,14 @@ import type { MatchResult } from '../multiplayer/results.ts'
 import type { MultiplayerPreferences } from '../multiplayer/live-options.ts'
 import { summaryLine } from '../multiplayer/connection-stats.ts'
 import type { ConnectionSummary } from '../multiplayer/connection-stats.ts'
-import { createRoom, joinLobby, joinRoom, NetworkRoom, readLobbyLink, readShareLink, ROOMS_SERVER, shareLink, watchNotices } from './kit.ts'
+import { createRoom, joinLobby, joinRoom, NetworkRoom, readLobbyLink, readShareLink, ROOMS_SERVER, shareLink, watcherCount, watchNotices } from './kit.ts'
+import { watchLink } from './links.ts'
 import type { KitRoom, KitRoomState } from './kit.ts'
 import { localPlayerId, parseMessage, parseRoomData } from './protocol.ts'
 import type { NetSettings, RoomData } from './protocol.ts'
 import NetLiveGame from './NetLiveGame.tsx'
 import { InviteQr } from './InviteQr.tsx'
-import { ModeCards, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
+import { EyeIcon, ModeCards, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
 import { readNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import type { NetRound } from './NetLiveGame.tsx'
@@ -35,7 +36,7 @@ function message(reason: unknown, fallback: string) {
   return typeof text === 'string' && text.trim() ? text : fallback
 }
 
-export default function NetMultiplayer({ username, onBack, preferences, backRef }: { username: string; onBack: () => void; preferences: MultiplayerPreferences; backRef?: MutableRefObject<(() => boolean) | null> }) {
+export default function NetMultiplayer({ username, onBack, onWatch, preferences, backRef }: { username: string; onBack: () => void; onWatch?: (code: string) => void; preferences: MultiplayerPreferences; backRef?: MutableRefObject<(() => boolean) | null> }) {
   const [audio] = useState(() => new BricksAudio(preferences.personal))
   const [player] = useState(() => localPlayerId())
   const [room, setRoom] = useState<KitRoom | null>(null)
@@ -62,6 +63,8 @@ export default function NetMultiplayer({ username, onBack, preferences, backRef 
   const heading = useRef<HTMLHeadingElement>(null)
   const roomRef = useRef<KitRoom | null>(null)
   roomRef.current = room
+  // F-082: what this device's lobby state is, so a viewer who arrives sees it at once.
+  const lobbyRef = useRef<{ round: number; revision: number; ready: boolean } | null>(null)
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; roomRef.current?.disconnect() } }, [])
   useLayoutEffect(() => { heading.current?.focus() }, [room?.code])
@@ -112,7 +115,11 @@ export default function NetMultiplayer({ username, onBack, preferences, backRef 
     const stops = [
       room.on('room', next => setState({ ...next })),
       room.on('welcome', () => { hello(); setState(room.room ? { ...room.room } : null) }),
-      room.on('peer', peer => { if (peer.event === 'join' || peer.event === 'back') { room.send({ t: 'hello', player }, { to: [peer.id] }) } }),
+      room.on('peer', peer => {
+        if (peer.event !== 'join' && peer.event !== 'back') return
+        room.send({ t: 'hello', player }, { to: [peer.id] })
+        if (lobbyRef.current) room.send({ t: 'ready', ...lobbyRef.current }, { to: [peer.id] })
+      }),
       room.on('message', ({ from, data }) => {
         const msg = parseMessage(data)
         if (!msg || !from) return
@@ -138,6 +145,8 @@ export default function NetMultiplayer({ username, onBack, preferences, backRef 
   const round = state?.round ?? 0
 
   const revision = data.settings.revision
+  lobbyRef.current = room && inLobby && !live ? { round, revision, ready } : null
+  const watchers = watcherCount(state?.players)
   // F-073 Q3: after a match both start as not ready; Q2: a settings change clears the guest's Ready.
   useEffect(() => { setReady(false) }, [round])
   useEffect(() => { if (!isHost) setReady(false) }, [revision, isHost])
@@ -279,6 +288,9 @@ export default function NetMultiplayer({ username, onBack, preferences, backRef 
           {startHint && <p role="status" className="lobby-hint">{startHint}</p>}
         </div>
         <div className="room-actions">
+          {/* F-082 Q1 and Q3: a link to watch without playing, and how many are watching. */}
+          {watchers > 0 && <p className="lobby-watchers" role="status"><EyeIcon />{watchers} watching</p>}
+          <button className="back-button" onClick={() => void copy(watchLink(room.code), 'Watch link copied.')}>Copy Watch Link</button>
           {/* T-009 Q1: as in the Firebase version, the host can hand the host role to the guest in the lobby. */}
           {isHost && other && otherOnline && (state?.phase === 'lobby' || state?.phase === 'ended') && <button className="back-button" onClick={() => { setError(''); room.handover(other.id) }}>Transfer Host</button>}
           <button className="back-button" onClick={leaveRoom}>Leave Lobby</button>
@@ -297,11 +309,12 @@ export default function NetMultiplayer({ username, onBack, preferences, backRef 
             {Array.from({ length: slots }, (_, index) => <span aria-hidden="true" key={index} className={index < code.length ? 'brand-tile filled' : index === code.length ? 'code-slot next' : 'code-slot'}>{code[index] ?? ''}</span>)}
           </div>
           <button className={code.length === 6 ? 'button button-primary' : 'secondary-card join-idle'} disabled={busy || code.length !== 6} type="submit">Join Game</button>
+          {onWatch && <button type="button" className="back-button join-watch" disabled={busy || code.length !== 6} onClick={() => { roomRef.current?.leave(); onWatch(code) }}>Watch Game</button>}
         </form>
       </>}
     </section>
   </main>
-    {room && live && <NetLiveGame key={`${live.code}:${live.round}`} backRef={liveBack} room={room} round={live} options={options} paused={Boolean(state?.paused)} onExit={toLobby} onConnection={setConnection} restored={restored} otherUid={hellos[live.otherId] ? `nk:${hellos[live.otherId]}` : undefined} />}
+    {room && live && <NetLiveGame key={`${live.code}:${live.round}`} backRef={liveBack} watchers={watchers} room={room} round={live} options={options} paused={Boolean(state?.paused)} onExit={toLobby} onConnection={setConnection} restored={restored} otherUid={hellos[live.otherId] ? `nk:${hellos[live.otherId]}` : undefined} />}
     {completed && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError="" busy={false} connection={connection ? summaryLine(connection) : undefined} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={toLobby} onMenu={back} />}
   </>
 }

@@ -3,7 +3,9 @@
 export default {
   mode: 'host',
   takeover: false,          // nobody runs the other player's game; a lost host is waited for
-  roles: { player: { seats: 2 } },
+  // F-082: the guest's messages reach everyone (the host and any viewers), not only the host.
+  // Viewers watch without playing: up to four, no key in an open room (role "viewer").
+  roles: { player: { seats: 2, sendsTo: 'all' }, viewer: { seats: 4 } },
   lateJoin: 'never',        // a third player can never join a running match
   ownerLeave: 'pass',       // the room stays with the other player, as in the Firebase version
   countdownMs: 5000,        // the same five-second countdown as before

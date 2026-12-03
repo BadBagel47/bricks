@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-082 — 2026-12-03
+
+Owner chose the arena layout (B) for computer and tv; "Kör A rek" (Q1 watch link plus Watch Game with the room code, Q2 up to four, Q3 players see the count, Q4 anonymous). Room options: `viewer` seats 4, player `sendsTo: 'all'` (ADR 0012). New `src/net/NetWatch.tsx` (view `watch`, opened by `#watch=CODE`, also without a player name), `watch-state.ts` (per-round streams and the result), `watch.css`; players resend board, totals and Ready to a viewer who arrives; Copy Watch Link and "N watching" in the lobby, an eye chip in the match bar. Fixed on the way: `main.tsx` stripped the watch link from the address; the viewer's countdown before the clock was read. Checked: unit 162, lint, build, browser 38, network 4 (viewer from the link before a Battle, pause and winner; a late viewer through Watch Game sees the guest's board), network-kit smoke test with Bricks' options; screenshots on a computer and a phone.
+
 ## B-054 and F-084 — 2026-12-03
 
 Owner: the Battle card's text wraps when chosen; Battle to the left and the default. "Kör A rek" (Q1: Battle first in the High Scores tabs too). B-054 not reproduced in Chromium; the chosen card no longer changes border width (1 px border plus an inset ring), so its text area is identical in both states. `DEFAULT_NET_SETTINGS.mode` is `battle`; `MODES` and `SCORE_TABS` list Battle first; the net tests choose Score Duel explicitly. Checked: unit 158, lint, build, browser 38, network 4.

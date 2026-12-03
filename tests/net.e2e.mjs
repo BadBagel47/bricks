@@ -55,6 +55,17 @@ async function player(name) {
   return { context, page, errors }
 }
 
+/** F-082: a viewer on a big screen, opened from a watch link without a player name. */
+async function viewer(code) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(`${PAGE}#watch=${code}`)
+  return { context, page, errors }
+}
+const filledIn = (page, name) => page.getByRole('region', { name: `${name}'s game` }).locator('.board-cell.filled').count()
+
 async function lobby() {
   const host = await player('Host One'), guest = await player('Guest Two')
   await host.page.goto(PAGE)
@@ -155,17 +166,30 @@ test('Score Duel through a network-kit room: invite link, countdown, play, share
   await host.context.close(); await guest.context.close()
 }, { timeout: 120000 })
 
-test('Battle settles by survival; a lost connection pauses both games; leaving ends the match without a result', async () => {
-  const { host, guest } = await lobby()
+test('Battle settles by survival; a lost connection pauses both games; leaving ends the match without a result; a viewer watches', async () => {
+  const { host, guest, code } = await lobby()
   await host.page.getByRole('radio', { name: /^Battle/ }).click()
+  // F-082: a viewer joins from the watch link and sees the lobby; the players see one watching.
+  const watch = await viewer(code)
+  await watch.page.getByRole('heading', { name: 'Battle · next match' }).waitFor({ timeout: 20000 })
+  assert.match(await watch.page.getByRole('group', { name: 'Players' }).textContent(), /Host One.*Guest Two/)
+  await host.page.getByRole('status').filter({ hasText: '1 watching' }).waitFor({ timeout: 10000 })
+  assert.equal(await watch.page.locator('.watch-qr svg').count(), 1, 'a QR code to watch on a phone')
   await startMatch(host, guest)
+  await watch.page.getByRole('region', { name: "Host One's game" }).waitFor({ timeout: 10000 })
+  await watch.page.getByRole('region', { name: "Guest Two's game" }).waitFor({ timeout: 10000 })
   await guest.context.setOffline(true)
   await host.page.getByText('Match paused. Waiting for reconnection…').waitFor({ timeout: 20000 })
+  await watch.page.locator('.watch-bar').getByText('Paused', { exact: true }).waitFor({ timeout: 10000 })
   await guest.context.setOffline(false)
   await host.page.getByText('Match paused. Waiting for reconnection…').waitFor({ state: 'hidden', timeout: 40000 })
   await topOut(host.page); await topOut(guest.page)
   await host.page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 20000 })
   await guest.page.getByRole('heading', { name: 'You win', exact: true }).waitFor({ timeout: 20000 })
+  await watch.page.getByRole('heading', { name: 'Guest Two wins', exact: true }).waitFor({ timeout: 20000 })
+  assert.ok(await filledIn(watch.page, 'Guest Two') > 0, "the viewer sees the guest's board")
+  assert.deepEqual(watch.errors, [])
+  await watch.context.close()
   assert.match(await host.page.locator('.connection-line').textContent(), /1 reconnect/)
   await host.page.getByRole('button', { name: 'Rematch', exact: true }).click()
   await guest.page.getByRole('button', { name: 'Rematch', exact: true }).click()
@@ -226,12 +250,24 @@ test('T-014: Battle garbage rows reach the other player and rise at their next l
 }, { timeout: 300000 })
 
 test('F-038: a page reload during a match continues the same game and the match still settles', async () => {
-  const { host, guest } = await lobby()
+  const { host, guest, code } = await lobby()
   await host.page.getByRole('radio', { name: /^Score Duel/ }).click()
   await startMatch(host, guest)
   // A few moves so the guest's board is not empty, then a reload.
   for (let i = 0; i < 3; i++) await guest.page.keyboard.press('Space')
   await guest.page.waitForTimeout(800)
+  // F-082: a viewer who arrives during the match (with the room code and Watch Game) sees both boards, the guest's too.
+  const watch = await player('Third Person')
+  await watch.page.goto(PAGE)
+  await watch.page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await watch.page.locator('#join-room-code').fill(code)
+  await watch.page.getByRole('button', { name: 'Watch Game', exact: true }).click()
+  await watch.page.getByRole('region', { name: "Guest Two's game" }).waitFor({ timeout: 20000 })
+  assert.match(watch.page.url(), new RegExp(`#watch=${code}$`))
+  for (let i = 0; i < 100 && await filledIn(watch.page, 'Guest Two') < 12; i++) await watch.page.waitForTimeout(100)
+  assert.ok(await filledIn(watch.page, 'Guest Two') >= 12, "a late viewer sees the guest's locked pieces")
+  assert.deepEqual(watch.errors, [])
+  await watch.context.close()
   const before = await guest.page.getByLabel('Your game', { exact: true }).locator('.playfield').innerHTML()
   await guest.page.reload()
   await guest.page.getByLabel('Your game', { exact: true }).waitFor({ timeout: 20000 })

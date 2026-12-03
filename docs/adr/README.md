@@ -17,3 +17,4 @@ for each new decision; never rewrite an accepted record — supersede it instead
 | [0009](0009-own-touch-layout.md) | Own touch layout as screen shares, upright 1 Player only | Accepted |
 | [0010](0010-one-player-always-open-and-offline.md) | 1 Player always open, and playable offline | Accepted |
 | [0011](0011-retire-firebase-and-the-admin-worker.md) | Retire Firebase 2 Players and Bricks' own admin Worker | Accepted |
+| [0012](0012-viewers-in-2-players-rooms.md) | Viewers in 2 Players rooms | Accepted |

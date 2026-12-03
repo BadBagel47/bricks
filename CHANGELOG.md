@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-03, F-082)
+- F-082: watch a 2 Players match without playing, on a computer, tv or phone: both boards with the score, lines, garbage sent and level between them, and the winner at the end. Open it with Copy Watch Link in the lobby, the QR code on the viewer's screen, or Watch Game with the room code. Up to four can watch; the players see how many.
+
 ### Changed (2026-12-03, B-054, F-084)
 - B-054: a chosen mode card in the 2 Players lobby keeps the same text width, so its text no longer wraps differently.
 - F-084: Battle is the left mode card and the default for new 2 Players rooms; Battle also comes before Score Duel in High Scores.

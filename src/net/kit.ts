@@ -54,7 +54,7 @@ export interface KitRoom {
   disconnect(): void
 }
 
-interface Options { name: string; code?: string; key?: string | null; identity?: 'tab' | 'device'; heartbeatMs?: number }
+interface Options { name: string; code?: string; key?: string | null; identity?: 'tab' | 'device'; heartbeatMs?: number; role?: string; slot?: string }
 const SHARED = { identity: 'device' as const, heartbeatMs: 2000 }
 
 export const NetworkRoom = kit.NetworkRoom as {
@@ -73,3 +73,10 @@ export const watchNotices = kit.watchNotices as (server: string, options?: { mod
 export const createRoom = (name: string) => NetworkRoom.create(ROOMS_SERVER, { name, ...SHARED })
 export const joinRoom = (name: string, code: string, key: string | null = null) => NetworkRoom.join(ROOMS_SERVER, { name, code, key, ...SHARED })
 export const joinLobby = (name: string) => NetworkRoom.joinLobby(ROOMS_SERVER, { name, ...SHARED })
+/**
+ * F-082: watch a room without playing (role "viewer", no name shown). A separate identity per tab
+ * (slot "watch"), so a player can watch on the same device without replacing their own seat.
+ */
+export const watchRoom = (code: string) => NetworkRoom.join(ROOMS_SERVER, { name: 'Viewer', code, role: 'viewer', identity: 'tab', slot: 'watch', heartbeatMs: 2000 })
+/** F-082: viewers online in the room (the players see how many are watching). */
+export const watcherCount = (players: readonly KitPlayer[] | undefined) => (players ?? []).filter(p => p.role === 'viewer' && p.status === 'online').length

@@ -3,14 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { trackInputModality } from './ui/input-modality.ts'
-import { cloudflareLink } from './net/links.ts'
+import { cloudflareLink, watchLinkCode } from './net/links.ts'
 import { registerOffline } from './offline/register.ts'
 
 trackInputModality()
 registerOffline()
 // A Cloudflare room or lobby link (F-028) stays for the 2 Players screen, which removes its keys
-// itself; anything else after # is taken out of the address.
-if (location.hash && !cloudflareLink()) history.replaceState(history.state, '', `${location.pathname}${location.search}`)
+// itself; so does a watch link (F-082). Anything else after # is taken out of the address.
+if (location.hash && !cloudflareLink() && !watchLinkCode()) history.replaceState(history.state, '', `${location.pathname}${location.search}`)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

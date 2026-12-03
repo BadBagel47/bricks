@@ -1,0 +1,47 @@
+/* F-082: the viewer for 2 Players (arena layout): boards at the edges, numbers in the middle.
+   Sized by the window's height on a computer or tv; on a narrow phone the boards sit side by
+   side and the numbers below. */
+.watch{
+  --wb:min(calc((100dvh - 150px)/2),24vw,420px);
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);
+  padding:12px clamp(14px,3vw,40px) 20px;background:var(--bg);color:var(--text)
+}
+.watch-bar{max-width:1600px;margin:0 auto}
+.watch-arena{flex:1;width:100%;max-width:1600px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(14px,3vw,56px);align-items:start}
+.watch-side{display:grid;gap:10px;width:var(--wb)}
+.watch-name{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px}
+.watch-name strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(17px,1.8vw,26px)/1.1 var(--display)}
+.watch-name b{margin-left:auto;color:var(--accent);font:700 clamp(18px,2vw,30px)/1 var(--display);font-variant-numeric:tabular-nums}
+.watch-tile.lobby-tile{width:clamp(30px,2.8vw,44px);height:clamp(30px,2.8vw,44px);flex:none;font-size:clamp(16px,1.5vw,24px);border-radius:9px;animation:none}
+.watch-board{position:relative}
+.watch .watch-board .playfield{width:var(--wb);height:auto;aspect-ratio:1/2}
+.watch-board-note{position:absolute;inset:auto 8px 45% 8px;margin:0;padding:8px 10px;border-radius:12px;background:#0E1120E6;border:1px solid var(--line);text-align:center;font:700 clamp(15px,1.6vw,22px) var(--display)}
+.watch-middle{display:grid;align-content:center;gap:clamp(16px,3.5vh,36px);min-height:calc(var(--wb) * 2);padding-top:54px}
+.watch-row{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:6px 12px}
+.watch-row-label{grid-column:1/-1;justify-self:center;color:var(--muted);font-size:clamp(13px,1.2vw,18px);font-weight:600}
+.watch-row strong{font:700 clamp(22px,2.6vw,42px)/1 var(--display);font-variant-numeric:tabular-nums}
+.watch-row strong:last-of-type{justify-self:end}
+.watch-row-bar{grid-column:1/-1;height:12px;border-radius:6px;overflow:hidden;display:block}
+.watch-row-bar i{display:block;height:100%;border-radius:6px 0 0 6px;transition:width .4s ease}
+.watch-result{display:grid;justify-items:center;gap:10px;text-align:center;animation:tile-in .35s cubic-bezier(.2,.9,.3,1.3)}
+.watch-result h2{margin:0;font:700 clamp(30px,4.6vw,72px)/1.05 var(--display);text-wrap:balance}
+.watch-result p{margin:0;font:700 clamp(20px,2.4vw,36px) var(--display);font-variant-numeric:tabular-nums}
+.watch-result .watch-hint{font:500 clamp(14px,1.3vw,20px) var(--body,inherit);color:var(--muted)}
+.watch-crown{width:clamp(64px,7vw,120px);fill:var(--accent)}
+.watch-hint{margin:0;color:var(--muted)}
+.watch-message,.watch-lobby{width:100%;max-width:760px;margin:0 auto;display:grid;justify-items:center;gap:14px;text-align:center}
+.watch-message h1,.watch-lobby h1{margin:clamp(8px,4vh,40px) 0 0;font:700 clamp(26px,3.4vw,48px)/1.1 var(--display);text-wrap:balance}
+.watch-message h1:focus,.watch-lobby h1:focus{outline:none}
+.watch-versus{width:100%;max-width:560px}
+.watch-qr{margin:8px 0 0;display:grid;justify-items:center;gap:8px}
+.watch-qr .invite-qr-code{width:min(200px,50vw)}
+.watch-qr figcaption{color:var(--soft);font-weight:600}
+.watch .start-countdown{z-index:30}
+@media (prefers-reduced-motion:reduce){.watch-row-bar i{transition:none}.watch-result{animation:none}}
+@media (max-width:700px){
+  .watch{--wb:min(calc((100vw - 28px - 14px)/2),calc((100dvh - 330px)/2))}
+  .watch-arena{grid-template-columns:repeat(2,auto);grid-template-areas:"host guest" "middle middle";justify-content:center;gap:14px}
+  .watch-arena>.watch-side:first-child{grid-area:host}
+  .watch-arena>.watch-side:last-child{grid-area:guest}
+  .watch-middle{grid-area:middle;min-height:0;padding-top:0}
+}
