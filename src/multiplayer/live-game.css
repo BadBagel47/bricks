@@ -118,6 +118,7 @@
   .match-chip[class*=link-] .link-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .match-chip[class*=link-] i{width:10px;height:10px;border-radius:5px}
   .watch-count .watch-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .match-chip.watch-count{padding:0 7px;gap:3px}.match-chip.watch-count svg{width:14px;height:14px}
 }
 
 /* B-038: on tablets and wider screens the boards grow as far as the height allows (portrait
