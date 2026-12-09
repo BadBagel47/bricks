@@ -2,6 +2,17 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-055 | Bug | 2 Players result screen: the fixed Rematch / Main Menu bar covers the Battle or Score Duel top 3 list mid-row on phone and computer (design review 2026-12-09) | High | Proposed as run A | Standard |
+| B-056 | Bug | Viewer result: "Anna wins 0 – 0" shows the two game scores and reads like a series score; "Topped out" also shows on the winner's board (design review 2026-12-09) | Medium | Proposed as run A | Standard |
+| F-085 | Feature | One look per player everywhere: the result screen uses other tile colours (flat, untilted) than the lobby, match and viewer; the same tile and colour in lobby, match header, result and viewer (design review 2026-12-09) | Medium | Proposed as run A | Standard |
+| F-086 | Feature | Copy and terms the same everywhere: capitalisation (Main menu / Main Menu, Starting Level / Starting level, Hard Drop / Hard drop), one word per thing (Garbage sent / Rows sent, Game over / Topped out), the match hint about a menu that is not open shown only in the leave dialog (design review 2026-12-09) | Low | Proposed as run A | Standard |
+| F-087 | Feature | Large screens for players: on a computer or tv the 1 Player game and the 2 Players match are a phone column in a wide window (the viewer is larger than the players' own view); the board sized by the window's height, the opponent's board readable beside it, a scale step for tvs (design review 2026-12-09) | High | Proposed as run B | Strong |
+| F-088 | Feature | 2 Players lobby and start screen tidied: three blocks (players; mode, rules and level with labels; actions), head to head only after a first match, Copy Invite Link as the main button while alone, watch link and count on one row, no "Host a game" card around a single button, Join Game orange once six characters are typed (design review 2026-12-09) | Medium | Proposed as run C | Standard |
+| F-089 | Feature | 2 Players result screen tightened: names once, the deciding number large (survival time in Battle, score in Score Duel), the table folded into the player cards, one way out (design review 2026-12-09) | Medium | Proposed as run C | Standard |
+| F-090 | Feature | Design tokens: a type scale with secondary text at least 14 px (about 40 declarations are 11–13 px), a few radii and spacing steps, two button heights and three button kinds used by role (menu buttons 68/68/60 px today) (design review 2026-12-09) | Medium | Proposed as run D | Standard |
+| F-091 | Feature | Settings on a phone: about 3,700 px of scrolling; jump links or folded sections, Keyboard and Controller hidden until one is used, larger remove (×) and reset targets (20 px and 33 px today), the name saved without a big orange Save button, readable controller button names (design review 2026-12-09) | Medium | Proposed as run E | Standard |
+| F-092 | Feature | Game screen details: a pause button on computers too, "No controller detected" only when something changes, next pieces 2 and 3 drawn clearly at small sizes, the phone match board using the empty space above the controls, Level and Lines boxed, the garbage meter visible when empty, connection shown by more than a coloured dot (design review 2026-12-09) | Medium | Proposed as run F | Standard |
+| F-093 | Feature | Empty and short screens: High Scores without scores shown as an empty list frame, short screens centred like the menu, the back button and title in line with the content column on computers (design review 2026-12-09) | Low | Proposed as run G | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | F-007 | Feature | Move Bricks 2 Players from Firebase to the shared room server in BadBagel47/network-kit (umbrella for T-008, F-028, T-009) | Medium | Proposed 2026-11-18; owner: may come sooner than planned | Strong |
@@ -166,9 +177,20 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-12-03, after F-082)
+## Proposed runs (2026-12-09, design review)
 
-- **B – Prylen shows your Bricks games (F-083), design first**, priority Medium, Strong (F-082 is done). Plan and ADR for both repos before code: how Prylen gets a compact summary (match scoreboard C for 2 Players; Hold, next three and score for 1 Player) without holding a full game connection, and how Bricks knows which Prylen is yours. Questions: Q1 pairing: Prylen shows a short code that you enter once in Bricks Settings (rec), or Prylen follows a room code typed on its screen; Q2 send the Prylen part to the Prylen session when the Bricks side is ready (rec) or build it later.
+From a design review of every screen on phone and computer (own measurements plus an independent review by a second model). Suggested order A, C, B, D, E, F, G.
+
+- **A – Things that look broken, and one look per player**, priority High, no dependencies, Standard. B-055, B-056, F-085, F-086. Q1 the viewer's result shows the match count in the room ("1–0") with the points beneath (rec) or only the points, labelled.
+- **B – Large screens for players (F-087)**, priority High, Strong. Q1 a tv step chosen from the window size automatically (rec) or a "Large screen" setting.
+- **C – Lobby, start screen and result (F-088, F-089)**, priority Medium, after A, Standard. Q1 while alone in the lobby Copy Invite Link is the orange button (rec).
+- **D – Design tokens and buttons (F-090)**, priority Medium, Standard. Q1 the display font: today Space Grotesk is named but never loaded (the spec says system fonts), so headings look different per device; keep system fonts (rec) or ship one font file with the game.
+- **E – Settings on a phone (F-091)**, priority Medium, Standard. Q1 Keyboard and Controller hidden on touch devices until a key or controller is used (rec) or folded sections everywhere.
+- **F – Game screen details (F-092)**, priority Medium, Standard.
+- **G – Empty and short screens (F-093)**, priority Low, Standard.
+- Owner question outside the runs: should a new player start with Vivid or Tones instead of Retro (Retro makes the game blue, cyan and white while the logo has six colours)? Rec: keep Retro and decide after trying Vivid (F-027 is parked).
+
+B-054 and F-084 are done; B (F-083 Prylen, design first) from 2026-12-03 is still proposed: Q1 pairing with a code entered in Bricks Settings (rec), Q2 the Prylen part to the Prylen session when the Bricks side is ready (rec).
 
 Waiting: F-079 (Swipe as the default; owner "Vänta").
 
