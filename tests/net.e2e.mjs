@@ -171,7 +171,7 @@ test('Battle settles by survival; a lost connection pauses both games; leaving e
   await host.page.getByRole('radio', { name: /^Battle/ }).click()
   // F-082: a viewer joins from the watch link and sees the lobby; the players see one watching.
   const watch = await viewer(code)
-  await watch.page.getByRole('heading', { name: 'Battle · next match' }).waitFor({ timeout: 20000 })
+  await watch.page.getByRole('heading', { name: 'Next match: Battle' }).waitFor({ timeout: 20000 })
   assert.match(await watch.page.getByRole('group', { name: 'Players' }).textContent(), /Host One.*Guest Two/)
   await host.page.getByRole('status').filter({ hasText: '1 watching' }).waitFor({ timeout: 10000 })
   assert.equal(await watch.page.locator('.watch-qr svg').count(), 1, 'a QR code to watch on a phone')
@@ -187,6 +187,11 @@ test('Battle settles by survival; a lost connection pauses both games; leaving e
   await host.page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 20000 })
   await guest.page.getByRole('heading', { name: 'You win', exact: true }).waitFor({ timeout: 20000 })
   await watch.page.getByRole('heading', { name: 'Guest Two wins', exact: true }).waitFor({ timeout: 20000 })
+  // B-056: the win count of the matches watched, the deciding numbers, and Winner only on the winner's board.
+  assert.equal(await watch.page.getByLabel('Matches watched: Host One 0, Guest Two 1').count(), 1)
+  assert.match(await watch.page.locator('.watch-decided').textContent(), /^Survived \d:\d\d\.\d – \d:\d\d\.\d$/)
+  assert.equal(await watch.page.getByRole('region', { name: "Guest Two's game" }).getByText('Winner', { exact: true }).count(), 1)
+  assert.equal(await watch.page.getByRole('region', { name: "Host One's game" }).getByText('Game over', { exact: true }).count(), 1)
   assert.ok(await filledIn(watch.page, 'Guest Two') > 0, "the viewer sees the guest's board")
   assert.deepEqual(watch.errors, [])
   await watch.context.close()
@@ -195,7 +200,7 @@ test('Battle settles by survival; a lost connection pauses both games; leaving e
   await guest.page.getByRole('button', { name: 'Rematch', exact: true }).click()
   await startMatch(host, guest)
   await guest.page.keyboard.press('Escape')
-  await guest.page.getByRole('button', { name: 'Return to lobby', exact: true }).last().click()
+  await guest.page.getByRole('button', { name: 'Return to Lobby', exact: true }).last().click()
   await host.page.getByText('Your opponent left the match. No result is recorded.').waitFor({ timeout: 15000 })
   // B-028: the game that is left behind stops; the board no longer changes.
   const board = () => host.page.getByLabel('Your game', { exact: true }).locator('.playfield').innerHTML()

@@ -4,6 +4,7 @@ import { archiveOwner, battleHighscores, duelHighscores, headToHead, OWNER_STORA
 import type { MatchResult } from './results.ts'
 import './results.css'
 import { useChoiceKeys } from '../ui/choice-keys.ts'
+import { PlayerTile } from '../net/NetLobby.tsx'
 
 const OUTCOME_LABEL = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const
 
@@ -84,8 +85,9 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
       <p>{subtitle}</p>
     </header>
     <table className="result-players" aria-label="Final scores"><thead className="visually-hidden"><tr><th>Player</th><th>Score</th><th>Level and lines</th><th>Result</th></tr></thead>
-      <tbody>{result.players.map(p => <tr key={p.uid} className={p.uid === uid ? 'own' : 'other'}>
-        <td className="player"><span className="brand-tile" aria-hidden="true">{p.name.trim().charAt(0).toUpperCase() || '?'}</span><span className="pname">{p.name}</span></td>
+      {/* F-085: players are listed host first, so each keeps the tile colour of the lobby and the match. */}
+      <tbody>{result.players.map((p, index) => <tr key={p.uid} className={p.uid === uid ? 'own' : 'other'}>
+        <td className="player"><PlayerTile name={p.name} index={index} className="result-tile" /><span className="pname">{p.name}</span></td>
         <td className="score">{p.score.toLocaleString()}</td>
         <td className="meta">Level <b>{String(p.level).padStart(2, '0')}</b> · Lines <b>{p.lines}</b></td>
         <td className={`outcome ${p.outcome}`}>{p.outcome === 'win' ? 'Winner' : OUTCOME_LABEL[p.outcome]}</td>
@@ -100,10 +102,11 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
       <div className="row"><span className="pills">{record.recent.map((outcome, i) => <span key={i} className={`pill ${outcome}`} aria-label={OUTCOME_LABEL[outcome]}>{outcome === 'win' ? 'W' : outcome === 'loss' ? 'L' : 'D'}</span>)}</span><span className="muted">Last {record.recent.length} {record.recent.length === 1 ? 'match' : 'matches'}</span></div>
     </section>
     {saving && <p role="status">Saving results…</p>}
-    {saveError && <div role="alert" className="result-alert"><p>{saveError}</p><button className="secondary-card" onClick={onRetrySave}>Retry saving</button></div>}
+    {saveError && <div role="alert" className="result-alert"><p>{saveError}</p><button className="secondary-card" onClick={onRetrySave}>Retry Saving</button></div>}
+    {actionError && <p role="alert">{actionError}</p>}
+    {/* B-055: the buttons follow the match itself; the top 3 comes after them, so no fixed bar covers a row. */}
+    <div className="result-actions"><button className="button button-primary" data-choice data-choice-default disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" data-choice disabled={busy} onClick={onMenu}>Main Menu</button></div>
     <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />
     {connection && <p className="connection-line">{connection}</p>}
-    {actionError && <p role="alert">{actionError}</p>}
-    <div className="result-actions"><button className="button button-primary" data-choice data-choice-default disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" data-choice disabled={busy} onClick={onMenu}>Main Menu</button></div>
   </main>, document.body)
 }

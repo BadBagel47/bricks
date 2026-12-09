@@ -26,7 +26,7 @@ import type { KitRoom } from './kit.ts'
 import { clearNetCheckpoint, restoreBattle, restoreCatchUp, saveNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import { StartCountdown } from '../ui/StartCountdown.tsx'
-import { WatchersChip } from './NetLobby.tsx'
+import { PlayerTile, WatchersChip } from './NetLobby.tsx'
 import { presetRules } from '../play-rules.ts'
 import '../multiplayer/live-game.css'
 
@@ -361,9 +361,9 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
         <span className="match-chip match-room"><span className="room-label">Room </span><b>{round.code}</b></span>
       </header>
       <div className="score-row">
-        <div className="score-card own"><span>{round.ownName}</span><strong>{game.score.toLocaleString()}</strong></div>
+        <div className="score-card own"><span className="score-name"><PlayerTile name={round.ownName} index={round.host ? 0 : 1} className="score-tile" />{round.ownName}</span><strong>{game.score.toLocaleString()}</strong></div>
         <div className="score-diff"><span>Diff</span><strong aria-label="Score difference" className={difference > 0 ? 'ahead' : difference < 0 ? 'behind' : undefined}>{difference > 0 ? '+' : ''}{difference.toLocaleString()}</strong></div>
-        <div className="score-card"><span>{round.otherName}</span><strong>{opponent?.score.toLocaleString() ?? '0'}</strong></div>
+        <div className="score-card"><span className="score-name"><PlayerTile name={round.otherName} index={round.host ? 1 : 0} className="score-tile" />{round.otherName}</span><strong>{opponent?.score.toLocaleString() ?? '0'}</strong></div>
       </div>
       {paused && <p className="match-note" role="status">Match paused. Waiting for reconnection…</p>}
       <div className="duel-boards">
@@ -390,12 +390,13 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       {battleGame && <p className="battle-stats visually-hidden" aria-label="Battle attacks">Pending: {battleGame.pending} · Sent: {sentRows} · Applied: {battleGame.applied} · Cancelled: {battleGame.cancelled}</p>}
       {!abandoned && status && <section className="duel-status" aria-label={battle ? 'Battle status' : 'Score Duel status'} role="status"><p>{status}</p></section>}
       {!finished && !abandoned && !(controller && personal.hideTouchControlsWhenController) && <TouchControls method={personal.mobileControlMethod} buttonSize={56} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={!finished && !confirm && !paused && countdown === 0} apply={apply} />}
-      <p className="control-hint">Esc / {bindings.pause.replace('Key', '')}: leave match · Multiplayer keeps running while this menu is open.</p>
+      {/* F-086: that the match keeps running is said in the leave dialog itself. */}
+      <p className="control-hint">Esc / {bindings.pause.replace('Key', '')}: leave match</p>
       <p className="visually-hidden" role="status">{announcement}</p>
       {abandoned && <p role="alert">{abandoned}</p>}
       {countdown > 0 && !abandoned && <StartCountdown seconds={countdown} />}
-      {(finished || abandoned) && <button className="back-button" onClick={() => { if (abandoned) leave(); else setConfirm(true) }}>Return to lobby</button>}
+      {(finished || abandoned) && <button className="back-button" onClick={() => { if (abandoned) leave(); else setConfirm(true) }}>Return to Lobby</button>}
     </main>
-    {confirm && <div className="game-overlay" style={{ zIndex: 21 }}><div className="overlay-card" role="dialog" aria-modal="true" aria-labelledby="leave-match-title" ref={dialog}><h1 id="leave-match-title">Leave match?</h1><p>{paused ? 'The match is paused. Returning to the lobby ends this match for both players.' : 'The match keeps running. Returning to the lobby ends this match for both players.'}</p><button className="button button-primary" onClick={() => { setConfirm(false); held.current.clear() }}>{finished ? 'Keep watching' : paused ? 'Keep waiting' : 'Keep playing'}</button><button className="overlay-link" onClick={leave}>Return to lobby</button></div></div>}
+    {confirm && <div className="game-overlay" style={{ zIndex: 21 }}><div className="overlay-card" role="dialog" aria-modal="true" aria-labelledby="leave-match-title" ref={dialog}><h1 id="leave-match-title">Leave match?</h1><p>{paused ? 'The match is paused. Returning to the lobby ends this match for both players.' : 'The match keeps running. Returning to the lobby ends this match for both players.'}</p><button className="button button-primary" onClick={() => { setConfirm(false); held.current.clear() }}>{finished ? 'Keep Watching' : paused ? 'Keep Waiting' : 'Keep Playing'}</button><button className="overlay-link" onClick={leave}>Return to Lobby</button></div></div>}
   </>, document.body)
 }

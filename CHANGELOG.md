@@ -6,6 +6,13 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-09, design review run A, branch `design-review`)
+- B-055: on the 2 Players result the Rematch and Main Menu buttons come right after the match, so they no longer cover the top 3.
+- B-056: the viewer's result shows how many matches each player has won while watching, the survival times (Battle) or points (Score Duel), and Winner only on the winner's board.
+- F-085: each player keeps one tilted tile colour in the lobby, the match, the result and the viewer.
+- F-086: buttons in title case and labels in sentence case everywhere; one word per thing (Rows sent, Game over).
+- New players start with the Vivid block colours; a saved choice is kept.
+
 ### Added (2026-12-03, F-082)
 - F-082: watch a 2 Players match without playing, on a computer, tv or phone: both boards with the score, lines, garbage sent and level between them, and the winner at the end. Open it with Copy Watch Link in the lobby, the QR code on the viewer's screen, or Watch Game with the room code. Up to four can watch; the players see how many.
 

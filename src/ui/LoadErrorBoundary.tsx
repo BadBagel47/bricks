@@ -11,8 +11,8 @@ export class LoadErrorBoundary extends Component<{ children: ReactNode; onBack: 
       <section className="overlay-card" role="alert">
         <h1>Could not load 2 Players</h1>
         <p>Check the connection and try again.</p>
-        <button className="button button-primary" type="button" onClick={() => location.reload()}>Try again</button>
-        <button className="overlay-link" type="button" onClick={() => { this.setState({ failed: false }); this.props.onBack() }}>Main menu</button>
+        <button className="button button-primary" type="button" onClick={() => location.reload()}>Try Again</button>
+        <button className="overlay-link" type="button" onClick={() => { this.setState({ failed: false }); this.props.onBack() }}>Main Menu</button>
       </section>
     </main>
   }

@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { Playfield } from '../ui/GameViews.tsx'
 import { StartCountdown } from '../ui/StartCountdown.tsx'
 import type { BlockColors } from '../ui/level-palettes.ts'
@@ -10,9 +9,10 @@ import type { KitPlayer, KitRoom, KitRoomState } from './kit.ts'
 import { watchLink } from './links.ts'
 import { parseMessage, parseRoomData } from './protocol.ts'
 import type { NetMode, ReadyMessage } from './protocol.ts'
-import { PlayerCard, WaitingCard, WatchersChip } from './NetLobby.tsx'
+import { PlayerCard, PlayerTile, WaitingCard, WatchersChip } from './NetLobby.tsx'
 import { tileColor } from './tile-color.ts'
 import { readyFor, share, WatchRound } from './watch-state.ts'
+import { survivalTime } from '../multiplayer/ResultViews.tsx'
 import type { WatchedPlayer, WatchOutcome } from './watch-state.ts'
 import '../multiplayer/live-game.css'
 import './watch.css'
@@ -29,18 +29,14 @@ function message(reason: unknown, fallback: string) {
   return typeof text === 'string' && text.trim() ? text : fallback
 }
 
-function Tile({ name, index }: { name: string; index: number }) {
-  return <span className="lobby-tile watch-tile" aria-hidden="true" style={{ background: tileColor(name, index), '--tilt': index ? '4deg' : '-4deg' } as CSSProperties}>{[...name.trim()][0]?.toUpperCase() ?? '?'}</span>
-}
-
-function Side({ person, index, watched, level, colors, note }: { person: KitPlayer | null; index: number; watched: WatchedPlayer; level: number; colors: BlockColors; note: string }) {
+function Side({ person, index, watched, level, colors, note }: { person: KitPlayer | null; index: number; watched: WatchedPlayer; level: number; colors: BlockColors; note: { text: string; kind: string } | null }) {
   const name = person?.name ?? (index ? 'Guest' : 'Host')
   const board = watched.board
   return <section className="watch-side" aria-label={`${name}'s game`}>
-    <header className="watch-name"><Tile name={name} index={index} /><strong>{name}</strong><b aria-label={`${name}'s score`}>{(board?.score ?? 0).toLocaleString()}</b></header>
+    <header className="watch-name"><PlayerTile name={name} index={index} className="watch-tile" /><strong>{name}</strong><b aria-label={`${name}'s score`}>{(board?.score ?? 0).toLocaleString()}</b></header>
     <div className="watch-board">
       <Playfield game={{ board: decodeBoard(board?.board ?? '0'.repeat(200)), active: null, level: board?.level ?? level }} colors={colors} swipeMode={false} onSwipe={() => {}} />
-      {note && <p className="watch-board-note">{note}</p>}
+      {note && <p className={`watch-board-note ${note.kind}`}>{note.text}</p>}
     </div>
   </section>
 }
@@ -61,6 +57,8 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
   const [readies, setReadies] = useState<Record<string, ReadyMessage>>({})
   const [now, setNow] = useState(0)
   const [rounds] = useState(() => new Map<number, WatchRound>())
+  // B-056: matches this viewer has seen settled, per round, for the win count on the result.
+  const [settled, setSettled] = useState<Record<number, WatchOutcome>>({})
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -125,6 +123,10 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
   const watched = rounds.get(roundNumber) ?? null
   const outcome: WatchOutcome | null = inMatch && watched ? watched.outcome(host?.id ?? null, guest?.id ?? null, settings.mode) : null
   const watchers = watcherCount(state?.players)
+  useEffect(() => {
+    if (outcome && outcome.kind !== 'abandoned' && !settled[roundNumber]) setSettled(value => ({ ...value, [roundNumber]: outcome }))
+  }, [outcome, roundNumber, settled])
+  const wins = (id: string | undefined) => Object.values(settled).filter(value => value.kind === 'win' && value.winner === id).length
   const battle = settings.mode === 'battle'
   // Until the room's clock has been read (`now` is 0) there is no countdown to show.
   const countdown = inMatch && startsAt !== null && now > 0 ? Math.min(10, Math.max(0, Math.ceil((startsAt - now) / 1000))) : 0
@@ -155,7 +157,7 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
     return <main className="watch">
       {bar}
       <section className="watch-lobby">
-        <h1 ref={heading} tabIndex={-1}>{MODE_LABEL[settings.mode]} · next match</h1>
+        <h1 ref={heading} tabIndex={-1}>Next match: {MODE_LABEL[settings.mode]}</h1>
         <p role="status" className="watch-hint">{hint}</p>
         <div className="lobby-versus watch-versus" role="group" aria-label="Players">
           {host ? <PlayerCard name={host.name} role="Host" state={host.status !== 'online' ? 'offline' : hostReady ? 'ready' : 'not-ready'} me={false} index={0} /> : <WaitingCard />}
@@ -172,9 +174,20 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
 
   const hostWatch = watched?.player(host?.id) ?? { board: null, attacks: 0, finish: null, quit: false }
   const guestWatch = watched?.player(guest?.id) ?? { board: null, attacks: 0, finish: null, quit: false }
-  const note = (person: KitPlayer | null, value: WatchedPlayer) => !person || person.status !== 'online' ? 'Disconnected' : value.board?.status === 'gameOver' ? 'Topped out' : ''
-  const level = settings.startLevel
   const winner = outcome?.kind === 'win' ? (outcome.winner === host?.id ? host : guest) : null
+  // B-056: once the match is settled only the loser's board says Game over; the winner's says Winner.
+  const note = (person: KitPlayer | null, value: WatchedPlayer): { text: string; kind: string } | null => {
+    if (outcome?.kind === 'win') return person && person.id === outcome.winner ? { text: 'Winner', kind: 'win' } : { text: 'Game over', kind: 'loss' }
+    if (outcome?.kind === 'draw') return { text: 'Draw', kind: 'draw' }
+    if (value.quit) return { text: 'Left the match', kind: 'loss' }
+    if (!person || person.status !== 'online') return { text: 'Disconnected', kind: 'wait' }
+    return value.board?.status === 'gameOver' ? { text: 'Game over', kind: 'loss' } : null
+  }
+  const level = settings.startLevel
+  // Battle is decided by survival, Score Duel by points; the result shows the deciding numbers.
+  const decided = battle
+    ? hostWatch.finish && guestWatch.finish ? `Survived ${survivalTime(hostWatch.finish.frame)} – ${survivalTime(guestWatch.finish.frame)}` : ''
+    : `Points ${(hostWatch.board?.score ?? 0).toLocaleString()} – ${(guestWatch.board?.score ?? 0).toLocaleString()}`
   return <main className="watch">
     {bar}
     <h1 ref={heading} tabIndex={-1} className="visually-hidden">Watching {host?.name ?? 'Host'} and {guest?.name ?? 'Guest'}</h1>
@@ -184,12 +197,16 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
         {outcome ? <div className="watch-result" role="status">
           {outcome.kind === 'win' && <svg className="watch-crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 15L1 4l6 4 5-7 5 7 6-4-1 11z" /></svg>}
           <h2>{outcome.kind === 'win' ? `${winner?.name ?? 'Player'} wins` : outcome.kind === 'draw' ? 'Draw' : 'Match ended early'}</h2>
-          {outcome.kind !== 'abandoned' && <p>{(hostWatch.board?.score ?? 0).toLocaleString()} – {(guestWatch.board?.score ?? 0).toLocaleString()}</p>}
+          {outcome.kind !== 'abandoned' && <>
+            <p className="watch-series" aria-label={`Matches watched: ${host?.name ?? 'Host'} ${wins(host?.id)}, ${guest?.name ?? 'Guest'} ${wins(guest?.id)}`}><span>{host?.name ?? 'Host'}</span><b>{wins(host?.id)}–{wins(guest?.id)}</b><span>{guest?.name ?? 'Guest'}</span></p>
+            <p className="watch-series-label">Matches watched</p>
+            {decided && <p className="watch-decided">{decided}</p>}
+          </>}
           <p className="watch-hint">Waiting for the next match</p>
         </div> : <>
           <Compare label="Score" host={hostWatch.board?.score ?? 0} guest={guestWatch.board?.score ?? 0} hostColor={hostColor} guestColor={guestColor} />
           <Compare label="Lines" host={hostWatch.board?.lines ?? 0} guest={guestWatch.board?.lines ?? 0} hostColor={hostColor} guestColor={guestColor} />
-          {battle && <Compare label="Garbage sent" host={hostWatch.attacks} guest={guestWatch.attacks} hostColor={hostColor} guestColor={guestColor} />}
+          {battle && <Compare label="Rows sent" host={hostWatch.attacks} guest={guestWatch.attacks} hostColor={hostColor} guestColor={guestColor} />}
           <Compare label="Level" host={hostWatch.board?.level ?? level} guest={guestWatch.board?.level ?? level} hostColor={hostColor} guestColor={guestColor} />
         </>}
       </section>

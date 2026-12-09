@@ -16,6 +16,7 @@
 .watch-board{position:relative}
 .watch .watch-board .playfield{width:var(--wb);height:auto;aspect-ratio:1/2}
 .watch-board-note{position:absolute;inset:auto 8px 45% 8px;margin:0;padding:8px 10px;border-radius:12px;background:#0E1120E6;border:1px solid var(--line);text-align:center;font:700 clamp(15px,1.6vw,22px) var(--display)}
+.watch-board-note.win{color:var(--ok);border-color:var(--ok)}.watch-board-note.wait{color:var(--accent)}
 .watch-middle{display:grid;align-content:center;gap:clamp(16px,3.5vh,36px);min-height:calc(var(--wb) * 2);padding-top:54px}
 .watch-row{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:6px 12px}
 .watch-row-label{grid-column:1/-1;justify-self:center;color:var(--muted);font-size:clamp(13px,1.2vw,18px);font-weight:600}
@@ -28,6 +29,12 @@
 .watch-result p{margin:0;font:700 clamp(20px,2.4vw,36px) var(--display);font-variant-numeric:tabular-nums}
 .watch-result .watch-hint{font:500 clamp(14px,1.3vw,20px) var(--body,inherit);color:var(--muted)}
 .watch-crown{width:clamp(64px,7vw,120px);fill:var(--accent)}
+/* B-056: matches won while watching, big; the deciding numbers of this match below. */
+.watch-series{display:flex;align-items:baseline;justify-content:center;gap:clamp(10px,1.4vw,20px);margin:4px 0 0}
+.watch-result .watch-series span{font:600 clamp(16px,1.6vw,24px) var(--display);color:var(--soft)}
+.watch-result .watch-series b{font:700 clamp(34px,4vw,64px)/1 var(--display);font-variant-numeric:tabular-nums}
+.watch-result .watch-series-label{margin-top:-4px;font:600 clamp(13px,1.1vw,16px) var(--display);color:var(--muted)}
+.watch-result .watch-decided{font:600 clamp(16px,1.6vw,24px) var(--display);color:var(--soft)}
 .watch-hint{margin:0;color:var(--muted)}
 .watch-message,.watch-lobby{width:100%;max-width:760px;margin:0 auto;display:grid;justify-items:center;gap:14px;text-align:center}
 .watch-message h1,.watch-lobby h1{margin:clamp(8px,4vh,40px) 0 0;font:700 clamp(26px,3.4vw,48px)/1.1 var(--display);text-wrap:balance}

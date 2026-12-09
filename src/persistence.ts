@@ -69,7 +69,8 @@ export interface HighscoreResult {
 export const DEFAULT_PERSONAL_SETTINGS: PersonalSettings = {
   version: 1, hardDropEnabled: true, dropMode: 'both', musicEnabled: true, musicVolume: 70, effectsEnabled: true, effectsVolume: 70,
   mobileControlMethod: 'dpad', touchButtonSize: 56, leftHandedControls: false, rotateButtons: 'two', holdPlacement: 'top', holdPlacementVersion: 2, repeatDelay: 'normal', repeatSpeed: 'normal', customLayout: null, hideTouchControlsWhenController: true,
-  blockColors: 'level',
+  // Owner, 2026-12-09: new players start with Vivid; a saved choice (Retro included) is kept.
+  blockColors: 'classic',
   soundSet: 'original',
 }
 export const DEFAULT_SINGLE_PLAYER_SETTINGS: SinglePlayerSettings = { version: 1, startLevel: 0, rules: DEFAULT_RULES_CHOICE }
@@ -105,7 +106,7 @@ export function parsePersonalSettings(raw: string | null): PersonalSettings {
     repeatSpeed: value?.repeatSpeed === 'slow' || value?.repeatSpeed === 'fast' ? value.repeatSpeed : 'normal',
     customLayout: parseCustomLayout(value?.customLayout),
     hideTouchControlsWhenController: typeof value?.hideTouchControlsWhenController === 'boolean' ? value.hideTouchControlsWhenController : true,
-    blockColors: value?.blockColors === 'classic' || value?.blockColors === 'tones' ? value.blockColors : 'level',
+    blockColors: value?.blockColors === 'level' || value?.blockColors === 'classic' || value?.blockColors === 'tones' ? value.blockColors : DEFAULT_PERSONAL_SETTINGS.blockColors,
     soundSet: SOUND_SET_NAMES.find(name => name === value?.soundSet) ?? 'original',
   }
 }

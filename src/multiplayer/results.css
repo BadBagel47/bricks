@@ -15,8 +15,7 @@
 .result-players tr.own{order:-1;border-color:var(--accent)}
 .result-players td{display:block;padding:0;text-align:center;min-width:0;max-width:100%}
 .result-players .player{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600;font-size:15px;overflow-wrap:anywhere}
-.result-players .player .brand-tile{--tile:36px;transform:none}
-.result-players tr.own .brand-tile{background:#F5C443}.result-players tr.other .brand-tile{background:#A98BF5}
+.result-players .result-tile{width:44px;height:44px;border-radius:10px;font-size:24px}
 .result-players tr.own .pname::after{content:' (you)';color:var(--muted);font-weight:500}
 .result-players .score{font:700 28px var(--display);font-variant-numeric:tabular-nums}
 .result-players tr.own .score{color:var(--accent)}
@@ -40,7 +39,7 @@
 .pill.win{background:#173326;color:var(--ok)}.pill.loss{background:#2A1719;color:#FF9A97}.pill.draw{background:#262C47;color:var(--soft)}
 .result-section-title{margin:4px 0 8px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:inherit}
 .result-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#FF9A97}.result-alert p{margin:0}
-.result-actions{position:sticky;bottom:-22px;display:grid;grid-template-columns:1fr;gap:8px;margin:auto 0 -22px;padding:12px 0 22px;background:linear-gradient(transparent,var(--bg) 18px)}
+.result-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:2px 0 6px}
 .result-actions .button{width:100%;min-height:56px}
 .result-actions .secondary-card{min-height:48px}
 .ranking-note{font-size:12px;color:var(--muted);line-height:1.5}

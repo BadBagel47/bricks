@@ -551,7 +551,7 @@ function App() {
         {/* B-042: not a login field, so password managers leave it alone. */}
         <input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" id="settings-player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
         <span className="field-hint">2–16 characters</span>
-        <button className="button button-primary" type="submit">Save name</button>
+        <button className="button button-primary" type="submit">Save Name</button>
       </form>
       <h2 className="settings-heading">1 Player</h2>
       <span className="setting-label">Rules</span>
@@ -560,7 +560,7 @@ function App() {
         ? <div className="settings-appear"><div className="setting-group">{RULE_KEYS.map((key) => <label className="toggle-row" key={key}><span>{RULE_LABELS[key]}</span><input checked={singlePlayer.rules.custom[key]} onChange={(event) => saveSinglePlayer({ ...singlePlayer, rules: { preset: 'custom', custom: { ...singlePlayer.rules.custom, [key]: event.target.checked } } })} type="checkbox" /></label>)}</div></div>
         : <span className="field-hint rules-summary" key={singlePlayer.rules.preset}>{singlePlayer.rules.preset === 'modern' ? '7-bag, wall kicks, lock delay, 3 next pieces, hold, ghost piece and pieces above the board.' : 'As the original NES game.'}</span>}
       <div className="setting-group">
-        <Stepper label="Starting Level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
+        <Stepper label="Starting level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
       </div>
       <h2 className="settings-heading">Display</h2>
       <span className="setting-label">Block colors</span>
@@ -594,7 +594,7 @@ function App() {
           <Segmented label="Hold button" value={personal.holdPlacement} options={[{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }]} onChange={(holdPlacement) => savePersonal({ ...personal, holdPlacement })} />
         </div>}
         <TouchPreview rotateButtons={personal.rotateButtons} dropMode={personal.dropMode} leftHanded={personal.leftHandedControls} holdEnabled={playRules(singlePlayer.rules).hold} holdPlacement={personal.holdPlacement} />
-        <button className="back-button layout-edit-button" type="button" onClick={() => setView('layout')}>Edit layout</button>
+        <button className="back-button layout-edit-button" type="button" onClick={() => setView('layout')}>Edit Layout</button>
       </div>}
       <div className="setting-group">
       <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
@@ -604,7 +604,7 @@ function App() {
       {/* F-069: controls for every device (touch, keyboard and controller). */}
       <h2 className="settings-heading">Controls</h2>
       <span className="setting-label">Drop</span>
-      <Segmented label="Drop" value={personal.dropMode} options={[{ value: 'drop', label: 'Drop' }, { value: 'hard', label: 'Hard Drop' }, { value: 'both', label: 'Both' }]} onChange={(dropMode) => savePersonal({ ...personal, dropMode, hardDropEnabled: hardDropAllowed(dropMode) })} />
+      <Segmented label="Drop" value={personal.dropMode} options={[{ value: 'drop', label: 'Drop' }, { value: 'hard', label: 'Hard drop' }, { value: 'both', label: 'Both' }]} onChange={(dropMode) => savePersonal({ ...personal, dropMode, hardDropEnabled: hardDropAllowed(dropMode) })} />
       <span className="setting-label">Repeat delay</span>
       <Segmented label="Repeat delay" value={personal.repeatDelay} options={[{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }, { value: 'long', label: 'Long' }]} onChange={(repeatDelay) => savePersonal({ ...personal, repeatDelay })} />
       <span className="setting-label">Repeat speed</span>
@@ -623,7 +623,7 @@ function App() {
       </div>)}</div>
       {captureError && <p className="notice" role="status" key={captureError}>{captureError}</p>}
       {capture && <button className="back-button cancel-capture" onClick={() => { setCapture(null); setCaptureError('') }}>Cancel</button>}
-      <button className="reset-button" onClick={resetKeyboardBindings}>Reset keyboard controls</button>
+      <button className="reset-button" onClick={resetKeyboardBindings}>Reset Keyboard Controls</button>
       <h2 className="settings-heading">Controller</h2>
       <p className="controller-status">{controllerStatus}</p>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
@@ -632,7 +632,7 @@ function App() {
       </div>)}</div>
       {gamepadCaptureError && <p className="notice" role="status" key={gamepadCaptureError}>{gamepadCaptureError}</p>}
       {gamepadCapture && <button className="back-button cancel-capture" onClick={() => { setGamepadCapture(null); setGamepadCaptureError('') }}>Cancel</button>}
-      <button className="reset-button" onClick={resetGamepadBindings}>Reset controller controls</button>
+      <button className="reset-button" onClick={resetGamepadBindings}>Reset Controller Controls</button>
       <h2 className="settings-heading">Connection</h2>
       <ConnectionComparison />
       <h2 className="settings-heading">Privacy</h2>
@@ -694,7 +694,7 @@ function App() {
         <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
         <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
       </div>
-      <div className="pause-actions"><button className="secondary-card" data-choice onClick={() => beginGame()}>Restart</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main menu</button></div>
+      <div className="pause-actions"><button className="secondary-card" data-choice onClick={() => beginGame()}>Restart</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setView('menu') }}>Main Menu</button></div>
       {/* F-066: Resume at the bottom, highlighted when the dialog opens. */}
       <button className="button button-primary" autoFocus data-choice data-choice-default onClick={() => apply('resume')}>Resume</button>
     </section></div>, document.body)}

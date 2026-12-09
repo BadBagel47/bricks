@@ -8,10 +8,15 @@ import { tileColor } from './tile-color.ts'
 
 const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? '?'
 
+/** F-085: a player's tilted letter tile in their own colour, the same in the lobby, the match, the result and the viewer. */
+export function PlayerTile({ name, index, className = '' }: { name: string; index: number; className?: string }) {
+  return <span className={`lobby-tile${className ? ` ${className}` : ''}`} aria-hidden="true" style={{ background: tileColor(name, index), '--tilt': index ? '4deg' : '-4deg' } as CSSProperties}>{initial(name)}</span>
+}
+
 export type CardState = 'ready' | 'not-ready' | 'offline'
 export function PlayerCard({ name, role, state, me, index }: { name: string; role: 'Host' | 'Guest'; state: CardState; me: boolean; index: number }) {
   return <div className={`lobby-card${me ? ' me' : ''}`}>
-    <span className="lobby-tile" aria-hidden="true" style={{ background: tileColor(name, index), '--tilt': index ? '4deg' : '-4deg' } as CSSProperties}>{initial(name)}</span>
+    <PlayerTile name={name} index={index} />
     <strong className="lobby-name">{name}{me && <span className="visually-hidden"> (you)</span>}</strong>
     <span className="lobby-role">{role}</span>
     <span className={`lobby-state ${state}`}>{state === 'ready' && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}{state === 'ready' ? 'Ready' : state === 'offline' ? 'Disconnected' : 'Not ready'}</span>
