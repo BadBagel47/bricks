@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-057 | Bug | Swipe: right after a swipe-up hard drop, a quick sideways drag on the next piece sometimes does not move it, and releasing hard drops it (owner, 2026-12-10). Reproduced with `SwipeTracker`: when the first ~20 px of the drag go more up than sideways (a thumb's arc), the swipe locks to 'up', which ignores sideways travel and hard drops at release. Fix: an upward start does nothing until release, so let it turn into a sideways swipe once sideways travel dominates; hard drop on release only when the swipe is mostly upward | High | Proposed as run H | Standard |
 | B-055 | Bug | 2 Players result screen: the fixed Rematch / Main Menu bar covers the Battle or Score Duel top 3 list mid-row on phone and computer (design review 2026-12-09) | High | Done in branch `design-review` (2026-12-09, "Kör a rek"): the Rematch and Main Menu buttons follow the match (after head to head) in the normal flow; the top 3 and the connection line come after them, so nothing covers a row | Standard |
 | B-056 | Bug | Viewer result: "Anna wins 0 – 0" shows the two game scores and reads like a series score; "Topped out" also shows on the winner's board (design review 2026-12-09) | Medium | Done in branch `design-review` (2026-12-09, Q1 rec): the viewer's result shows the matches it has watched in the room as a big count ("0–1", labelled Matches watched) and the deciding numbers beneath (survival times in Battle, points in Score Duel); only the loser's board says Game over, the winner's says Winner | Standard |
 | F-085 | Feature | One look per player everywhere: the result screen uses other tile colours (flat, untilted) than the lobby, match and viewer; the same tile and colour in lobby, match header, result and viewer (design review 2026-12-09) | Medium | Done in branch `design-review` (2026-12-09): one tilted tile in the player's own colour in the lobby, the match header, the result and the viewer (`PlayerTile`) | Standard |
@@ -181,6 +182,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 From a design review of every screen on phone and computer (own measurements plus an independent review by a second model). Suggested order A, C, B, D, E, F, G.
 
+- **H – Swipe turning sideways after an upward start (B-057)**, priority High, no dependencies, Standard. Q1 the fix goes into the branch `design-review` with the design work (rec, as the owner asked for upcoming changes) or straight to `main` so it goes live now.
 - A (B-055, B-056, F-085, F-086) done in branch `design-review` on 2026-12-09, with Vivid as the default block colours; not yet on `main`.
 - **B – Large screens for players (F-087)**, priority High, Strong. Q1 a tv step chosen from the window size automatically (rec) or a "Large screen" setting.
 - **C – Lobby, start screen and result (F-088, F-089)**, priority Medium, after A, Standard. Q1 while alone in the lobby Copy Invite Link is the orange button (rec).
