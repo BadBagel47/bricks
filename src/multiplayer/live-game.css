@@ -144,3 +144,21 @@
 @media(min-width:901px) and (min-height:501px) and (hover:none) and (pointer:coarse){
   .multiplayer-game:has(.touch-controls:not(.touch-split)){--chrome:314px}
 }
+
+/* F-087 (run B): the match on computers and tvs: the own board fills the height, the opponent's board
+   is about two thirds as wide beside it (readable, not a thumbnail), and the bar, names and scores
+   grow with the window. Touch tablets keep their layout. */
+@media (min-width:1100px) and (min-height:700px) and (hover:hover){
+  .multiplayer-game{--board:min(calc((100dvh - var(--chrome))/2),560px);--side:calc(var(--board) * .62);padding-inline:max(14px,calc((100vw - 1400px)/2))}
+  .match-bar{min-height:clamp(44px,3vw,60px)}
+  .match-chip{height:clamp(32px,2.2vw,44px);font-size:clamp(14px,.95vw,18px);padding:0 clamp(12px,.9vw,18px)}
+  .score-card{padding:clamp(6px,.6vw,12px) clamp(12px,1vw,20px)}
+  .score-card span{font-size:clamp(14px,1vw,20px)}
+  .score-card strong{font-size:clamp(22px,1.9vw,38px)}
+  .score-card .score-tile{width:clamp(20px,1.4vw,28px);height:clamp(20px,1.4vw,28px);font-size:clamp(12px,.85vw,16px)}
+  .score-diff strong{font-size:clamp(18px,1.4vw,28px)}
+  .live-previews .piece-preview{width:clamp(54px,4vw,96px)}
+  .live-previews .next-queue .piece-preview{width:clamp(40px,2.8vw,64px)}
+  .side-stats{font-size:clamp(12px,.85vw,16px)}.side-stats dd{font-size:clamp(14px,1vw,20px)}
+  .multiplayer-game>.control-hint{font-size:clamp(14px,.9vw,18px)}
+}

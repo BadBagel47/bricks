@@ -878,3 +878,18 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 .touch-preview.left-handed .touch-pad:not(.single):has(>.touch-hold)>:nth-child(1){grid-column:1/3}
 /* F-088 Q1: while alone, Copy Invite Link is the orange button on its own row. */
 .room-copy>.room-invite{grid-column:1/-1;flex-basis:100%;max-width:none}
+
+/* F-087 (run B): on computers and tvs (a mouse, at least 1100 × 700) the board fills the height
+   instead of stopping at 320 px, the side columns grow with the window, and text grows on large
+   screens (1600 px and wider), so the game is readable from a distance. Touch tablets keep their layout. */
+@media (min-width:1100px) and (min-height:700px) and (hover:hover){
+  .shell.game-shell{--board:min(calc((100dvh - 190px)/2),560px);--side-w:clamp(190px,16vw,320px);width:100%;max-width:none}
+  .game-layout{grid-template-columns:var(--side-w) auto var(--side-w);gap:clamp(40px,3vw,64px)}
+  .game-layout>.game-side{width:var(--side-w);max-width:none}
+  .game-topbar{width:calc(var(--side-w) * 2 + clamp(40px,3vw,64px) * 2 + var(--board))}
+  .game-stats>div{padding:clamp(10px,1vw,18px) clamp(14px,1.2vw,22px)}
+  .game-stats span,.next-box>span,.hold-box>span:first-child{font-size:clamp(12px,.85vw,17px)}
+  .game-stats strong{font-size:clamp(26px,2vw,44px)}
+  .game-side .piece-preview,.game-side .empty-hold{width:clamp(96px,7vw,150px)}
+  .game-shell>.control-hint{font-size:clamp(14px,.9vw,18px)}
+}
