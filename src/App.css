@@ -35,14 +35,14 @@ h2{font-family:var(--display)}
 /* Forms and buttons */
 .name-form{display:flex;flex-direction:column;margin-top:28px;gap:10px}
 .name-form label{font-size:15px;font-weight:600;color:var(--soft)}
-.name-form input,.invite-field input{height:54px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:0 16px;font-size:16px}
+.name-form input,.invite-field input{height:54px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--text);padding:0 16px;font-size:16px}
 .name-form input::placeholder{color:#6E779A}
 .field-hint{color:var(--muted);font-size:14px}
-.button{min-height:54px;border:0;border-radius:16px;cursor:pointer;font-weight:700;font-size:17px}
+.button{min-height:var(--btn-lg);border:0;border-radius:16px;cursor:pointer;font-weight:700;font-size:17px}
 .button-primary{margin-top:12px;background:var(--accent);color:var(--accent-ink);padding:0 22px;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
 @media(hover:hover){.button-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}}
 .topbar{min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.settings-button,.back-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);color:var(--soft);cursor:pointer;font-size:15px;font-weight:600}
+.settings-button,.back-button{min-height:var(--btn);display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:var(--r-md);padding:0 14px;background:var(--panel);color:var(--soft);cursor:pointer;font-size:15px;font-weight:600}
 .settings-button svg{width:20px;height:20px}
 @media(hover:hover){.settings-button:hover,.back-button:hover{border-color:var(--accent);color:var(--text)}}
 .player-name{color:var(--muted);font-size:15px}
@@ -58,12 +58,12 @@ button:disabled{cursor:default;opacity:.5}
 button.mode-card{cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
 @media(hover:hover){button.mode-card:not(:disabled):hover{border-color:var(--accent);transform:translateY(-1px)}}
 .mode-copy{display:flex;flex-direction:column;align-items:center;gap:2px}
-.mode-copy small{font-size:13px;font-weight:500;color:var(--muted)}
+.mode-copy small{font-size:var(--text-sm);font-weight:500;color:var(--muted)}
 button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .mode-card.single-player{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
 @media(hover:hover){.mode-card.single-player:hover{background:var(--accent-hover)}}
 .mode-copy strong{font-size:17px;font-weight:700}
-.secondary-card{min-height:56px;display:flex;justify-content:center;align-items:center;padding:0 18px;border:1px solid var(--line);border-radius:16px;color:var(--text);background:var(--panel);font-size:16px;font-weight:600;cursor:pointer}
+.secondary-card{min-height:var(--btn-lg);display:flex;justify-content:center;align-items:center;padding:0 18px;border:1px solid var(--line);border-radius:16px;color:var(--text);background:var(--panel);font-size:16px;font-weight:600;cursor:pointer}
 @media(hover:hover){.secondary-card:hover{background:var(--panel-3)}}
 .notice{color:var(--accent);font-size:15px;line-height:1.5}
 .menu-notice{margin:4px 2px 0}
@@ -73,14 +73,14 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .settings-heading{margin:36px 0 10px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-family:inherit}
 .toggle-row,.setting-select-row{min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 16px;margin-top:-1px;background:var(--panel);border:1px solid var(--line-soft);color:var(--text);font-size:16px}
 .toggle-row input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:#343B5C;cursor:pointer;transition:background .15s}
-.toggle-row input[type=checkbox]::before{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:var(--soft);transition:left .15s,background .15s}
+.toggle-row input[type=checkbox]::before{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:var(--r-md);background:var(--soft);transition:left .15s,background .15s}
 .toggle-row input[type=checkbox]:checked{background:var(--accent)}
 .toggle-row input[type=checkbox]:checked::before{left:24px;background:var(--accent-ink)}
-.setting-select-row select{max-width:200px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text)}
-.binding-list{border:1px solid var(--line-soft);border-radius:14px;background:var(--panel);overflow:hidden}
+.setting-select-row select{max-width:200px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--text)}
+.binding-list{border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel);overflow:hidden}
 .binding-row{min-height:50px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #222842;font-size:15px}
 .binding-row:last-child{border-bottom:0}
-.key-button{min-width:56px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--accent);font:600 14px var(--display);cursor:pointer}
+.key-button{min-width:56px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--accent);font:600 14px var(--display);cursor:pointer}
 @media(hover:hover){.key-button:hover{border-color:var(--accent)}}
 .cancel-capture{margin-top:12px}
 .reset-button{margin:8px 0 0;border:0;padding:8px 0;background:none;color:var(--soft);font-size:14px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -94,14 +94,14 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .score-list-page h1{font-size:clamp(30px,4.5vw,44px)}
 .score-list-page h2{font-size:18px;margin:28px 0 10px}
 .empty-scores{color:var(--muted)}
-.score-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;background:var(--panel)}
+.score-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel)}
 .score-table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
 .score-table th,.score-table td{padding:11px 12px;border-bottom:1px solid #222842;white-space:nowrap}
 .score-table th{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .score-table td:nth-child(1),.score-table td:nth-child(n+3){font-family:var(--display);font-variant-numeric:tabular-nums}
 .score-table tr:last-child td{border-bottom:0}
 .privacy-list{margin:0 0 10px;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.5}.privacy-list li+li{margin-top:8px}
-.controller-status{margin:10px 0;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+.controller-status{margin:10px 0;color:var(--muted);font-size:var(--text-sm);line-height:1.5;text-align:center}
 
 @media(max-width:760px){
   .shell{padding:20px 14px}
@@ -121,18 +121,18 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .game-stats{grid-area:stats}
 .game-layout>.playfield{grid-area:board}
 .next-panel{grid-area:side}
-.playfield{position:relative;width:min(320px,calc((100dvh - 190px)/2));aspect-ratio:1/2;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(20,1fr);gap:2px;padding:5px;background:#0A0D18;border:1px solid var(--panel-3);border-radius:14px;box-shadow:0 18px 50px #0007;--ring:3px}
+.playfield{position:relative;width:min(320px,calc((100dvh - 190px)/2));aspect-ratio:1/2;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(20,1fr);gap:2px;padding:5px;background:#0A0D18;border:1px solid var(--panel-3);border-radius:var(--r-md);box-shadow:0 18px 50px #0007;--ring:3px}
 .board-cell{background:#161B2F;border-radius:3px;min-width:0;min-height:0}
 .board-cell.filled,.piece-preview .filled{background:var(--cell-fill,var(--cell-color));border-radius:4px;box-shadow:inset 0 0 0 var(--ring,3px) var(--cell-ring,transparent),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.28)}
 /* B-050: the ghost keeps the piece's colour, lightened with white so it shows on the dark board in every palette (at least 5.5:1), with a faint fill so the shape reads at a glance. */
 .board-cell.ghost{background:color-mix(in srgb,var(--cell-color) 18%,transparent);border:2px dashed color-mix(in srgb,var(--cell-color) 55%,white);border-radius:4px}
 .game-side{width:100%;max-width:190px;display:flex;flex-direction:column;gap:12px}
-.game-stats>div{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft)}
+.game-stats>div{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft)}
 .game-stats span,.next-box>span,.hold-box>span:first-child,.live-previews span{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .game-stats strong{font:700 clamp(20px,2.6vw,26px) var(--display);font-variant-numeric:tabular-nums}
 .game-stats>div:first-child strong{color:var(--accent)}
 .next-panel{align-items:stretch}
-.next-box,.hold-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft)}
+.next-box,.hold-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft)}
 .hold-box{border-color:var(--line);color:var(--text);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 @media(hover:hover){.hold-box:not(:disabled):hover{border-color:var(--accent)}}
 .piece-preview{width:96px;aspect-ratio:1;display:grid;place-items:center;--ring:2px}
@@ -143,12 +143,12 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .game-shell>.controller-status{margin:10px auto 0}
 .game-shell>.control-hint{margin-top:6px}
 /* F-092: the Pause button is shown on computers too (mouse users had no way to pause). */
-.mobile-pause-button{display:inline-flex;width:48px;min-height:44px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);font-size:15px;font-weight:600;cursor:pointer}
+.mobile-pause-button{display:inline-flex;width:48px;min-height:44px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--soft);font-size:15px;font-weight:600;cursor:pointer}
 .controller-status:empty{display:none}
 
 /* Overlays */
 .game-overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:#070912cc;backdrop-filter:blur(4px)}
-.overlay-card{width:min(100%,380px);padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 18px 80px #0009}
+.overlay-card{width:min(100%,380px);padding:28px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);box-shadow:0 18px 80px #0009}
 .overlay-card h1{margin:0 0 18px;font-size:32px}
 .overlay-card p{color:var(--muted);font-size:16px;line-height:1.5}
 .overlay-card .button{width:100%}
@@ -157,13 +157,13 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .result-card{max-height:min(94dvh,780px);overflow:auto;padding:24px}
 .result-card h1{margin-bottom:12px}
 .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px;text-align:center}
-.result-stats>div{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft)}
+.result-stats>div{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--line-soft)}
 .result-stats span{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .result-stats strong{font:700 20px var(--display)}
 .record-badge{display:inline-grid;place-items:center;height:26px;margin:8px 0 0!important;padding:0 12px;border-radius:13px;background:var(--accent);color:var(--accent-ink)!important;font-size:12px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1!important}
 .record-badge.rank{background:var(--panel-3);color:var(--soft)!important}
 .score-table-compact{margin-bottom:16px}
-.score-table-compact .score-table{font-size:13px}
+.score-table-compact .score-table{font-size:var(--text-sm)}
 .score-table-compact .score-table th,.score-table-compact .score-table td{padding:8px}
 
 /* Touch controls: one row of five large buttons below the board. */
@@ -172,7 +172,7 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 /* B-046: no page scrolling or bouncing while a game is on screen. */
 html.page-locked,html.page-locked body{overflow:hidden;overscroll-behavior:none}
 html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:none}
-.touch-button{width:var(--touch-size);height:var(--touch-size);min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel-2);color:var(--text);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.touch-button{width:var(--touch-size);height:var(--touch-size);min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel-2);color:var(--text);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 .touch-button svg{width:46%;height:46%}
 .touch-button:active{transform:translateY(2px);background:var(--panel-3)}
 .touch-primary{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
@@ -182,7 +182,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 
 @media(max-width:900px),(max-height:500px) and (orientation:landscape){
   .touch-controls{width:100%;display:flex;align-items:center;justify-content:center;margin:14px auto 0}
-  .mobile-pause-button{display:inline-flex;width:48px;min-height:44px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);font-size:15px;font-weight:600}
+  .mobile-pause-button{display:inline-flex;width:48px;min-height:44px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--soft);font-size:15px;font-weight:600}
   .game-shell>.control-hint,.game-shell>.controller-status{display:none}
 }
 
@@ -194,7 +194,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
   .game-stats{flex-direction:row;gap:8px;max-width:none}
   .game-stats>div{flex:1;min-width:0;padding:8px 12px}
   .game-stats strong{font-size:20px}
-  .playfield{width:min(calc(100vw - 28px - 86px),300px,calc((100dvh - 270px)/2));--ring:2px;padding:4px;border-radius:12px}
+  .playfield{width:min(calc(100vw - 28px - 86px),300px,calc((100dvh - 270px)/2));--ring:2px;padding:4px;border-radius:var(--r-md)}
   .next-box,.hold-box{padding:10px 6px}
   .piece-preview,.empty-hold{width:54px}
 }
@@ -210,60 +210,60 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
   .piece-preview,.empty-hold{width:58px}
   .next-box,.hold-box{padding:8px}
   .touch-controls{--touch-size:48px;margin:6px auto 0}
-  .swipe-instructions{max-width:min(100%,560px);font-size:13px;line-height:1.35}
+  .swipe-instructions{max-width:min(100%,560px);font-size:var(--text-sm);line-height:1.35}
 }
 
 /* Multiplayer lobby */
 .room-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.room-actions .back-button{min-height:48px}
+.room-actions .back-button{min-height:var(--btn)}
 /* F-088: the watch link and count share a row; the host button stands without a card. */
 .lobby-watch-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 0}
 .lobby-watch-row .lobby-watchers{width:auto}
-.lobby-watch-row .back-button{min-height:48px}
+.lobby-watch-row .back-button{min-height:var(--btn)}
 .lobby-actions+.invite-chip{margin-top:20px}
 .mp-host-plain{display:grid;gap:10px;margin:0 0 16px}
-.mp-host-plain .button-primary{min-height:64px;border-radius:18px;font:700 20px var(--display)}
-.mp-host-plain .secondary-card{min-height:56px}
+.mp-host-plain .button-primary{min-height:var(--btn-lg);border-radius:var(--r-lg);font:700 20px var(--display)}
+.mp-host-plain .secondary-card{min-height:var(--btn-lg)}
 /* F-082: how many watch the room, and the button to watch with a room code. */
 .lobby-watchers{width:100%;margin:0;display:flex;align-items:center;gap:8px;color:var(--soft);font-weight:500}
 .lobby-watchers svg{color:var(--muted)}
-.mp-join .join-watch{min-height:48px}
+.mp-join .join-watch{min-height:var(--btn-lg)}
 .room-players{display:grid;gap:8px;margin:24px 0}
-.room-players>div{padding:12px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft)}
+.room-players>div{padding:12px 16px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft)}
 .room-players dt{color:var(--muted);font-size:14px}
 .room-players dd{margin:4px 0 0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
 .invite-field{display:grid;gap:8px;font-size:15px;color:var(--soft)}
 .invite-field input{width:100%;min-width:0}
 .multiplayer-card h1{font-variant-numeric:tabular-nums}
 .match-settings-editor{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-.match-settings-editor select{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text)}
+.match-settings-editor select{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--text)}
 .match-settings-editor input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 
 .settings-card .name-form{margin-top:0}
 .setting-label{display:block;margin:18px 0 8px;font-size:14px;color:var(--soft)}
 .setting-hint{margin:8px 2px 0;font-size:14px;color:var(--muted)}
-.segmented{display:grid;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px}
-.segmented button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-family:inherit;font-weight:500;font-size:15px;cursor:pointer}
+.segmented{display:grid;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--r-md)}
+.segmented button{min-height:44px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--soft);font-family:inherit;font-weight:500;font-size:15px;cursor:pointer}
 .segmented button[aria-checked=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .segmented button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.color-preview{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;padding:12px 14px;background:#0A0D18;border:1px solid #262C47;border-radius:14px}
+.color-preview{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;padding:12px 14px;background:#0A0D18;border:1px solid #262C47;border-radius:var(--r-md)}
 .preview-piece{display:grid;place-items:center;width:min(37px,11%);height:18px}
 .preview-piece>div{display:grid;gap:2px}
 .preview-piece i{display:block;width:8px;height:8px;box-sizing:border-box;border-radius:2px}
 .preview-piece i.empty{background:none}
-.setting-group{margin-top:12px;background:var(--panel);border-radius:14px;overflow:hidden}
+.setting-group{margin-top:12px;background:var(--panel);border-radius:var(--r-md);overflow:hidden}
 .setting-group>*{margin:0;border:0;border-radius:0;border-bottom:1px solid #222842;background:none}
 .setting-group>*:last-child{border-bottom:0}
 .settings-heading+.setting-group{margin-top:0}
 .stepper-row{min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 16px;font-size:16px}
 .stepper{display:flex;align-items:center;gap:6px}
-.stepper button{width:44px;height:44px;border:0;border-radius:10px;background:#1F2540;color:var(--text);font-size:20px;cursor:pointer}
+.stepper button{width:44px;height:44px;border:0;border-radius:var(--r-sm);background:#1F2540;color:var(--text);font-size:20px;cursor:pointer}
 .stepper button:disabled{opacity:.4;cursor:default}
 .stepper output{width:32px;text-align:center;font:700 18px var(--display)}
 
 /* Lobby (F-002): room-code card, player cards, compact match settings. */
 .multiplayer-card{padding-top:24px}
-.room-code-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 20px;border-radius:20px;background:var(--panel);border:1px solid var(--panel-3)}
+.room-code-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 20px;border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--panel-3)}
 .room-code-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
 .multiplayer-card h1.code-tiles{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin:0}
 .code-tiles .brand-tile{--tile:min(52px,calc((min(100vw,520px) - 110px)/var(--count,4) - 8px));transform:none}
@@ -271,7 +271,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .code-tiles .brand-tile:nth-child(6n+4){background:#4FD98A}.code-tiles .brand-tile:nth-child(6n+5){background:#A98BF5}.code-tiles .brand-tile:nth-child(6n+6){background:#F7964A}
 .room-copy{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%}
 .room-copy>*{min-height:48px;margin:0}
-.room-code-card .invite-field{width:100%;font-size:13px;color:var(--muted)}
+.room-code-card .invite-field{width:100%;font-size:var(--text-sm);color:var(--muted)}
 .room-code-card .invite-field input{height:44px;font-size:14px;background:var(--bg)}
 .room-code-card>.notice{margin:0;text-align:center}
 .lobby-players{margin:16px 0 0}
@@ -288,17 +288,17 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .multiplayer-card .settings-heading{margin:24px 0 10px}
 /* F-073: the 2 Players lobby (Cloudflare): players face each other, record, mode cards, Ready for both. */
 .lobby-versus{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:16px 0 0}
-.lobby-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 8px 14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-align:center}
+.lobby-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 8px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);text-align:center}
 .lobby-card.me{border-color:var(--accent)}
 .lobby-card.waiting{border-style:dashed;background:#12172A}
-.lobby-tile{width:60px;height:60px;display:grid;place-items:center;border-radius:12px;color:#10131F;font:700 32px/1 var(--display);transform:rotate(var(--tilt,0deg));box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.25);animation:tile-in .35s cubic-bezier(.2,.9,.3,1.3)}
+.lobby-tile{width:60px;height:60px;display:grid;place-items:center;border-radius:var(--r-md);color:#10131F;font:700 32px/1 var(--display);transform:rotate(var(--tilt,0deg));box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.25);animation:tile-in .35s cubic-bezier(.2,.9,.3,1.3)}
 .lobby-card.waiting .lobby-tile{border:2px dashed var(--line);color:var(--muted);box-shadow:none;animation:waiting-pulse 1.6s ease-in-out infinite}
 @keyframes tile-in{from{transform:translateY(-14px) rotate(var(--tilt,0deg));opacity:0}}
 @keyframes waiting-pulse{0%,100%{opacity:.45}50%{opacity:.95}}
 .lobby-name{max-width:100%;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lobby-card.waiting .lobby-name{color:var(--muted);font-weight:500}
-.lobby-role{font-size:13px;color:var(--muted)}
-.lobby-state{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600}
+.lobby-role{font-size:var(--text-sm);color:var(--muted)}
+.lobby-state{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:var(--text-sm);font-weight:600}
 .lobby-state.ready{border-color:transparent;background:#143524;color:var(--ok)}
 .lobby-state.offline{color:var(--bad)}
 .lobby-state.placeholder{visibility:hidden}
@@ -314,7 +314,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-recent span{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;font-size:12px;font-weight:700}
 .lobby-recent .win{background:#143524;color:var(--ok)}.lobby-recent .loss{background:#3A1B22;color:var(--bad)}.lobby-recent .draw{background:var(--panel-3);color:var(--soft)}
 .lobby-versus+.room-code-card{margin-top:12px}
-.invite-chip{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 6px 4px 14px;border:1px solid var(--line-soft);border-radius:14px;background:var(--panel);animation:chip-in .3s ease-out}
+.invite-chip{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 6px 4px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel);animation:chip-in .3s ease-out}
 @keyframes chip-in{from{transform:scale(.96);opacity:0}}
 .invite-chip-label{font-size:14px;color:var(--muted)}
 .multiplayer-card .invite-chip h1{flex:1;margin:0;font:700 16px var(--display);letter-spacing:.08em}
@@ -324,23 +324,23 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-mode{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .lobby-mode svg{width:56px;height:36px}
 .lobby-mode strong{font:700 17px var(--display)}
-.lobby-mode span{font-size:13px;line-height:1.35;color:var(--soft)}
+.lobby-mode span{font-size:var(--text-sm);line-height:1.35;color:var(--soft)}
 /* B-054: the chosen card keeps its 1 px border and adds an inner ring, so the text area does not change width. */
 .lobby-mode.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#1F1A10}
 .lobby-modes.fixed .lobby-mode{cursor:default;opacity:1}
 .lobby-modes.fixed .lobby-mode:not(.selected){opacity:.55}
 @media(hover:hover){.lobby-modes:not(.fixed) .lobby-mode:not(.selected):hover{border-color:var(--accent);transform:translateY(-1px)}}
 .match-settings .setting-group{margin-top:12px}
-.lobby-chooser{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.lobby-chooser{margin:10px 0 0;font-size:var(--text-sm);color:var(--muted)}
 .lobby-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:20px}
-.lobby-actions .lobby-big{min-height:64px;margin:0;border-radius:18px;font:700 20px var(--display)}
-.lobby-ready{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ok);border-radius:14px;background:#143524;color:var(--ok);font-size:16px;font-weight:700;cursor:pointer}
+.lobby-actions .lobby-big{min-height:var(--btn-lg);margin:0;border-radius:var(--r-lg);font:700 20px var(--display)}
+.lobby-ready{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ok);border-radius:var(--r-md);background:#143524;color:var(--ok);font-size:16px;font-weight:700;cursor:pointer}
 .lobby-hint{margin:0;text-align:center;font-size:14px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.lobby-tile,.lobby-card.waiting .lobby-tile,.invite-chip{animation:none}}
-.mode-summary{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft)}
+.mode-summary{padding:12px 14px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft)}
 .mode-summary strong{font-size:16px}
 .mode-summary p,.mode-help{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
-.match-rows{margin:8px 0 0;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft);overflow:hidden}
+.match-rows{margin:8px 0 0;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft);overflow:hidden}
 .match-rows>div{display:flex;justify-content:space-between;align-items:center;height:50px;padding:0 14px;border-bottom:1px solid #222842}
 .match-rows>div:last-child{border-bottom:0}
 .match-rows dt{font-size:16px}.match-rows dd{margin:0;font-size:16px;font-weight:600}
@@ -350,7 +350,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .match-settings-editor .setting-group{margin-top:4px}
 section[aria-label="Match settings"]>.back-button,section[aria-label="Match settings"]>p[role=status]{margin-top:12px}
 section[aria-label="Match start"]{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px}
+section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-size:17px}
 .match-settings-editor .toggle-row input[type=checkbox]{width:52px;height:32px;order:2}
 .room-copy>*{white-space:nowrap;padding:0 12px;font-size:16px}
 .match-settings-editor .room-actions{margin:6px 0 0;align-items:stretch}
@@ -362,7 +362,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .subpage-bar{width:min(100%,520px);margin-inline:auto}
 /* F-093: the short 2 Players start screen sits in the middle of the window, like the menu. */
 .subpage-bar+.settings-card.mp-start{margin:auto}
-.icon-back{width:44px;height:44px;flex:none;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);cursor:pointer}
+.icon-back{width:44px;height:44px;flex:none;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--soft);cursor:pointer}
 .icon-back svg{width:22px;height:22px}
 @media(hover:hover){.icon-back:hover:not(:disabled){border-color:var(--accent);color:var(--text)}}
 .icon-back:disabled{opacity:.5;cursor:default}
@@ -370,8 +370,8 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .settings-card>:first-child{margin-top:0}
 
 /* High Scores tabs (F-012) */
-.score-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--line-soft);border-radius:14px;background:var(--panel)}
-.score-tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 15px var(--display);cursor:pointer}
+.score-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel)}
+.score-tabs button{min-height:44px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted);font:600 15px var(--display);cursor:pointer}
 .score-tabs button.active{background:var(--accent);color:#10131F}
 .score-tabs button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .empty-scores{display:grid;justify-items:center;gap:14px;padding:18px;border:1px solid var(--line-soft);border-radius:16px;background:var(--panel);text-align:center}
@@ -392,9 +392,9 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .subpage-bar+.settings-card{margin:0 auto;padding:24px 0 56px}
 
 /* 2 Players start (F-011): Host and Join cards, room code entered as tiles. */
-.subpage-aside{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.subpage-aside{margin-left:auto;font-size:var(--text-sm);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .subpage-aside b{color:var(--text)}
-.mp-choice{display:flex;flex-direction:column;gap:14px;margin:0 0 16px;padding:18px;border-radius:20px;background:var(--panel);border:1px solid var(--panel-3)}
+.mp-choice{display:flex;flex-direction:column;gap:14px;margin:0 0 16px;padding:18px;border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--panel-3)}
 .mp-choice>*{margin:0}
 .mp-choice-head{display:flex;align-items:center;gap:12px}
 .mp-choice-head h2{margin:0;font-size:18px}
@@ -412,7 +412,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .code-slot{border:2px dashed #2C3352;background:var(--bg)}
 .code-entry:focus-within .code-slot.next{border:2px solid var(--accent)}
 .code-entry:focus-within .brand-tile:last-of-type:nth-of-type(8){outline:2px solid var(--accent);outline-offset:2px}
-.mp-choice .secondary-card{min-height:56px}
+.mp-choice .secondary-card{min-height:var(--btn-lg)}
 .mp-join .join-idle{background:#1B2036;border:1px solid #2C3352}
 .subpage-title:focus{outline:none}
 
@@ -431,7 +431,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .pause-card h1{margin:0;text-align:center}
 .pause-card .pause-stats{margin:0;text-align:center;font-size:14px}
 .pause-stats b{color:var(--text);font-family:var(--display);font-variant-numeric:tabular-nums}
-.pause-audio{border-radius:14px;overflow:hidden}
+.pause-audio{border-radius:var(--r-md);overflow:hidden}
 .pause-audio .toggle-row{min-height:52px;background:var(--bg)}
 .pause-audio .toggle-row:first-child{border-radius:14px 14px 0 0}
 .pause-audio .toggle-row:last-child{border-radius:0 0 14px 14px}
@@ -443,21 +443,21 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .welcome-card>h1{text-align:center;margin-top:36px}
 .name-field{position:relative}
 .name-field input{width:100%;padding-right:64px}
-.name-count{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.name-count{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:var(--text-sm);pointer-events:none}
 
 /* F-016: 1 Player game over. */
 .result-card{padding:22px 18px}
 .result-card-head{text-align:center;margin-bottom:10px}
 .result-card-head h1{margin:0}
 .final-score{display:flex;flex-direction:column;align-items:center;margin:0 0 12px}
-.final-score span{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.final-score span{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .final-score strong{font:700 44px/1.1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
 .result-card .score-cards{margin-bottom:14px}
 
 /* B-015: larger menu buttons; the best score lives on the High Scores page and game over. */
 .menu-actions .mode-card{min-height:68px}
 .menu-actions .mode-copy strong{font:700 21px var(--display)}
-.menu-actions .menu-secondary{min-height:60px;font:700 19px var(--display)}
+.menu-actions .menu-secondary{min-height:68px;font:700 19px var(--display)}
 
 /* F-022: game effects. */
 .clear-overlay{position:absolute;inset:5px;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(20,1fr);gap:2px;pointer-events:none}
@@ -474,7 +474,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 @keyframes view-out{to{opacity:0;transform:translateY(-6px)}}
 @keyframes view-in{from{opacity:0;transform:translateY(10px)}}
 .segmented,.score-tabs{position:relative;isolation:isolate}
-.seg-thumb{position:absolute;z-index:-1;top:4px;bottom:4px;--w:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));width:var(--w);left:calc(4px + var(--i) * (var(--w) + 4px));border-radius:10px;background:var(--accent);transition:left 240ms cubic-bezier(.3,.9,.3,1)}
+.seg-thumb{position:absolute;z-index:-1;top:4px;bottom:4px;--w:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));width:var(--w);left:calc(4px + var(--i) * (var(--w) + 4px));border-radius:var(--r-sm);background:var(--accent);transition:left 240ms cubic-bezier(.3,.9,.3,1)}
 .segmented button[aria-checked=true],.score-tabs button.active{background:transparent;transition:color 200ms}
 .toggle-row input[type=checkbox]{transition:background 200ms}
 .toggle-row input[type=checkbox]::before{transition:left 220ms cubic-bezier(.3,1.4,.5,1),background 200ms,width 160ms}
@@ -512,12 +512,12 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 @media(max-width:760px) and (orientation:portrait){
   .game-shell:has(.touch-split) .playfield{width:min(calc(100vw - 28px - 86px),300px,calc((100dvh - 270px - var(--preferred-touch-size, 56px)) / 2))}
 }
-.touch-preview{display:flex;justify-content:center;gap:16px;align-items:flex-end;margin:10px 0 4px;padding:14px;border:1px solid var(--line-soft);border-radius:14px;background:#0A0D18}
+.touch-preview{display:flex;justify-content:center;gap:16px;align-items:flex-end;margin:10px 0 4px;padding:14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:#0A0D18}
 .touch-preview.split{justify-content:space-between}
 .touch-preview.split.left-handed{flex-direction:row-reverse}
 .touch-preview .touch-pad{--touch-size:36px;gap:5px}
 .touch-preview .touch-rotate.two{--touch-size:36px}
-.preview-key{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
+.preview-key{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
 .preview-key svg{width:18px;height:18px}
 .preview-key.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .preview-key.secondary{color:var(--accent)}
@@ -558,9 +558,9 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 
 /* F-028, F-036: server choice on the 2 Players screen, connection measurements. */
 .backend-choice{margin-bottom:18px}
-.connection-line{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+.connection-line{margin:8px 0 0;color:var(--muted);font-size:var(--text-sm);line-height:1.5;text-align:center}
 .connection-empty{margin:0 0 10px;color:var(--muted);font-size:14px}
-.connection-table{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 10px}
+.connection-table{width:100%;border-collapse:collapse;font-size:var(--text-sm);margin:0 0 10px}
 .connection-table th,.connection-table td{padding:8px 6px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap}
 .connection-table th:first-child,.connection-table thead th:first-child{text-align:left}
 .connection-table thead th{color:var(--muted);font-weight:600}
@@ -570,7 +570,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 /* F-039: invitation QR code in the 2 Players lobby. */
 .invite-qr{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
 /* B-031: the code's own width sets its height, so the white box stays square in Safari too. */
-.invite-qr-code{width:min(260px,70vw);padding:10px;border-radius:14px;background:#fff;line-height:0}
+.invite-qr-code{width:min(260px,70vw);padding:10px;border-radius:var(--r-md);background:#fff;line-height:0}
 .invite-qr-code svg{display:block;width:100%;height:auto;aspect-ratio:1}
 
 /* B-026: tablets in portrait stack the logo, headline and menu buttons as on phones. */
@@ -718,7 +718,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .left-handed .touch-rotate.two.hold-top .touch-primary{--hit-l:-14px;--hit-r:calc(var(--touch-size) * -.16)}
 /* The Settings preview follows the same placements. */
 .touch-preview .touch-rotate.two.with-hold{width:96px}
-.touch-preview .touch-rotate.with-hold .preview-key.touch-hold{position:absolute;width:36px;height:27px;border-radius:9px}
+.touch-preview .touch-rotate.with-hold .preview-key.touch-hold{position:absolute;width:36px;height:27px;border-radius:var(--r-sm)}
 .touch-preview .touch-rotate.hold-bottom .touch-hold{bottom:0;right:3px}
 .touch-preview .touch-rotate.hold-top .touch-hold{top:0;left:0}
 .touch-preview.left-handed .touch-rotate.hold-bottom .touch-hold{right:auto;left:3px}
@@ -776,7 +776,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
    corners beside the board; Row and Swipe sit below it and the board makes room. */
 @media(min-width:901px) and (min-height:501px) and (hover:none) and (pointer:coarse){
   .touch-controls{width:100%;display:flex;align-items:center;justify-content:center;margin:14px auto 0}
-  .mobile-pause-button{display:inline-flex;width:48px;min-height:44px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);font-size:15px;font-weight:600}
+  .mobile-pause-button{display:inline-flex;width:48px;min-height:44px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--soft);font-size:15px;font-weight:600}
   .game-shell>.control-hint,.game-shell>.controller-status,.multiplayer-game>.control-hint{display:none}
   .game-shell .touch-split,.multiplayer-game .touch-split{position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:auto;margin:0;pointer-events:none;--touch-size:min(64px,calc((100dvh - 250px) / 2.1))}
   .game-shell .touch-split>*,.multiplayer-game .touch-split>*{pointer-events:auto}
@@ -809,7 +809,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .layout-board-size input::-moz-range-track{height:6px;border-radius:3px;background:var(--panel-3)}
 .layout-board-size input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
 .layout-board-size input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
-.layout-frame{position:fixed;z-index:3;border:2px dashed var(--accent);border-radius:20px;background:rgba(255,181,71,.06);touch-action:none;cursor:grab;animation:card-in 260ms cubic-bezier(.2,.8,.2,1) both}
+.layout-frame{position:fixed;z-index:3;border:2px dashed var(--accent);border-radius:var(--r-lg);background:rgba(255,181,71,.06);touch-action:none;cursor:grab;animation:card-in 260ms cubic-bezier(.2,.8,.2,1) both}
 .layout-frame:active{cursor:grabbing;background:rgba(255,181,71,.12)}
 .layout-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .layout-handle{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);cursor:nwse-resize;touch-action:none}
@@ -819,7 +819,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .layout-portrait-note{display:none}
 @media(orientation:landscape){
   .layout-editing .layout-frame{display:none}
-  .layout-editing .layout-portrait-note{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;margin:0;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);font-weight:600;text-align:center;animation:card-in 260ms cubic-bezier(.2,.8,.2,1) both}
+  .layout-editing .layout-portrait-note{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;margin:0;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--text);font-weight:600;text-align:center;animation:card-in 260ms cubic-bezier(.2,.8,.2,1) both}
 }
 
 /* B-040: the message when a part of the game cannot be loaded. */
@@ -853,7 +853,7 @@ section[aria-label="Match start"] .button-primary{min-height:56px;font-size:17px
 .choices [data-choice]{transition:background 150ms,color 150ms,border-color 150ms,transform 120ms}
 .choices [data-choice][data-selected]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .choices .button-primary[data-choice]:not([data-selected]),.choices .mode-card.single-player:not([data-selected]){background:var(--panel-2);color:var(--text);border:1px solid var(--line)}
-.result-card .overlay-link[data-choice]{width:100%;min-height:54px;border-radius:16px;margin-top:10px}
+.result-card .overlay-link[data-choice],.result-card .secondary-card[data-choice]{width:100%;min-height:var(--btn-lg);margin-top:10px}
 
 /* F-070: the note while every setting is shown. */
 .settings-all{margin:0 0 6px}

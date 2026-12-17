@@ -280,7 +280,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         </section>
         <div className="lobby-actions">
           {isHost && ready && <button className="button button-primary lobby-big" disabled={!canStart} onClick={() => { setError(''); room.start() }}>Start Match</button>}
-          <button type="button" aria-pressed={ready} className={ready ? 'lobby-ready on' : other ? 'button button-primary lobby-big' : 'secondary-card lobby-big'} onClick={() => setReady(value => !value)}>
+          <button type="button" aria-pressed={ready} className={ready ? 'lobby-ready on lobby-big' : other ? 'button button-primary lobby-big' : 'secondary-card lobby-big'} onClick={() => setReady(value => !value)}>
             {ready && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}Ready
           </button>
           {startHint && <p role="status" className="lobby-hint">{startHint}</p>}
@@ -314,7 +314,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
             {Array.from({ length: slots }, (_, index) => <span aria-hidden="true" key={index} className={index < code.length ? 'brand-tile filled' : index === code.length ? 'code-slot next' : 'code-slot'}>{code[index] ?? ''}</span>)}
           </div>
           <button className={code.length === 6 ? 'button button-primary' : 'secondary-card join-idle'} disabled={busy || code.length !== 6} type="submit">Join Game</button>
-          {onWatch && <button type="button" className="back-button join-watch" disabled={busy || code.length !== 6} onClick={() => { roomRef.current?.leave(); onWatch(code) }}>Watch Game</button>}
+          {onWatch && <button type="button" className="secondary-card join-watch" disabled={busy || code.length !== 6} onClick={() => { roomRef.current?.leave(); onWatch(code) }}>Watch Game</button>}
         </form>
       </>}
     </section>

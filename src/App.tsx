@@ -710,7 +710,7 @@ function App() {
       <div className="final-score"><span>Final score</span><strong>{game.score.toLocaleString()}</strong></div>
       <div className="result-stats"><div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div><div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Best</span><strong>{bestScore === null ? '—' : bestScore.toLocaleString()}</strong></div></div>
       <HighscoreTable records={highscores.slice(0, 5)} compact highlight={runIdRef.current} />
-      <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="overlay-link" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
+      <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
   </>
 
   return <main className="shell menu-shell choices" ref={menuChoices}>

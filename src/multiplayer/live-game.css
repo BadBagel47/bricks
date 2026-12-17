@@ -9,7 +9,7 @@
 .multiplayer-game:has(.incoming-meter){--meter:16px}
 
 .match-bar{width:100%;display:flex;align-items:center;gap:8px;min-height:44px}
-.match-leave{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);cursor:pointer}
+.match-leave{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--soft);cursor:pointer}
 .match-chip{height:32px;padding:0 12px;border-radius:16px;background:var(--panel);border:1px solid var(--panel-3);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
 .match-chip i{width:8px;height:8px;border-radius:4px;background:var(--muted)}
 .match-chip.link-ok{color:var(--soft);font-weight:500}.match-chip.link-ok i{background:var(--ok)}
@@ -20,7 +20,7 @@
 .match-room b{color:var(--text);font-weight:600;letter-spacing:.04em}
 
 .score-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
-.score-card{min-width:0;display:flex;flex-direction:column;padding:6px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--panel-3)}
+.score-card{min-width:0;display:flex;flex-direction:column;padding:6px 12px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--panel-3)}
 .score-card+.score-diff+.score-card{align-items:flex-end}
 .score-card.own{border-color:var(--accent)}
 .score-card span{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -33,37 +33,37 @@
 .score-diff span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
 .score-diff strong{font:700 18px var(--display);font-variant-numeric:tabular-nums}
 .score-diff .ahead{color:var(--ok)}.score-diff .behind{color:var(--bad)}
-.match-note{margin:0;font-size:13px;color:var(--accent)}
+.match-note{margin:0;font-size:var(--text-sm);color:var(--accent)}
 
 .duel-boards{display:flex;align-items:flex-start;justify-content:center;gap:8px;width:100%;min-height:0}
 .incoming-meter{flex:0 0 10px;align-self:stretch;border-radius:5px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .incoming-meter span{display:block;background:var(--bad);border-radius:3px;transition:height .2s}
 .own-board{min-width:0;display:flex;flex-direction:column;gap:4px}
 .own-board .playfield{width:var(--board)}
-.live-stats{display:flex;gap:14px;margin:0;font-size:12px}
+.live-stats{display:flex;gap:14px;margin:0;font-size:var(--text-sm)}
 .live-stats>div{display:flex;align-items:baseline;gap:6px}
-.live-stats dt{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.live-stats dt{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:12px}
 .live-stats dd{margin:0;font:700 14px var(--display);font-variant-numeric:tabular-nums}
-.board-status{margin:0;font-size:13px;font-weight:600;color:var(--bad)}
+.board-status{margin:0;font-size:var(--text-sm);font-weight:600;color:var(--bad)}
 
 .match-side{flex:0 0 var(--side);width:var(--side);align-self:stretch;display:flex;flex-direction:column;gap:8px}
-.side-stats{margin:auto 0 0;display:grid;gap:6px;font-size:12px;padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--panel-3)}
+.side-stats{margin:auto 0 0;display:grid;gap:6px;font-size:12px;padding:8px 10px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--panel-3)}
 .side-stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.side-stats dt{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.side-stats dt{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:12px}
 .side-stats dd{margin:0;font:700 14px var(--display);font-variant-numeric:tabular-nums}
 .opponent-board h2{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opponent-board .playfield{width:100%;padding:3px;gap:1px;border-radius:8px;--ring:1px;box-shadow:none}
 .live-previews{display:flex;flex-direction:column;gap:8px}
 .live-previews>div{min-width:0}
-.preview-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--line-soft)}
+.preview-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft)}
 .live-previews .piece-preview{width:min(48px,100%)}
-.live-previews .hold-box{width:100%;padding:8px 6px;gap:6px;border-radius:12px}
+.live-previews .hold-box{width:100%;padding:8px 6px;gap:6px;border-radius:var(--r-md)}
 .live-previews .empty-hold{width:min(40px,100%)}
-.incoming-badge{display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:12px;background:#2A1719;border:1px solid var(--bad)}
+.incoming-badge{display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:var(--r-md);background:#2A1719;border:1px solid var(--bad)}
 .incoming-badge strong{font:700 20px var(--display);color:#FF9A97}
 .incoming-badge span{font-size:12px;color:#F5C9C8}
 
-.battle-stats{font-size:12px;margin:0;line-height:18px;text-align:center;color:var(--muted)}
+.battle-stats{font-size:var(--text-sm);margin:0;line-height:18px;text-align:center;color:var(--muted)}
 .duel-status{width:100%;text-align:center}.duel-status h2{font-size:24px;margin:0 0 8px}.duel-status p{font-size:14px;margin:4px 0}.duel-status[role="status"]{color:var(--accent)}
 /* F-092: the controls sit right under the board, as in 1 Player, instead of leaving a gap above them. */
 .multiplayer-game>.touch-controls{flex-shrink:0;margin:12px 0 0}
@@ -103,7 +103,7 @@
   .score-card{padding:4px 8px}.score-card strong{font-size:17px}.score-diff strong{font-size:15px}
   .multiplayer-game>.battle-stats{grid-column:2;grid-row:2}
   .multiplayer-game>.match-note,.multiplayer-game>.duel-status,.multiplayer-game>[role=alert]{grid-column:2;grid-row:3}
-  .multiplayer-game>.duel-status p{font-size:12px}
+  .multiplayer-game>.duel-status p{font-size:var(--text-sm)}
   .multiplayer-game>.touch-controls{grid-column:2;grid-row:4;align-self:end;margin:0}
   /* F-041: Split in the 220 px column: the pad above, the rotate buttons below it. */
   .multiplayer-game .touch-split{flex-wrap:wrap;justify-content:flex-end!important;gap:8px;--touch-size:min(var(--preferred-touch-size),52px)}
