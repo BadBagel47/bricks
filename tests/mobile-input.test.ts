@@ -7,7 +7,10 @@ test('standard gamepad defaults map d-pad, face buttons and pause', () => {
   assert.equal(DEFAULT_GAMEPAD_BINDINGS.moveLeft, 14)
   assert.equal(DEFAULT_GAMEPAD_BINDINGS.rotateClockwise, 0)
   assert.equal(DEFAULT_GAMEPAD_BINDINGS.pause, 9)
-  assert.equal(gamepadButtonLabel(0), 'Button 1')
+  assert.equal(gamepadButtonLabel(0), 'A')
+  assert.equal(gamepadButtonLabel(14), 'D-pad left', 'F-091: standard names')
+  assert.equal(gamepadButtonLabel(0, false), 'Button 1', 'a controller without the standard layout gets numbers')
+  assert.equal(gamepadButtonLabel(20), 'Button 21')
 })
 
 test('gamepad button remapping is immutable, range-checked and conflict-checked', () => {

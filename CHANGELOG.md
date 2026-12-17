@@ -9,6 +9,11 @@ not publish version numbers yet; entries are grouped by deployment.
 ### Security (2026-12-17, T-018)
 - Vite updated to 8.4.4 (Dependabot alert 2: a network-exposed development server could run remote code; only local development was affected, not the published game).
 
+### Changed (2026-12-17, design runs D, B and E, branch `design-review`)
+- F-090: secondary text at least 14 px, fewer corner radii, two button heights; the menu buttons are equally tall; headings use the system's rounded font everywhere (the named font was never loaded).
+- F-087: on computers and tvs the board fills the window's height in 1 Player and the match, the opponent's board is readable beside it, and text grows on large screens.
+- F-091: Settings on a phone: section links at the top, Keyboard and Controller only once used, Save Name only when the name changed, larger reset and remove buttons, named controller buttons.
+
 ### Changed (2026-12-17, design runs C, F and G, branch `design-review`)
 - F-088: a calmer 2 Players lobby (players, settings with labels, then actions; room and watch links below); Copy Invite Link is the orange button while you wait alone; the start screen has no card around Host Game.
 - F-089: the result shows the deciding number large (survival time in Battle) and no separate Battle table.

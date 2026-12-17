@@ -56,6 +56,8 @@ export function gamepadActions(pad: GamepadSnapshot, bindings: GamepadBindings):
   return active
 }
 
-export function gamepadButtonLabel(button: number): string {
-  return `Button ${button + 1}`
+/** F-091: names of the standard controller layout (most controllers in browsers report it). */
+const STANDARD_BUTTONS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick', 'Right stick', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Home']
+export function gamepadButtonLabel(button: number, standard = true): string {
+  return (standard && STANDARD_BUTTONS[button]) || `Button ${button + 1}`
 }

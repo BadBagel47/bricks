@@ -33,7 +33,7 @@ import { usePageLock, useScrollTopOnChange } from './ui/page-lock.ts'
 import { setUpdateSafe } from './offline/register.ts'
 import { useBackNavigation } from './ui/back-navigation.ts'
 import type { MutableRefObject } from 'react'
-import { crossFade } from './ui/motion.ts'
+import { crossFade, reducedMotion } from './ui/motion.ts'
 import { DEFAULT_RULES_CHOICE, engineRules, playRules, RULE_KEYS, RULE_LABELS, rulesLabel } from './play-rules.ts'
 import type { PlayRules } from './play-rules.ts'
 import { enterFullscreen, exitFullscreen, fullscreenActive, fullscreenSupported, rememberFullscreen, hasTouchScreen, restoreFullscreenOnFirstInput, runsAsInstalledApp } from './ui/fullscreen.ts'
@@ -79,6 +79,11 @@ function makeRunId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
+/** F-091: this device has used a keyboard or a controller (then their settings are shown). */
+const USED_KEYBOARD_KEY = 'bricks.used-keyboard.v1', USED_CONTROLLER_KEY = 'bricks.used-controller.v1'
+function readFlag(key: string) { try { return localStorage.getItem(key) === '1' } catch { return false } }
+function saveFlag(key: string) { try { localStorage.setItem(key, '1') } catch { /* Shown for this visit only. */ } }
+
 function readUsername() {
   try {
     const name = localStorage.getItem(USERNAME_KEY)?.trim() ?? ''
@@ -107,6 +112,19 @@ function App() {
   // F-064: the installed home-screen app is always fullscreen, so it shows no fullscreen button.
   const [canFullscreen] = useState(() => fullscreenSupported(document) && !runsAsInstalledApp(window, document))
   const [touchScreen] = useState(() => hasTouchScreen(window))
+  // F-091 Q1 (rec): on touch screens Keyboard and Controller settings appear once a key or controller is used.
+  const [usedKeyboard, setUsedKeyboard] = useState(() => readFlag(USED_KEYBOARD_KEY))
+  const [usedController, setUsedController] = useState(() => readFlag(USED_CONTROLLER_KEY))
+  useEffect(() => { if (usedKeyboard) saveFlag(USED_KEYBOARD_KEY) }, [usedKeyboard])
+  useEffect(() => { if (usedController) saveFlag(USED_CONTROLLER_KEY) }, [usedController])
+  // A touch screen with a mouse or trackpad (a laptop, a tablet with a keyboard case) shows them from the start.
+  const [finePointer] = useState(() => { try { return window.matchMedia('(any-pointer: fine)').matches } catch { return false } })
+  useEffect(() => {
+    if (usedKeyboard) return
+    const seen = (event: KeyboardEvent) => { if (event.key !== 'Unidentified') setUsedKeyboard(true) }
+    window.addEventListener('keydown', seen)
+    return () => window.removeEventListener('keydown', seen)
+  }, [usedKeyboard])
   const [showAllSettings, setShowAllSettings] = useState(false)
   // F-071: arrow keys in Settings (not while a key or button is being chosen).
   const settingsRef = useRef<HTMLElement>(null)
@@ -360,6 +378,7 @@ function App() {
     if (controllerStatusRef.current === status) return
     controllerStatusRef.current = status
     setControllerStatus(status)
+    if (status.startsWith('Gamepad connected')) setUsedController(true)
   }
 
   useEffect(() => {
@@ -541,20 +560,27 @@ function App() {
   if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} onWatch={startWatching} backRef={multiplayerBack} /></Suspense></LoadErrorBoundary>
 
   if (view === 'watch' && watchCode) return <LoadErrorBoundary onBack={stopWatching}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetWatch key={watchCode} code={watchCode} colors={personal.blockColors} onBack={stopWatching} /></Suspense></LoadErrorBoundary>
+  const showKeyboardSettings = !touchScreen || finePointer || showAllSettings || usedKeyboard
+  const showControllerSettings = !touchScreen || finePointer || showAllSettings || usedController
+  const standardPad = !controllerStatus.startsWith('Gamepad connected') || controllerStatus.endsWith('standard')
+  const settingsSections: [string, string][] = [['personal', 'Personal'], ['1-player', '1 Player'], ['display', 'Display'], ['audio', 'Audio'], ...((touchScreen || showAllSettings) ? [['touch', 'Touch']] as [string, string][] : []), ['controls', 'Controls'], ...(showKeyboardSettings ? [['keyboard', 'Keyboard']] as [string, string][] : []), ...(showControllerSettings ? [['controller', 'Controller']] as [string, string][] : []), ['privacy', 'Privacy']]
   if (view === 'settings') return <main className="shell" ref={settingsRef}>
     <SubpageBar title="Settings" onBack={() => { setCapture(null); setGamepadCapture(null); setShowAllSettings(false); setView('menu') }} />
     <section className="settings-card">
       {/* F-070: Shift-click on Settings shows every setting for this visit. */}
       {showAllSettings && <p className="notice settings-all" role="status">Showing all settings</p>}
-      <h2 className="settings-heading">Personal</h2>
+      {/* F-091: jump to a section instead of scrolling the whole page. */}
+      <nav className="settings-jump" aria-label="Settings sections">{settingsSections.map(([id, label]) => <button key={id} type="button" onClick={() => document.getElementById(`settings-${id}`)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })}>{label}</button>)}</nav>
+      <h2 className="settings-heading" id="settings-personal">Personal</h2>
       <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
         <label htmlFor="settings-player-name">Player name</label>
         {/* B-042: not a login field, so password managers leave it alone. */}
         <input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" id="settings-player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
         <span className="field-hint">2–16 characters</span>
-        <button className="button button-primary" type="submit">Save Name</button>
+        {/* F-091: the name is saved with Enter or this button, which only appears when the name has changed. */}
+        {draft.trim() !== username && <button className="back-button name-save" type="submit">Save Name</button>}
       </form>
-      <h2 className="settings-heading">1 Player</h2>
+      <h2 className="settings-heading" id="settings-1-player">1 Player</h2>
       <span className="setting-label">Rules</span>
       <Segmented label="Rules" value={singlePlayer.rules.preset} options={[{ value: 'modern', label: 'Modern' }, { value: 'classic', label: 'Classic' }, { value: 'custom', label: 'Custom' }]} onChange={(preset) => saveSinglePlayer({ ...singlePlayer, rules: preset === 'custom' && singlePlayer.rules.preset !== 'custom' ? { preset, custom: playRules(singlePlayer.rules) } : { ...singlePlayer.rules, preset } })} />
       {singlePlayer.rules.preset === 'custom'
@@ -563,11 +589,11 @@ function App() {
       <div className="setting-group">
         <Stepper label="Starting level" value={singlePlayer.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={(startLevel) => saveSinglePlayer({ ...singlePlayer, startLevel })} />
       </div>
-      <h2 className="settings-heading">Display</h2>
+      <h2 className="settings-heading" id="settings-display">Display</h2>
       <span className="setting-label">Block colors</span>
       <Segmented label="Block colors" value={personal.blockColors} options={[{ value: 'level', label: 'Retro' }, { value: 'tones', label: 'Tones' }, { value: 'classic', label: 'Vivid' }]} onChange={(blockColors) => savePersonal({ ...personal, blockColors })} />
       <ColorPreview colors={personal.blockColors} level={singlePlayer.startLevel} />
-      <h2 className="settings-heading">Audio</h2>
+      <h2 className="settings-heading" id="settings-audio">Audio</h2>
       <div className="setting-group">
       <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
       <label className="audio-volume"><span>Music volume</span><input aria-label="Music volume" max="100" min="0" onChange={(event) => savePersonal({ ...personal, musicVolume: Number(event.target.value) })} type="range" value={personal.musicVolume} /><output>{personal.musicVolume}%</output></label>
@@ -585,7 +611,7 @@ function App() {
       }} />
       {/* F-069: touch controls together, only on devices with a touch screen (F-068). */}
       {(touchScreen || showAllSettings) && <>
-      <h2 className="settings-heading">Touch controls</h2>
+      <h2 className="settings-heading" id="settings-touch">Touch controls</h2>
       {/* F-094 (owner, 2026-12-17): one touch system; swiping always works and the buttons can be hidden. */}
       <div className="setting-group">
       <label className="toggle-row"><span>Show buttons</span><input checked={personal.mobileControlMethod === 'dpad'} onChange={(event) => savePersonal({ ...personal, mobileControlMethod: event.target.checked ? 'dpad' : 'swipe' })} type="checkbox" /></label>
@@ -607,14 +633,15 @@ function App() {
       </div>
       </>}
       {/* F-069: controls for every device (touch, keyboard and controller). */}
-      <h2 className="settings-heading">Controls</h2>
+      <h2 className="settings-heading" id="settings-controls">Controls</h2>
       <span className="setting-label">Drop</span>
       <Segmented label="Drop" value={personal.dropMode} options={[{ value: 'drop', label: 'Drop' }, { value: 'hard', label: 'Hard drop' }, { value: 'both', label: 'Both' }]} onChange={(dropMode) => savePersonal({ ...personal, dropMode, hardDropEnabled: hardDropAllowed(dropMode) })} />
       <span className="setting-label">Repeat delay</span>
       <Segmented label="Repeat delay" value={personal.repeatDelay} options={[{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }, { value: 'long', label: 'Long' }]} onChange={(repeatDelay) => savePersonal({ ...personal, repeatDelay })} />
       <span className="setting-label">Repeat speed</span>
       <Segmented label="Repeat speed" value={personal.repeatSpeed} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={(repeatSpeed) => savePersonal({ ...personal, repeatSpeed })} />
-      <h2 className="settings-heading">Keyboard</h2>
+      {showKeyboardSettings && <>
+      <h2 className="settings-heading" id="settings-keyboard">Keyboard</h2>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
         <span>{ACTION_LABELS[action]}</span>
         {/* F-065: a first and an optional second key per action. */}
@@ -628,19 +655,22 @@ function App() {
       </div>)}</div>
       {captureError && <p className="notice" role="status" key={captureError}>{captureError}</p>}
       {capture && <button className="back-button cancel-capture" onClick={() => { setCapture(null); setCaptureError('') }}>Cancel</button>}
-      <button className="reset-button" onClick={resetKeyboardBindings}>Reset Keyboard Controls</button>
-      <h2 className="settings-heading">Controller</h2>
+      <button className="back-button reset-button" onClick={resetKeyboardBindings}>Reset Keyboard Controls</button>
+      </>}
+      {showControllerSettings && <>
+      <h2 className="settings-heading" id="settings-controller">Controller</h2>
       <p className="controller-status">{controllerStatus}</p>
       <div className="binding-list">{INPUT_ACTIONS.map((action) => <div className="binding-row" key={action}>
         <span>{ACTION_LABELS[action]}</span>
-        <button className="key-button" onClick={() => { setGamepadCapture(action); setGamepadCaptureError('') }}>{gamepadCapture === action ? 'Press a button…' : gamepadButtonLabel(gamepadBindings[action])}</button>
+        <button className="key-button" onClick={() => { setGamepadCapture(action); setGamepadCaptureError('') }}>{gamepadCapture === action ? 'Press a button…' : gamepadButtonLabel(gamepadBindings[action], standardPad)}</button>
       </div>)}</div>
       {gamepadCaptureError && <p className="notice" role="status" key={gamepadCaptureError}>{gamepadCaptureError}</p>}
       {gamepadCapture && <button className="back-button cancel-capture" onClick={() => { setGamepadCapture(null); setGamepadCaptureError('') }}>Cancel</button>}
-      <button className="reset-button" onClick={resetGamepadBindings}>Reset Controller Controls</button>
-      <h2 className="settings-heading">Connection</h2>
+      <button className="back-button reset-button" onClick={resetGamepadBindings}>Reset Controller Controls</button>
+      </>}
+      <h2 className="settings-heading" id="settings-connection">Connection</h2>
       <ConnectionComparison />
-      <h2 className="settings-heading">Privacy</h2>
+      <h2 className="settings-heading" id="settings-privacy">Privacy</h2>
       <ul className="privacy-list">
         <li>Saved on this device only: player name, settings, high scores, match results and the last room code. Nothing is used for ads or tracking, and there is no analytics.</li>
         <li>2 Players keeps your player name and the room's settings in a room on Cloudflare in the EU, deleted 24 hours after the last player left. Game data goes to the other player through the room.</li>

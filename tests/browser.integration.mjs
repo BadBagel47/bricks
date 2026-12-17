@@ -217,8 +217,28 @@ test('keyboard shortcuts work without making the game board focusable', async ()
   await page.waitForFunction(() => document.activeElement?.textContent === 'Settings')
 })
 
+test('F-091: Settings on a phone: section links, Keyboard and Controller once used, Save Name only after a change', async () => {
+  const page = await open({ viewport: { width: 390, height: 844 }, mobile: true })
+  await settings(page)
+  const sections = page.getByRole('navigation', { name: 'Settings sections' })
+  assert.deepEqual(await sections.getByRole('button').allTextContents(), ['Personal', '1 Player', 'Display', 'Audio', 'Touch', 'Controls', 'Privacy'])
+  assert.equal(await page.getByRole('heading', { name: 'Keyboard', exact: true }).count(), 0, 'no keyboard used yet')
+  assert.equal(await page.getByRole('heading', { name: 'Controller', exact: true }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Save Name', exact: true }).count(), 0, 'nothing to save yet')
+  await page.getByLabel('Player name', { exact: true }).fill('Tester Two')
+  await page.getByRole('button', { name: 'Save Name', exact: true }).waitFor()
+  await sections.getByRole('button', { name: 'Controls', exact: true }).click()
+  await page.waitForTimeout(600)
+  const top = await page.getByRole('heading', { name: 'Controls', exact: true }).evaluate(node => node.getBoundingClientRect().top)
+  assert.ok(top >= 0 && top < 200, `the Controls section is scrolled to the top (${top})`)
+  await page.keyboard.press('Shift')
+  await page.getByRole('heading', { name: 'Keyboard', exact: true }).waitFor()
+})
+
 test('settings and mappings survive reload; leaving capture does not intercept gameplay', async () => {
   const page = await open()
+  // F-091: on a touch screen the keyboard settings appear once a key has been pressed on this device.
+  await page.keyboard.press('Shift')
   await settings(page)
   await page.getByRole('radio', { name: 'Drop', exact: true }).click()
   // F-060: the Hold button's place (test choice) shows with Split, two rotate buttons and Hold on.
