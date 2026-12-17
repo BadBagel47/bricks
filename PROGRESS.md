@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## Design runs C, F and G — 2026-12-17
+
+Owner: "Börja med C, F och G rek". In branch `design-review`. C: lobby order players → `match-settings` (visible Rules label) → actions → invite chip → `lobby-watch-row` → room actions; room heading focus without scrolling; `Rivalry` hidden until a match; Copy Invite Link primary while alone, Ready secondary; `mp-host-plain`; result cards show survival time or score with mode-specific meta, `result-compare` removed, head to head titled. F: `.mobile-pause-button` shown everywhere; controller line only when connected (`:empty` hidden); next-queue previews 74 % with flat 1 px rings; match `--side` 20vw and controls `margin:12px 0 0`; boxed `.side-stats`; outlined `.incoming-meter`; ring/square connection marks. G: `EmptyScores` (three dimmed places) in 1 Player and 2 Players High Scores; `.mp-start` and the viewer lobby centred; `.subpage-bar` 520 px wide. Checked: unit 163, lint, build, browser 38, network 4; screenshots of lobby (alone, ready), start screen, match, result, High Scores and the desktop game.
+
 ## Runs H, I and J — 2026-12-17
 
 Owner: "Kör H, I och J rek". J (T-018) on `main`: Vite 8.4.4 for Dependabot alert 2 (development server only); published, alert marked fixed; `ws` (through wrangler) and `semver` advisories remain in development tools. H (B-057) and I (F-094) in branch `design-review` after merging `main`: `SwipeTracker` turns an upward start into a sideways swipe once sideways travel outweighs it, and an upward flick must be mostly upward; swiping is always on (Playfield `swipeMode`), never starting on `.touch-split` (the shown buttons); Settings → Show buttons (stored as `mobileControlMethod` 'dpad'/'swipe', so earlier Swipe players keep hidden buttons). Checked: unit 163 (new B-057 test), lint, build, browser 38 (the swipe test now runs with buttons shown; Show buttons switch), network 4; Settings screenshot on a phone.

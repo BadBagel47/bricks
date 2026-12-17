@@ -5,6 +5,7 @@ import type { MatchResult } from './results.ts'
 import './results.css'
 import { useChoiceKeys } from '../ui/choice-keys.ts'
 import { PlayerTile } from '../net/NetLobby.tsx'
+import { EmptyScores } from '../ui/EmptyScores.tsx'
 
 const OUTCOME_LABEL = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const
 
@@ -36,7 +37,7 @@ export function MultiplayerHighscores({ mode, onPlay, limit = 10, heading = true
   const label = mode === 'battle' ? 'Battle highscores' : 'Score Duel highscores'
   return <section aria-label={label}>
     {heading && !onPlay && <h2 className="result-section-title">{mode === 'battle' ? 'Battle' : 'Score Duel'} top {limit}</h2>}
-    {error ? <p role="alert">{error}</p> : (mode === 'battle' ? battle : duel).length === 0 ? <div className="empty-scores"><p>No scores yet.</p>{onPlay && <button className="button button-primary" onClick={onPlay}>Play 2 Players</button>}</div>
+    {error ? <p role="alert">{error}</p> : (mode === 'battle' ? battle : duel).length === 0 ? <EmptyScores>{onPlay && <button className="button button-primary" onClick={onPlay}>Play 2 Players</button>}</EmptyScores>
       : mode === 'score-duel'
         ? <table className="score-cards" aria-label={label}><thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Result</th><th>Score</th></tr></thead><tbody>{duel.map((p, i) => <tr key={p.id} className={p.id === `${currentMatch}:${owner}` ? 'own' : undefined}><td className="rank">{i + 1}</td><td className="name">{p.name}<YouMark own={p.uid === owner} /></td><td className="meta">{OUTCOME_LABEL[p.outcome]} · Level {String(p.level).padStart(2, '0')} · {p.lines} lines</td><td className="value">{p.score.toLocaleString()}</td></tr>)}</tbody></table>
         : <><table className="score-cards" aria-label={label}><thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Record</th><th>Wins</th></tr></thead><tbody>{battle.map((p, i) => <tr key={p.uid} className={p.uid === owner ? 'own' : undefined}><td className="rank">{i + 1}</td><td className="name">{p.name}<YouMark own={p.uid === owner} /></td><td className="meta">{p.played} played · {Math.round(p.wins / p.played * 100)}% · {p.score.toLocaleString()} pts · {p.sent} rows sent</td><td className="value">{p.wins} {p.wins === 1 ? 'win' : 'wins'}</td></tr>)}</tbody></table>{onPlay && <p className="ranking-note">Ranked by wins, then win rate and points.</p>}</>}
@@ -77,28 +78,23 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     ? own.outcome === 'draw' ? 'Both boards topped out together' : `${own.outcome === 'win' ? 'You' : other.name} survived ${(Math.abs(own.battle!.frame - other.battle!.frame) / 60).toFixed(1)} s longer`
     : own.outcome === 'draw' ? 'Equal scores' : `${own.outcome === 'win' ? 'Ahead' : 'Behind'} by ${difference.toLocaleString()} points`
   const record = headToHead(archive.some(m => m.id === result.id) ? archive : [...archive, result], result.mode, own.uid, other.uid)
-  const better = (a: number, b: number, higher = true) => a === b ? '' : (a > b) === higher ? 'better' : ''
   return createPortal(<main ref={screen} className={`match-results choices outcome-${own.outcome}`} aria-label="Match results">
     <div className="result-bar"><span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span><span className="match-chip match-room">Room <b>{result.roomCode}</b></span></div>
     <header className="result-head">
       <h1 ref={heading} tabIndex={-1}>{own.outcome === 'win' ? 'You win' : own.outcome === 'loss' ? 'You lose' : 'Draw'}</h1>
       <p>{subtitle}</p>
     </header>
-    <table className="result-players" aria-label="Final scores"><thead className="visually-hidden"><tr><th>Player</th><th>Score</th><th>Level and lines</th><th>Result</th></tr></thead>
+    <table className="result-players" aria-label="Final scores"><thead className="visually-hidden"><tr><th>Player</th><th>{battle ? 'Survived' : 'Score'}</th><th>{battle ? 'Rows sent and cancelled' : 'Level and lines'}</th><th>Result</th></tr></thead>
       {/* F-085: players are listed host first, so each keeps the tile colour of the lobby and the match. */}
       <tbody>{result.players.map((p, index) => <tr key={p.uid} className={p.uid === uid ? 'own' : 'other'}>
         <td className="player"><PlayerTile name={p.name} index={index} className="result-tile" /><span className="pname">{p.name}</span></td>
-        <td className="score">{p.score.toLocaleString()}</td>
-        <td className="meta">Level <b>{String(p.level).padStart(2, '0')}</b> · Lines <b>{p.lines}</b></td>
+        {/* F-089: the number that decided the match is the big one: survival in Battle, points in Score Duel. */}
+        <td className="score">{battle && p.battle ? survivalTime(p.battle.frame) : p.score.toLocaleString()}</td>
+        <td className="meta">{battle && p.battle ? <>Rows sent <b>{p.battle.sent}</b> · Cancelled <b>{p.battle.cancelled}</b></> : <>Level <b>{String(p.level).padStart(2, '0')}</b> · Lines <b>{p.lines}</b></>}</td>
         <td className={`outcome ${p.outcome}`}>{p.outcome === 'win' ? 'Winner' : OUTCOME_LABEL[p.outcome]}</td>
       </tr>)}</tbody></table>
-    {battle && <table className="result-compare" aria-label="Battle statistics"><thead><tr><th scope="col">{own.name}</th><th scope="col"><span className="lbl">Battle</span></th><th scope="col">{other.name}</th></tr></thead><tbody>
-      <tr><td className={better(own.battle!.frame, other.battle!.frame)}>{survivalTime(own.battle!.frame)}</td><th scope="row">Survived</th><td className={better(other.battle!.frame, own.battle!.frame)}>{survivalTime(other.battle!.frame)}</td></tr>
-      <tr><td className={better(own.battle!.sent, other.battle!.sent)}>{own.battle!.sent}</td><th scope="row">Rows sent</th><td className={better(other.battle!.sent, own.battle!.sent)}>{other.battle!.sent}</td></tr>
-      <tr><td className={better(own.battle!.cancelled, other.battle!.cancelled)}>{own.battle!.cancelled}</td><th scope="row">Cancelled</th><td className={better(other.battle!.cancelled, own.battle!.cancelled)}>{other.battle!.cancelled}</td></tr>
-    </tbody></table>}
     <section className="result-card-box" aria-label="Head to head">
-      <div className="row"><strong>{own.name} vs {other.name}</strong><b className="record">{record.wins}–{record.losses}{record.draws ? `–${record.draws}` : ''}</b></div>
+      <div className="row"><strong>Head to head</strong><b className="record">{record.wins}–{record.losses}{record.draws ? `–${record.draws}` : ''}</b></div>
       <div className="row"><span className="pills">{record.recent.map((outcome, i) => <span key={i} className={`pill ${outcome}`} aria-label={OUTCOME_LABEL[outcome]}>{outcome === 'win' ? 'W' : outcome === 'loss' ? 'L' : 'D'}</span>)}</span><span className="muted">Last {record.recent.length} {record.recent.length === 1 ? 'match' : 'matches'}</span></div>
     </section>
     {saving && <p role="status">Saving results…</p>}

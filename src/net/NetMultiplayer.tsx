@@ -1,4 +1,4 @@
-import { HashIcon, PlusIcon } from '../ui/TileIcons.tsx'
+import { HashIcon } from '../ui/TileIcons.tsx'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
 import type { CSSProperties } from 'react'
@@ -67,7 +67,8 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   const lobbyRef = useRef<{ round: number; revision: number; ready: boolean } | null>(null)
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; roomRef.current?.disconnect() } }, [])
-  useLayoutEffect(() => { heading.current?.focus() }, [room?.code])
+  // F-088: the room heading can sit below the fold, so focusing it must not scroll the page.
+  useLayoutEffect(() => { heading.current?.focus({ preventScroll: true }) }, [room?.code])
   // The admin page's notices for 2 Players (network-kit F-066).
   useEffect(() => {
     const watcher = watchNotices(ROOMS_SERVER, { mode: 'duo' })
@@ -241,7 +242,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
 
   return <><main className="shell" inert={playing || completed !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
     <SubpageBar title="2 Players" heading={!room} headingRef={room ? undefined : heading} disabled={busy} onBack={back} aside={room ? undefined : <>Playing as <b>{username}</b></>} />
-    <section className="settings-card multiplayer-card" aria-busy={busy}>
+    <section className={`settings-card multiplayer-card${room ? '' : ' mp-start'}`} aria-busy={busy}>
       {room && <section className="lobby-versus" aria-label="Players">
         {host ? <PlayerCard name={host.name} role="Host" state={cardState(host.id, host.status === 'online')} me={host.id === me} index={0} /> : <WaitingCard />}
         <span className="lobby-vs" aria-hidden="true">VS</span>
@@ -251,7 +252,8 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         <span className="room-code-label" aria-hidden="true">Room code</span>
         <h1 ref={heading} tabIndex={-1} aria-label={`Room ${room.code}`} className="code-tiles" style={{ '--count': room.code.length } as CSSProperties}>{[...room.code].map((letter, index) => <span aria-hidden="true" className="brand-tile" key={index}>{letter}</span>)}</h1>
         <div className="room-copy">
-          <button className="back-button" onClick={() => void copy(inviteLink, 'Invite link copied.')}>Copy Invite Link</button>
+          {/* F-088 Q1: while alone, sharing the invitation is the next step, so it is the orange button. */}
+          <button className="button button-primary room-invite" onClick={() => void copy(inviteLink, 'Invite link copied.')}>Copy Invite Link</button>
           <button className="back-button" onClick={() => void copy(room.code, 'Code copied.')}>Copy Code</button>
           <InviteQr url={inviteLink} full={false} />
         </div>
@@ -262,17 +264,13 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
       {busy && <p role="status">Connecting…</p>}
       {room ? <>
         {other && otherUid && <Rivalry ownUid={`nk:${player}`} otherUid={otherUid} ownName={username} otherName={other.name} />}
-        {other && <div className="invite-chip">
-          <span className="invite-chip-label" aria-hidden="true">Room</span>
-          <h1 ref={heading} tabIndex={-1} aria-label={`Room ${room.code}`}>{room.code}</h1>
-          <button className="back-button" onClick={() => void copy(inviteLink, 'Invite link copied.')}>Copy Invite Link</button>
-        </div>}
+        {/* F-088: three blocks: the players (above), the match settings, then the actions. */}
         <section className="match-settings" aria-label="Match settings">
           <ModeCards value={data.settings.mode} onChange={isHost ? mode => saveSettings({ mode }) : undefined} />
-          {isHost ? <div className="setting-group">
+          {isHost ? <><span className="setting-label">Rules</span><div className="setting-group">
             <Segmented label="Rules" value={data.settings.rules} options={[{ value: 'modern', label: 'Modern' }, { value: 'classic', label: 'Classic' }]} onChange={rules => saveSettings({ rules })} />
             <Stepper label="Starting level" value={data.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => saveSettings({ startLevel })} />
-          </div> : <>
+          </div></> : <>
             <p className="lobby-chooser">{hostName} chooses mode and rules</p>
             <dl className="match-rows">
               <div><dt>Rules</dt><dd>{data.settings.rules === 'modern' ? 'Modern' : 'Classic'}</dd></div>
@@ -282,22 +280,29 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         </section>
         <div className="lobby-actions">
           {isHost && ready && <button className="button button-primary lobby-big" disabled={!canStart} onClick={() => { setError(''); room.start() }}>Start Match</button>}
-          <button type="button" aria-pressed={ready} className={ready ? 'lobby-ready on' : 'button button-primary lobby-big'} onClick={() => setReady(value => !value)}>
+          <button type="button" aria-pressed={ready} className={ready ? 'lobby-ready on' : other ? 'button button-primary lobby-big' : 'secondary-card lobby-big'} onClick={() => setReady(value => !value)}>
             {ready && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}Ready
           </button>
           {startHint && <p role="status" className="lobby-hint">{startHint}</p>}
         </div>
-        <div className="room-actions">
-          {/* F-082 Q1 and Q3: a link to watch without playing, and how many are watching. */}
+        {other && <div className="invite-chip">
+          <span className="invite-chip-label" aria-hidden="true">Room</span>
+          <h1 ref={heading} tabIndex={-1} aria-label={`Room ${room.code}`}>{room.code}</h1>
+          <button className="back-button" onClick={() => void copy(inviteLink, 'Invite link copied.')}>Copy Invite Link</button>
+        </div>}
+        {/* F-082 Q1 and Q3, F-088: the watch link and how many are watching on one row. */}
+        <div className="lobby-watch-row">
           {watchers > 0 && <p className="lobby-watchers" role="status"><EyeIcon />{watchers} watching</p>}
           <button className="back-button" onClick={() => void copy(watchLink(room.code), 'Watch link copied.')}>Copy Watch Link</button>
+        </div>
+        <div className="room-actions">
           {/* T-009 Q1: as in the Firebase version, the host can hand the host role to the guest in the lobby. */}
           {isHost && other && otherOnline && (state?.phase === 'lobby' || state?.phase === 'ended') && <button className="back-button" onClick={() => { setError(''); room.handover(other.id) }}>Transfer Host</button>}
           <button className="back-button" onClick={leaveRoom}>Leave Lobby</button>
         </div>
       </> : <>
-        <section className="mp-choice mp-host" aria-labelledby="host-heading">
-          <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><PlusIcon /></span><h2 id="host-heading">Host a game</h2></div>
+        {/* F-088: no card around a single button; the host button stands on its own. */}
+        <section className="mp-host-plain" aria-label="Host a game">
           <button className="button button-primary" disabled={busy} onClick={() => void connect(() => createRoom(username))}>Host Game</button>
           {lastRoom && <button className="secondary-card" disabled={busy} onClick={() => void connect(() => joinRoom(username, lastRoom))}>Rejoin Last Room</button>}
         </section>

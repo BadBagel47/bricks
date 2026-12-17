@@ -52,6 +52,8 @@ export function Rivalry({ ownUid, otherUid, ownName, otherName }: { ownUid: stri
   const record = (() => { void version; try { return headToHead(readResults(), null, ownUid, otherUid, 5) } catch { return null } })()
   if (!record) return null
   const played = record.wins + record.losses + record.draws
+  // F-088: head to head only once there is a match to show.
+  if (!played) return null
   const letter = { win: 'W', loss: 'L', draw: 'D' } as const
   const word = { win: 'win', loss: 'loss', draw: 'draw' } as const
   return <section className="lobby-rivalry" aria-label="Head to head">

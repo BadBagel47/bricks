@@ -1,6 +1,7 @@
 import { lineClearEffect } from './ui/board-effects.ts'
 import type { ClearEffect } from './ui/board-effects.ts'
 import { SubpageBar } from './ui/SubpageBar.tsx'
+import { EmptyScores } from './ui/EmptyScores.tsx'
 import { MultiplayerHighscores } from './multiplayer/ResultViews.tsx'
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
@@ -668,7 +669,7 @@ function App() {
       </div>
       <div id="score-panel" role="tabpanel" aria-labelledby={`score-tab-${scoreTab}`}>
         {scoreTab === 'single' ? (highscores.length === 0
-          ? <div className="empty-scores"><p>No scores yet.</p><button className="button button-primary" onClick={beginGame}>Play 1 Player</button></div>
+          ? <EmptyScores><button className="button button-primary" onClick={beginGame}>Play 1 Player</button></EmptyScores>
           : <HighscoreTable records={highscores} />)
           : <MultiplayerHighscores mode={scoreTab} onPlay={() => setView('multiplayer')} />}
       </div>
@@ -688,7 +689,8 @@ function App() {
       <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
     </section>
     {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={72} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} custom={personal.customLayout} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={game.status === 'playing'} apply={apply} />}
-    <p className="controller-status" aria-live="polite">{controllerStatus}</p>
+    {/* F-092: under the board only when a controller is connected; Settings shows the full status. */}
+    <p className="controller-status" aria-live="polite">{controllerStatus.startsWith('Gamepad connected') ? controllerStatus : ''}</p>
     <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{gameAnnouncement}</p>
     <p className="control-hint" aria-label="Keyboard controls">{keyLabel(bindings.moveLeft)} {keyLabel(bindings.moveRight)} Move · {softDropAllowed(personal.dropMode) ? `${keyLabel(bindings.softDrop)} Soft drop · ` : ''}{keyLabel(bindings.rotateCounterclockwise)} {keyLabel(bindings.rotateClockwise)} Rotate · {hardDropAllowed(personal.dropMode) ? `${keyLabel(bindings.hardDrop)} Hard drop` : 'Hard Drop off'}{game.holdEnabled ? ` · ${keyLabel(bindings.hold)} Hold` : ''} · {keyLabel(bindings.pause)} / Esc Pause</p>
     </main>
