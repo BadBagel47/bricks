@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Security (2026-12-17, T-018)
+- Vite updated to 8.4.4 (Dependabot alert 2: a network-exposed development server could run remote code; only local development was affected, not the published game).
+
 ### Added (2026-12-03, F-082)
 - F-082: watch a 2 Players match without playing, on a computer, tv or phone: both boards with the score, lines, garbage sent and level between them, and the winner at the end. Open it with Copy Watch Link in the lobby, the QR code on the viewer's screen, or Watch Game with the room code. Up to four can watch; the players see how many.
 
