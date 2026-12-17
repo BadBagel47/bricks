@@ -18,6 +18,7 @@ export interface PersonalSettings {
   readonly musicVolume: number
   readonly effectsEnabled: boolean
   readonly effectsVolume: number
+  /** F-094: touch buttons shown ('dpad') or hidden ('swipe'); swiping works either way. Kept as stored before F-094. */
   readonly mobileControlMethod: 'dpad' | 'swipe'
   readonly touchButtonSize: number
   readonly leftHandedControls: boolean

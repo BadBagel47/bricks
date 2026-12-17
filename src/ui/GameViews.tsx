@@ -50,7 +50,8 @@ export function Playfield({ game, swipeMode, onSwipe, swipeArea, ghost = false, 
     }
     const down = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' || swipe.current) return
-      if ((event.target as Element | null)?.closest('button, a, input, select, label, [role=button], [role=dialog], .hold-box')) return
+      // F-094: a touch on the buttons area (shown buttons) is never a swipe, so a near miss does not rotate.
+      if ((event.target as Element | null)?.closest('button, a, input, select, label, [role=button], [role=dialog], .hold-box, .touch-split')) return
       const rect = board.getBoundingClientRect()
       swipe.current = { tracker: new SwipeTracker({ x: event.clientX, y: event.clientY }, event.timeStamp, { left: rect.left, width: rect.width }), pointer: event.pointerId }
       try { area.setPointerCapture(event.pointerId) } catch { /* The pointer may already be gone. */ }

@@ -585,7 +585,11 @@ function App() {
       {/* F-069: touch controls together, only on devices with a touch screen (F-068). */}
       {(touchScreen || showAllSettings) && <>
       <h2 className="settings-heading">Touch controls</h2>
-      <Segmented label="Touch controls" value={personal.mobileControlMethod} options={[{ value: 'dpad', label: 'Buttons' }, { value: 'swipe', label: 'Swipe' }]} onChange={(mobileControlMethod) => savePersonal({ ...personal, mobileControlMethod })} />
+      {/* F-094 (owner, 2026-12-17): one touch system; swiping always works and the buttons can be hidden. */}
+      <div className="setting-group">
+      <label className="toggle-row"><span>Show buttons</span><input checked={personal.mobileControlMethod === 'dpad'} onChange={(event) => savePersonal({ ...personal, mobileControlMethod: event.target.checked ? 'dpad' : 'swipe' })} type="checkbox" /></label>
+      </div>
+      <p className="setting-hint">Swiping on the game screen always works: drag to move, tap to rotate.</p>
       {personal.mobileControlMethod === 'dpad' && <div className="settings-appear">
         <span className="setting-label">Rotate buttons</span>
         <Segmented label="Rotate buttons" value={personal.rotateButtons} options={[{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]} onChange={(rotateButtons) => savePersonal({ ...personal, rotateButtons })} />
@@ -680,7 +684,7 @@ function App() {
         <div className={levelUp ? 'level-up' : undefined} key={`level-${levelUp}`}><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
         <div><span>Lines</span><strong>{game.lines}</strong></div>
       </aside>
-      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={personal.mobileControlMethod === 'swipe'} onSwipe={apply} swipeArea={gameScreen} />
+      <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode onSwipe={apply} swipeArea={gameScreen} />
       <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
     </section>
     {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={72} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} custom={personal.customLayout} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={game.status === 'playing'} apply={apply} />}

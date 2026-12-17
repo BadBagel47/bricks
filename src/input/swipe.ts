@@ -65,6 +65,9 @@ export class SwipeTracker {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < Math.min(TAP_TRAVEL, this.cell * 0.6)) return []
       this.axis = Math.abs(dx) > Math.abs(dy) ? 'sideways' : dy > 0 ? 'down' : 'up'
     }
+    // B-057: an upward start does nothing until the finger lifts, so a swipe whose sideways travel
+    // then outweighs its upward travel becomes a sideways swipe (a quick thumb often arcs up first).
+    if (this.axis === 'up' && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) >= Math.min(TAP_TRAVEL, this.cell * 0.6)) this.axis = 'sideways'
     if (this.axis === 'sideways') {
       const target = Math.sign(dx) * Math.floor(Math.abs(dx) / this.cell + STEP_LEAD)
       const step = target - this.columns
@@ -88,7 +91,8 @@ export class SwipeTracker {
     this.stopped = true
     if (this.travel < TAP_TRAVEL && this.axis === null) return [this.start.x < this.board.left + this.board.width / 2 ? 'rotateCounterclockwise' : 'rotateClockwise']
     const { vx, vy } = this.velocity()
-    if (this.axis === 'up') return point.y - this.start.y < -UP_SWIPE || -vy > FLICK_SPEED ? [...actions, 'hardDrop'] : actions
+    // B-057: only a mostly upward flick hard drops, not a sideways one that also rises.
+    if (this.axis === 'up') return point.y - this.start.y < -UP_SWIPE || (-vy > FLICK_SPEED && -vy > Math.abs(vx)) ? [...actions, 'hardDrop'] : actions
     if (this.axis === 'down' && vy > FLICK_SPEED) return [...actions, 'hardDrop']
     if (this.axis === 'sideways' && Math.abs(vx) > FLICK_SPEED) return [...actions, ...Array<GameAction>(10).fill(vx < 0 ? 'moveLeft' : 'moveRight')]
     return actions

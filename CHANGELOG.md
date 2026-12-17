@@ -9,6 +9,10 @@ not publish version numbers yet; entries are grouped by deployment.
 ### Security (2026-12-17, T-018)
 - Vite updated to 8.4.4 (Dependabot alert 2: a network-exposed development server could run remote code; only local development was affected, not the published game).
 
+### Changed (2026-12-17, B-057, F-094, branch `design-review`)
+- F-094: one touch control system: swiping always works on the game screen, together with the buttons; Settings has a Show buttons switch instead of Buttons or Swipe.
+- B-057: a swipe that starts upward and turns sideways now moves the piece instead of hard dropping it.
+
 ### Changed (2026-12-09, design review run A, branch `design-review`)
 - B-055: on the 2 Players result the Rematch and Main Menu buttons come right after the match, so they no longer cover the top 3.
 - B-056: the viewer's result shows how many matches each player has won while watching, the survival times (Battle) or points (Score Duel), and Winner only on the winner's board.

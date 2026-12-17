@@ -231,6 +231,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 
 .settings-card .name-form{margin-top:0}
 .setting-label{display:block;margin:18px 0 8px;font-size:14px;color:var(--soft)}
+.setting-hint{margin:8px 2px 0;font-size:14px;color:var(--muted)}
 .segmented{display:grid;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px}
 .segmented button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-family:inherit;font-weight:500;font-size:15px;cursor:pointer}
 .segmented button[aria-checked=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}

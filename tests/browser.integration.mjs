@@ -305,9 +305,8 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   await mobilePause.click()
   await page.getByRole('heading', { name: 'Paused', exact: true }).waitFor()
   await page.getByRole('button', { name: 'Resume', exact: true }).click()
-  await mainMenu(page); await settings(page)
-  await page.getByRole('radio', { name: 'Swipe', exact: true }).click()
-  await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
+  // F-094: swiping works with the buttons shown; no setting to change first.
+  await mainMenu(page)
   await start(page)
   const board = await page.getByRole('img', { name: 'Game board, 10 columns by 20 rows' }).boundingBox()
   const initial = await minX(page)
@@ -729,7 +728,7 @@ test('F-068: no touch screen: no touch controls in a narrow window, no touch-onl
   await mainMenu(page)
   await settings(page)
   await page.getByRole('radiogroup', { name: 'Drop' }).waitFor() // the Settings view is shown
-  assert.equal(await page.getByRole('radiogroup', { name: 'Touch controls' }).count(), 0)
+  assert.equal(await page.getByLabel('Show buttons', { exact: true }).count(), 0)
   assert.equal(await page.getByRole('button', { name: 'Edit Layout', exact: true }).count(), 0)
   assert.equal(await page.getByLabel('Left-handed layout', { exact: true }).count(), 0)
   assert.equal(await page.getByRole('radiogroup', { name: 'Drop' }).count(), 1, 'Drop also applies to the keyboard')
@@ -784,7 +783,7 @@ test('F-070, F-071: Shift-click shows all settings; arrow keys on the start scre
   assert.deepEqual(await selected(), ['Open personal settings'])
   await page.keyboard.down('Shift'); await page.keyboard.press('Enter'); await page.keyboard.up('Shift')
   await page.getByText('Showing all settings', { exact: true }).waitFor()
-  await page.getByRole('radiogroup', { name: 'Touch controls' }).waitFor()
+  await page.getByLabel('Show buttons', { exact: true }).waitFor()
   // Arrow keys: down to the Rules choice, then right changes it.
   const focusedText = () => page.evaluate(() => document.activeElement?.textContent ?? '')
   for (let i = 0; i < 30 && (await focusedText()) !== 'Modern'; i++) await page.keyboard.press('ArrowDown')
@@ -801,12 +800,12 @@ test('F-070, F-071: Shift-click shows all settings; arrow keys on the start scre
   await page.keyboard.press('ArrowRight')
   assert.equal(await page.getByLabel('Music', { exact: true }).isChecked(), true)
   // A hidden setting changed while all are shown is saved.
-  await page.getByRole('radio', { name: 'Swipe', exact: true }).click()
+  await page.getByLabel('Show buttons', { exact: true }).uncheck()
   await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
   await page.getByRole('button', { name: 'Open personal settings' }).click()
   await page.getByRole('radiogroup', { name: 'Drop' }).waitFor()
   assert.equal(await page.getByText('Showing all settings', { exact: true }).count(), 0, 'only for that visit')
-  assert.equal(await page.getByRole('radiogroup', { name: 'Touch controls' }).count(), 0)
+  assert.equal(await page.getByLabel('Show buttons', { exact: true }).count(), 0)
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.personal.v1')).mobileControlMethod), 'swipe')
 })
 

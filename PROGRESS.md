@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## Runs H, I and J — 2026-12-17
+
+Owner: "Kör H, I och J rek". J (T-018) on `main`: Vite 8.4.4 for Dependabot alert 2 (development server only); published, alert marked fixed; `ws` (through wrangler) and `semver` advisories remain in development tools. H (B-057) and I (F-094) in branch `design-review` after merging `main`: `SwipeTracker` turns an upward start into a sideways swipe once sideways travel outweighs it, and an upward flick must be mostly upward; swiping is always on (Playfield `swipeMode`), never starting on `.touch-split` (the shown buttons); Settings → Show buttons (stored as `mobileControlMethod` 'dpad'/'swipe', so earlier Swipe players keep hidden buttons). Checked: unit 163 (new B-057 test), lint, build, browser 38 (the swipe test now runs with buttons shown; Show buttons switch), network 4; Settings screenshot on a phone.
+
 ## Design review and run A — 2026-12-09
 
 Owner: "vad skulle du jobba med" for top-tier design, Fable allowed. 27 screenshots (phone and computer, 2 Players and the viewer against local rooms); an independent review by Fable plus own checks (contrast fine, about 40 font sizes of 11–13 px, small targets only in Settings' keyboard and controller lists, Settings about 3,700 px long on a phone); one Fable claim (few focus rings) was wrong, a global focus ring exists. Findings B-055, B-056, F-085–F-093, runs A–G. Owner: "Gör kommande ändringar i en egen gren. Kör a rek" and Vivid as default. Branch `design-review` from `main`: result buttons in the flow before the top 3; `PlayerTile` in lobby, match header, result and viewer; the viewer's result with the watched-match count, survival times or points and Winner / Game over notes; title-case buttons and sentence-case labels (tests updated); Vivid (`classic`) default, saved Retro kept. Checked: unit 162, lint, build, browser 38, network 4 (new viewer assertions); screenshots on phone and computer. Not on `main` yet, so not live.

@@ -63,6 +63,19 @@ test('B-044: a flick at release sends the piece all the way', () => {
   assert.deepEqual(up.end({ x: 150, y: 200 }, 1000), ['hardDrop'], 'a long upward swipe still hard drops')
 })
 
+test('B-057: a drag that starts upward and then goes sideways moves the piece and does not hard drop', () => {
+  // The owner's case: right after a swipe-up hard drop, a quick thumb arcs up before going left.
+  const arc = new SwipeTracker({ x: 200, y: 500 }, 0, BOARD)
+  const out = [arc.move({ x: 190, y: 478 }, 30)]
+  for (let i = 1; i <= 8; i++) out.push(arc.move({ x: 190 - i * 15, y: 470 }, 30 + i * 12))
+  const moves = out.flat()
+  assert.ok(moves.length >= 3 && moves.every(action => action === 'moveLeft'), `the piece follows the finger left: ${moves}`)
+  assert.equal(arc.end({ x: 70, y: 420 }, 140).includes('hardDrop'), false, 'releasing does not hard drop')
+  const up = new SwipeTracker({ x: 150, y: 300 }, 0, BOARD)
+  drag(up, { x: 150, y: 300 }, { x: 160, y: 200 }, 0, 6)
+  assert.deepEqual(up.end({ x: 162, y: 190 }, 110), ['hardDrop'], 'a mostly upward flick still hard drops')
+})
+
 test('B-044: a tap rotates by board half, and nothing happens after the piece has locked', () => {
   assert.deepEqual(new SwipeTracker({ x: 50, y: 300 }, 0, BOARD).end({ x: 52, y: 301 }, 90), ['rotateCounterclockwise'])
   assert.deepEqual(new SwipeTracker({ x: 250, y: 300 }, 0, BOARD).end({ x: 251, y: 302 }, 90), ['rotateClockwise'])
