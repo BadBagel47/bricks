@@ -627,10 +627,11 @@ function App() {
         <TouchPreview rotateButtons={personal.rotateButtons} dropMode={personal.dropMode} leftHanded={personal.leftHandedControls} holdEnabled={playRules(singlePlayer.rules).hold} holdPlacement={personal.holdPlacement} />
         <button className="back-button layout-edit-button" type="button" onClick={() => setView('layout')}>Edit Layout</button>
       </div>}
-      <div className="setting-group">
+      {/* These two only concern the buttons, so they show only while the buttons are shown (owner, 2026-12-18). */}
+      {personal.mobileControlMethod === 'dpad' && <div className="setting-group settings-appear">
       <label className="toggle-row"><span>Left-handed layout</span><input checked={personal.leftHandedControls} onChange={(event) => savePersonal({ ...personal, leftHandedControls: event.target.checked })} type="checkbox" /></label>
       <label className="toggle-row"><span>Hide touch controls when a controller is connected</span><input checked={personal.hideTouchControlsWhenController} onChange={(event) => savePersonal({ ...personal, hideTouchControlsWhenController: event.target.checked })} type="checkbox" /></label>
-      </div>
+      </div>}
       </>}
       {/* F-069: controls for every device (touch, keyboard and controller). */}
       <h2 className="settings-heading" id="settings-controls">Controls</h2>
@@ -677,6 +678,8 @@ function App() {
         <li>Cloudflare and GitHub Pages see your IP address when you connect.</li>
         <li>Clear your browser data to remove what is saved on this device.</li>
       </ul>
+      {/* The build this device runs (owner, 2026-12-18): shows at a glance whether a new version has arrived. */}
+      <p className="app-version">Version {__APP_VERSION__}</p>
       {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
     </section>
   </main>

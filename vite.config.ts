@@ -3,7 +3,15 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
+import { execSync } from 'node:child_process'
 import { cacheVersion, precacheList } from './src/offline/precache.ts'
+
+/** The build shown in Settings: the commit (CI's GITHUB_SHA, else git) and the build date (UTC). */
+function appVersion(): string {
+  let commit = process.env.GITHUB_SHA ?? ''
+  if (!commit) try { commit = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim() } catch { commit = 'local' }
+  return `${commit.slice(0, 7)} · ${new Date().toISOString().slice(0, 10)}`
+}
 
 /** F-075: after a build, write sw.js with the list of built files for offline play. */
 function offline(): Plugin {
@@ -27,4 +35,5 @@ export default defineConfig({
   // Relative asset URLs let the same build run under /bricks/ on GitHub Pages.
   base: './',
   plugins: [react(), offline()],
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
 })

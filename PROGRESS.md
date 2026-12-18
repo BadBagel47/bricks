@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-095 — 2026-12-18
+
+Owner (screenshot of Settings): wanted the version in Settings; asked whether the two switches under Show buttons should hide when it is off ("synligheten borde skiftas mellan on/off"). `vite.config.ts` defines `__APP_VERSION__` (GITHUB_SHA or git, short, plus the UTC build date); `.app-version` under Privacy; the Left-handed / Hide touch controls group renders only with buttons shown. The owner's earlier "not visible" was an old version on the phone (they confirmed they had missed it). Checked: unit 163, lint, build, browser 39 (the F-091 test covers both).
+
 ## Design runs D, B and E — 2026-12-17
 
 Owner: "D, B och E rek". In branch `design-review`. D: tokens in `index.css` (`--text-sm`, `--r-sm/md/lg`, `--btn`, `--btn-lg`); a script swept 26 font sizes and the radii; button heights unified; `--display` without Space Grotesk. B: `@media (min-width:1100px) and (min-height:700px) and (hover:hover)` rules for `.shell.game-shell` (width cap lifted, board up to 560 px, `--side-w`) and `.multiplayer-game` (`--side` 62 % of the board, wider padding, clamp() text); first try clipped the right column at 1920 × 1080 because `.game-shell` had max-width 980 px. E: `settings-jump` nav, section ids, `usedKeyboard`/`usedController` stored in localStorage, `(any-pointer: fine)` shows them on laptops, conditional Save Name, `.reset-button` as `back-button`, 28 px `.key-clear`, `gamepadButtonLabel(button, standard)`. Checked: unit 163, lint, build, browser 39 (new F-091 test; the mappings test presses a key first), network 4; screenshots at phone, 1280 × 720, 1440 × 900 and 1920 × 1080.

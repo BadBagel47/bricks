@@ -113,6 +113,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-18: F-095 version in Settings; button-only switches follow Show buttons.
   - 2026-12-18: design runs A–G, B-057 swipe fix and F-094 one touch system published (from `design-review`).
   - 2026-12-17: T-018 Vite 8.4.4 (security, development server only).
   - 2026-12-03: F-082 viewer for 2 Players on a computer, tv or phone (arena layout).

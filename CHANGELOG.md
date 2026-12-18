@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-18, F-095)
+- Settings shows the version this device runs at the bottom. Left-handed layout and Hide touch controls… show only while Show buttons is on.
+
 ### Security (2026-12-17, T-018)
 - Vite updated to 8.4.4 (Dependabot alert 2: a network-exposed development server could run remote code; only local development was affected, not the published game).
 

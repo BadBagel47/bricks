@@ -903,3 +903,5 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
   .game-side .piece-preview,.game-side .empty-hold{width:clamp(96px,7vw,150px)}
   .game-shell>.control-hint{font-size:clamp(14px,.9vw,18px)}
 }
+/* The build version at the bottom of Settings. */
+.app-version{margin:28px 0 0;color:var(--muted);font-size:var(--text-sm);text-align:center;font-variant-numeric:tabular-nums}

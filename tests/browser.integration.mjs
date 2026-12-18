@@ -233,6 +233,12 @@ test('F-091: Settings on a phone: section links, Keyboard and Controller once us
   assert.ok(top >= 0 && top < 200, `the Controls section is scrolled to the top (${top})`)
   await page.keyboard.press('Shift')
   await page.getByRole('heading', { name: 'Keyboard', exact: true }).waitFor()
+  // The button-only settings follow Show buttons; the version is shown at the bottom.
+  assert.equal(await page.getByLabel('Left-handed layout', { exact: true }).count(), 1)
+  await page.getByLabel('Show buttons', { exact: true }).uncheck()
+  assert.equal(await page.getByLabel('Left-handed layout', { exact: true }).count(), 0)
+  assert.equal(await page.getByLabel('Hide touch controls when a controller is connected', { exact: true }).count(), 0)
+  assert.match(await page.locator('.app-version').textContent(), /^Version ([0-9a-f]{7}|local) · \d{4}-\d{2}-\d{2}$/)
 })
 
 test('settings and mappings survive reload; leaving capture does not intercept gameplay', async () => {
