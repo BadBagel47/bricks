@@ -125,6 +125,12 @@
   .watch-count .watch-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .match-chip.watch-count{padding:0 7px;gap:3px}.match-chip.watch-count svg{width:14px;height:14px}
 }
+/* The narrowest phones (320 px) keep spare room in the bar also with a viewer chip: tighter chips after the rules above. */
+@media (max-width:360px){
+  .match-bar{gap:5px}
+  .match-chip{padding:0 8px}
+  .match-chip.watch-count{padding:0 6px}
+}
 
 /* B-038: on tablets and wider screens the boards grow as far as the height allows (portrait
    tablets used the phone cap of 300 px), and the top bar and score cards are exactly as wide as

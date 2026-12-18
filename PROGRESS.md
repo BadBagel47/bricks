@@ -11,7 +11,7 @@
 
 ## B-058 — 2026-12-18
 
-Owner: the board changes size at the start with buttons on. Not reproduced in Chromium (board measured every frame for 3 s: one size). With buttons the board's size is limited by the height formulas (`100dvh - 270px - touch size`), without buttons by the width, which matches "only with buttons"; `100dvh` follows the phone's browser bars. All board and touch-size formulas in `App.css` and `live-game.css` now use `100svh` (the fixed custom-layout positions and `min-height` keep `dvh`). Checked: build, browser 39, network 4; same board sizes in Chromium. Unverified on the iPhone.
+Owner: the board changes size at the start with buttons on. Not reproduced in Chromium (board measured every frame for 3 s: one size). With buttons the board's size is limited by the height formulas (`100dvh - 270px - touch size`), without buttons by the width, which matches "only with buttons"; `100dvh` follows the phone's browser bars. All board and touch-size formulas in `App.css` and `live-game.css` now use `100svh` (the fixed custom-layout positions and `min-height` keep `dvh`). Checked: build, browser 39, network 4; same board sizes in Chromium. Owner confirmed it on the phone. CI's network test then found the 320 px match bar 0.7 px too wide with a viewer chip (the ≤360 px padding was overridden by the later ≤480 px block); a ≤360 px block after it gives the bar room.
 
 ## F-095 — 2026-12-18
 
