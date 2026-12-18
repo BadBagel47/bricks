@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-058 — 2026-12-18
+
+Owner: the board changes size at the start with buttons on. Not reproduced in Chromium (board measured every frame for 3 s: one size). With buttons the board's size is limited by the height formulas (`100dvh - 270px - touch size`), without buttons by the width, which matches "only with buttons"; `100dvh` follows the phone's browser bars. All board and touch-size formulas in `App.css` and `live-game.css` now use `100svh` (the fixed custom-layout positions and `min-height` keep `dvh`). Checked: build, browser 39, network 4; same board sizes in Chromium. Unverified on the iPhone.
+
 ## F-095 — 2026-12-18
 
 Owner (screenshot of Settings): wanted the version in Settings; asked whether the two switches under Show buttons should hide when it is off ("synligheten borde skiftas mellan on/off"). `vite.config.ts` defines `__APP_VERSION__` (GITHUB_SHA or git, short, plus the UTC build date); `.app-version` under Privacy; the Left-handed / Hide touch controls group renders only with buttons shown. The owner's earlier "not visible" was an old version on the phone (they confirmed they had missed it). Checked: unit 163, lint, build, browser 39 (the F-091 test covers both).

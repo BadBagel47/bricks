@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-18, B-058)
+- The board no longer changes size just after a game starts when the touch buttons are shown.
+
 ### Added (2026-12-18, F-095)
 - Settings shows the version this device runs at the bottom. Left-handed layout and Hide touch controls… show only while Show buttons is on.
 
