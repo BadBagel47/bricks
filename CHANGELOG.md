@@ -9,22 +9,22 @@ not publish version numbers yet; entries are grouped by deployment.
 ### Security (2026-12-17, T-018)
 - Vite updated to 8.4.4 (Dependabot alert 2: a network-exposed development server could run remote code; only local development was affected, not the published game).
 
-### Changed (2026-12-17, design runs D, B and E, branch `design-review`)
+### Changed (2026-12-17, design runs D, B and E, published 2026-12-18)
 - F-090: secondary text at least 14 px, fewer corner radii, two button heights; the menu buttons are equally tall; headings use the system's rounded font everywhere (the named font was never loaded).
 - F-087: on computers and tvs the board fills the window's height in 1 Player and the match, the opponent's board is readable beside it, and text grows on large screens.
 - F-091: Settings on a phone: section links at the top, Keyboard and Controller only once used, Save Name only when the name changed, larger reset and remove buttons, named controller buttons.
 
-### Changed (2026-12-17, design runs C, F and G, branch `design-review`)
+### Changed (2026-12-17, design runs C, F and G, published 2026-12-18)
 - F-088: a calmer 2 Players lobby (players, settings with labels, then actions; room and watch links below); Copy Invite Link is the orange button while you wait alone; the start screen has no card around Host Game.
 - F-089: the result shows the deciding number large (survival time in Battle) and no separate Battle table.
 - F-092: Pause on computers, clearer next pieces, a larger board in the match on phones with the buttons right under it, Level and Lines boxed, a visible empty garbage meter and a connection mark that differs in shape.
 - F-093: empty high-score lists look like a list, short screens sit in the middle, page titles line up with the content on computers.
 
-### Changed (2026-12-17, B-057, F-094, branch `design-review`)
+### Changed (2026-12-17, B-057, F-094, published 2026-12-18)
 - F-094: one touch control system: swiping always works on the game screen, together with the buttons; Settings has a Show buttons switch instead of Buttons or Swipe.
 - B-057: a swipe that starts upward and turns sideways now moves the piece instead of hard dropping it.
 
-### Changed (2026-12-09, design review run A, branch `design-review`)
+### Changed (2026-12-09, design review run A, published 2026-12-18)
 - B-055: on the 2 Players result the Rematch and Main Menu buttons come right after the match, so they no longer cover the top 3.
 - B-056: the viewer's result shows how many matches each player has won while watching, the survival times (Battle) or points (Score Duel), and Winner only on the winner's board.
 - F-085: each player keeps one tilted tile colour in the lobby, the match, the result and the viewer.
