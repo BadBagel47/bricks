@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
+| F-096 | Feature | Android home-screen icon: Android shows only the middle two thirds of the maskable icon, so on the owner's Pixel (Brave) it is an orange circle with a B and the tile's edge, without the tilt or the dark background (owner photo, 2026-12-19: "Kan vi göra ikonen på Android mer anpassad?"). Options sketched: A the whole tilted B tile smaller on the dark background (rec.), B the B tile on a blue and a green brick, C a full orange face with the B. Brave adds its own lion badge to home-screen shortcuts; the site cannot remove it. Sketches: https://claude.ai/artifact/CA3rRgKqRC7GeMTGpJMZHt | Low | Proposed | Standard |
 | T-019 | Task | npm audit still reports development-tool advisories after T-018: `ws` 8.0–8.22 (high, through wrangler → miniflare) and `semver` (moderate). Only the local test and deploy tools use them, not the game; update wrangler when a fixed version is out (2026-12-19) | Low | Idea | Standard |
 | T-020 | Task | Prepare Bricks for a possible open-source release (owner, 2026-12-19): choose a licence; check the vendored network-kit copy (its licence and whether it can be published, or how to fetch it instead); remove or generalise docs and config that name private infrastructure (trythis-infra, admin pages, secrets' names, hostnames); check the music and sound assets' rights; decide whether to publish the history or start a fresh repository | Low | Idea | Strong |
 
@@ -192,7 +193,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-19)
 
-Nothing ready to propose.
+- A: F-096, a new maskable icon (192 and 512 px) drawn from the favicon tile; the ordinary icon, the browser tab and the Apple icon stay as they are. Q1: option A, B or C (rec. A).
 
 Not proposed: F-006 (music studio chat); T-019 (wait for a fixed wrangler); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
