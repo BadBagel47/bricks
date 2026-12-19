@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-083 confirmed — 2026-12-19
+
+Owner: "Nu funkar det, Prylen visar spelet". The Prylen session had confirmed its Worker path and asked about `at` (epoch milliseconds from the phone, confirmed); the device only takes over from its face, Klocka or Orakel, and the owner had stayed in the menu after pairing. Prylen proposes a status line in "Om prylen" on its side.
+
 ## B-061 — 2026-12-19
 
 Owner screenshot: the "Screen connected." notice looked out of place. "Kör A rek": `PairingConfirm` shows `lobby-state ready` with a check under the headline (inside `.hero-copy`, so it follows its alignment), fading after 4 s (`reducedMotion()` skips the fade). Q1: the Prylen findings were sent to the Prylen session (Settings said "Last summary: delivered"; the device shows nothing, so the fault is on Prylen's side). Checked: unit 168, lint, build, browser 42 (badge under and aligned with the headline, gone after the fade), network 4; screenshots at Pixel and desktop size.
