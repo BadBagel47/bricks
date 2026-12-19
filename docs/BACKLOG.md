@@ -2,7 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| B-064 | Bug | In the layout editor on the owner's Pixel (Brave, home-screen app), starting the system back swipe from the edge and then letting go without going back makes the board and the controls smaller; the status bar and navigation bar show afterwards (owner photos, 2026-12-19: "När jag sveper in från en kant för att backa, men ångrar mig, så minskar storleken. Kolla om liknande saker händer på fler ställen"). Every game screen sizes the board from the window height (1 Player, 2 Players match, layout editor, viewer), so all of them shrink when Android shows its bars and the window gets shorter; the board grows back by itself if the window does | Medium | Proposed | Standard |
+| B-064 | Bug | In the layout editor on the owner's Pixel (Brave, home-screen app), starting the system back swipe from the edge and then letting go without going back makes the board and the controls smaller; the status bar and navigation bar show afterwards (owner photos, 2026-12-19: "När jag sveper in från en kant för att backa, men ångrar mig, så minskar storleken. Kolla om liknande saker händer på fler ställen"). Every game screen sizes the board from the window height (1 Player, 2 Players match, layout editor, viewer), so all of them shrink when Android shows its bars and the window gets shorter; the board grows back by itself if the window does. Owner Q1 answer: it happens while the bars show, and the size comes back about half a second before they hide; the bars are drawn over the page, but Android still reports them as taking space, so the page gets shorter for a moment | Medium | Proposed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-019 | Task | npm audit still reports development-tool advisories after T-018: `ws` 8.0–8.22 (high, through wrangler → miniflare) and `semver` (moderate). Only the local test and deploy tools use them, not the game; update wrangler when a fixed version is out (2026-12-19) | Low | Idea | Standard |
@@ -194,7 +194,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-19)
 
-- A: B-064, keep the game screens at full size when Android briefly shows its bars (the fix depends on the owner's answer whether the board comes back by itself).
+- A: B-064, when the window gets a little shorter (up to about 100 px) with the same width, the game screens keep their size for up to 5 seconds: the board, the touch controls (also a custom layout) and the viewer boards are sized as if nothing changed, and the controls stay in place; a longer or larger change is followed as today. Tested with a unit test and a browser test that shortens the window briefly.
 
 Not proposed: F-006 (music studio chat); T-019 (wait for a fixed wrangler); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
