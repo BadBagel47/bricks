@@ -105,8 +105,14 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 
 ## Pending adaptation
 
-- 1.2 (web basics, WEB.md v1.16–1.17, new points 3–9: shared look, symbols at the right height, numbers and words, mobile basics, accessibility, professional UI and UX, base design or own design): to be assessed against Bricks and proposed as items; waits for the owner's go-ahead.
-- 1.1 (web basics, WEB.md v1.13): Bricks already has no blue tap highlight, a focus ring only for keyboard users and pressed states; missing is the own SVG arrow in drop-down menus (the one `<select>` is in the Firebase match settings). Waits for the owner's go-ahead.
+Web basics (WEB.md, rules v1.13–v1.18), assessed against Bricks on 2026-12-19; each item waits for the owner's go-ahead ("Kör anpassning", "Kör 1.3", …):
+- 1.1 Own arrow in dropdown menus (WEB 2): Bricks has no dropdown menus since Firebase was retired; nothing to do, close the item.
+- 1.2 Symbols at the right height (WEB 4): the key arrows (← → ↓ ↑) on the key buttons in Settings and in the keyboard hint under the board, the rotate arrows (↺ ↻) in the swipe instructions and the × that removes a key become SVG icons centred on the text; text in badges and chips centred.
+- 1.3 Numbers and words (WEB 5): numbers that change keep equal width everywhere; a number and its label never split over two lines ("0 pts", "1 played", "Level 4"); long words may hyphenate in narrow places.
+- 1.4 Mobile basics (WEB 6): already in place (dvh, theme-color, dark color-scheme, hover only with a mouse, no long-press menu on buttons, 16 px fields); missing only the Enter key hint on the room code (Join) and the name field (Done).
+- 1.5 Accessibility basics (WEB 7): the remaining 40 px targets (key buttons and section links in Settings, Copy Invite Link in the room row, the room code boxes) reach 44 px; one rule that turns every animation into at most a short fade with reduced motion (some animations have no reduced-motion rule today).
+- 1.6 Professional UI and UX (WEB 8): applies to all new work; from the quality bar now: Reset Keyboard Controls and Reset Controller Controls erase the player's own keys without asking (Q1: ask first, rec), and the plain "Loading…" text while 2 Players or the viewer loads becomes a designed loading state.
+- 1.7 Base design or own design (WEB 9) and shared look (WEB 3): Bricks has its own design and keeps it; no shared theme is used; nothing to change, recorded as a decision.
 
 Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12: 11 old branches archived as `archive/<branch>` tags and deleted, project rules moved to `AGENTS.md` (outdated and duplicated ones removed; shared rules apply for model advice and untranslated working documents), history moved to `PROGRESS.md`.
 
