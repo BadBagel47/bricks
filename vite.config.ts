@@ -35,5 +35,6 @@ export default defineConfig({
   // Relative asset URLs let the same build run under /bricks/ on GitHub Pages.
   base: './',
   plugins: [react(), offline()],
-  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+  // F-083: the external-screen address; empty leaves the feed out of the bundle (src/screen-feed/).
+  define: { __APP_VERSION__: JSON.stringify(appVersion()), __SCREEN_FEED_URL__: JSON.stringify(process.env.VITE_SCREEN_FEED_URL ?? '') },
 })

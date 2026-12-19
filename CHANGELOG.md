@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-19, F-083)
+- An external screen (first Prylen) can show your game: pair it by scanning its QR code; it then gets a short summary of each 1 Player game or match. Only in builds with a screen address; nothing changes for other players.
+
 ### Fixed (2026-12-18, B-058)
 - The board no longer changes size just after a game starts when the touch buttons are shown.
 

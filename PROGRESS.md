@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-083 run 1 — 2026-12-19
+
+Owner: "Kör prylen rek" (plan, ADR 0013), then "Kör 1 rek". `src/screen-feed/`: `format.ts` (v1 summaries, `stackHeight` up to the first empty row), `pairing.ts` (`#screen=` token, 16–128 URL-safe characters, localStorage), `sender.ts` (`ScreenFeed`: 250 ms spacing, 30 s heartbeat, immediate `over`, a `left` summary on leaving, failures ignored), `index.tsx` (exports that are no-ops when `__SCREEN_FEED_URL__` is empty). Hooked into `main.tsx`, `App.tsx` (1 Player, Settings, privacy, start-screen notice) and `NetLiveGame.tsx`. `pages.yml` passes `vars.SCREEN_FEED_URL`; setting the variable is refused for this session (GitHub Actions paths blocked), so the owner adds it. Vite 8.4's preview lock needed `--bypass-lock` for the test's second preview. Checked: unit 167 (4 new), lint, build, browser 41 (plain build has no feed code; a feed build with a stub receiver gets summaries, `left` on leaving, Remove works), network 4.
+
 ## B-058 — 2026-12-18
 
 Owner: the board changes size at the start with buttons on. Not reproduced in Chromium (board measured every frame for 3 s: one size). With buttons the board's size is limited by the height formulas (`100dvh - 270px - touch size`), without buttons by the width, which matches "only with buttons"; `100dvh` follows the phone's browser bars. All board and touch-size formulas in `App.css` and `live-game.css` now use `100svh` (the fixed custom-layout positions and `min-height` keep `dvh`). Checked: build, browser 39, network 4; same board sizes in Chromium. Owner confirmed it on the phone. CI's network test then found the 320 px match bar 0.7 px too wide with a viewer chip (the ≤360 px padding was overridden by the later ≤480 px block); a ≤360 px block after it gives the bar room.

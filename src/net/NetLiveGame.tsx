@@ -27,6 +27,7 @@ import { clearNetCheckpoint, restoreBattle, restoreCatchUp, saveNetCheckpoint } 
 import type { NetCheckpoint } from './checkpoint.ts'
 import { StartCountdown } from '../ui/StartCountdown.tsx'
 import { PlayerTile, WatchersChip } from './NetLobby.tsx'
+import { matchSummary, stackHeight, useScreenFeed } from '../screen-feed/index.tsx'
 import { presetRules } from '../play-rules.ts'
 import '../multiplayer/live-game.css'
 
@@ -343,6 +344,12 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     onExit()
   }
 
+  // F-083: the external screen, if one is paired, follows the match (own board and the opponent's).
+  const ownOutcome = result?.players.find(p => p.uid === round.ownUid)?.outcome
+  useScreenFeed(matchSummary(round.settings.mode, abandoned ? 'left' : result ? 'over' : paused ? 'paused' : countdown > 0 ? 'countdown' : 'playing', [
+    { name: round.ownName, score: game.score, height: stackHeight(game.board), out: game.status === 'gameOver', me: true },
+    { name: round.otherName, score: opponent?.score ?? 0, height: opponent ? stackHeight(decodeBoard(opponent.board)) : 0, out: opponent?.status === 'gameOver', me: false },
+  ], ownOutcome === 'win' ? 0 : ownOutcome === 'loss' ? 1 : ownOutcome === 'draw' ? -1 : null))
   if (completed) return null
   const difference = game.score - (opponent?.score ?? 0)
   const pending = battleGame?.pending ?? 0

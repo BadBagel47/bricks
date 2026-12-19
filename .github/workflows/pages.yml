@@ -27,6 +27,9 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+        env:
+          # F-083 (ADR 0013): the external-screen address for this site; unset or empty leaves the feed out.
+          VITE_SCREEN_FEED_URL: ${{ vars.SCREEN_FEED_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

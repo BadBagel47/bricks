@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { matchSummary, soloSummary, stackHeight } from '../src/screen-feed/format.ts'
+import { forgetToken, readPairingLink, saveToken, savedToken } from '../src/screen-feed/pairing.ts'
+import { FEED_HEARTBEAT_MS, ScreenFeed } from '../src/screen-feed/sender.ts'
+import type { FeedClock } from '../src/screen-feed/sender.ts'
+import type { Board } from '../src/engine/types.ts'
+
+const empty = (): (string | null)[][] => Array.from({ length: 20 }, () => Array(10).fill(null))
+
+test('F-083: stack height counts rows from the bottom up to the first empty row', () => {
+  const board = empty()
+  assert.equal(stackHeight(board as Board), 0)
+  board[19][0] = 'I'; board[18][3] = 'T'; board[17][9] = 'G'
+  board[2][4] = 'S' // a piece still falling above the stack does not count
+  assert.equal(stackHeight(board as Board), 3)
+})
+
+test('F-083: the 1 Player summary has the next three pieces and Hold only when Hold is on', () => {
+  const game = { status: 'playing' as const, score: 120, level: 2, lines: 9, next: 'T' as const, queue: ['S', 'O', 'I'] as const, held: 'L' as const, holdEnabled: true }
+  assert.deepEqual(soloSummary(game), { v: 1, kind: 'solo', status: 'playing', score: 120, level: 2, lines: 9, next: ['T', 'S', 'O'], hold: 'L' })
+  assert.equal(soloSummary({ ...game, holdEnabled: false }).hold, null)
+  assert.equal(soloSummary({ ...game, status: 'gameOver' }).status, 'over')
+  const match = matchSummary('battle', 'over', [{ name: 'Anna', score: 10, height: 4, out: false, me: true }, { name: 'Kim', score: 8, height: 20, out: true, me: false }], 0)
+  assert.equal(match.kind, 'match'); assert.equal(match.winner, 0)
+})
+
+test('F-083: a pairing link keeps only a long token; the token is stored on the device', () => {
+  assert.equal(readPairingLink('#screen=abcdefghijklmnop_-123'), 'abcdefghijklmnop_-123')
+  assert.equal(readPairingLink('#screen=short'), null)
+  assert.equal(readPairingLink('#screen=<script>alert(1)</script>xxxxxxxx'), null)
+  assert.equal(readPairingLink('#room=ABC234'), null)
+  const values = new Map<string, string>()
+  const storage = { getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => { values.set(k, v) }, removeItem: (k: string) => { values.delete(k) } }
+  assert.equal(savedToken(storage), null)
+  saveToken('abcdefghijklmnop_-123', storage); assert.equal(savedToken(storage), 'abcdefghijklmnop_-123')
+  forgetToken(storage); assert.equal(savedToken(storage), null)
+})
+
+function fakeClock() {
+  let now = 1000
+  const timers = new Map<number, { at: number; fn: () => void }>()
+  let id = 0
+  const clock: FeedClock = { now: () => now, setTimeout: (fn, ms) => { timers.set(++id, { at: now + ms, fn }); return id }, clearTimeout: t => { timers.delete(t as number) } }
+  const advance = (ms: number) => {
+    const until = now + ms
+    for (;;) {
+      const due = [...timers.entries()].filter(([, t]) => t.at <= until).sort((a, b) => a[1].at - b[1].at)[0]
+      if (!due) break
+      now = due[1].at; timers.delete(due[0]); due[1].fn()
+    }
+    now = until
+  }
+  return { clock, advance }
+}
+
+test('F-083: summaries are spaced out, unchanged ones are not resent, a heartbeat keeps the screen current, and leaving says so', () => {
+  const { clock, advance } = fakeClock()
+  const sent: { endpoint: string; body: Record<string, unknown> }[] = []
+  const feed = new ScreenFeed('https://screen.example/', 'abcdefghijklmnop', (endpoint, body) => sent.push({ endpoint, body: JSON.parse(body) }), clock)
+  const solo = (score: number) => soloSummary({ status: 'playing', score, level: 0, lines: 0, next: 'T', queue: ['S', 'O'], held: null, holdEnabled: true })
+  feed.update(solo(1))
+  assert.equal(sent.length, 1); assert.equal(sent[0].endpoint, 'https://screen.example/feed/abcdefghijklmnop'); assert.equal(sent[0].body.at, 1000)
+  feed.update(solo(1)); assert.equal(sent.length, 1, 'unchanged: not sent again')
+  feed.update(solo(2)); feed.update(solo(3)); assert.equal(sent.length, 1, 'within 250 ms: waits')
+  advance(250); assert.equal(sent.length, 2); assert.equal(sent[1].body.score, 3, 'only the newest is sent')
+  advance(FEED_HEARTBEAT_MS); assert.equal(sent.length, 3, 'a heartbeat after 30 s without change'); assert.equal(sent[2].body.score, 3)
+  feed.update({ ...solo(9), status: 'over' }); assert.equal(sent.length, 4, 'a finished game is sent at once')
+  feed.end(); assert.equal(sent.length, 4, 'nothing after the end of a finished game')
+  advance(FEED_HEARTBEAT_MS * 2); assert.equal(sent.length, 4, 'no heartbeat after the end')
+  const left: Record<string, unknown>[] = []
+  const other = new ScreenFeed('https://screen.example', 'abcdefghijklmnop', (_e, body) => left.push(JSON.parse(body)), clock)
+  other.update(solo(5)); other.end()
+  assert.equal(left.at(-1)?.status, 'left', 'leaving a running game sends a last summary')
+})

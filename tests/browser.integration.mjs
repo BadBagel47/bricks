@@ -860,3 +860,64 @@ for (const viewport of [{ width: 420, height: 900 }, { width: 1280, height: 800 
     assert.ok(m.height < m.fontSize * 1.6, `one line: ${JSON.stringify(m)}`)
   })
 }
+
+// F-083: the external-screen feed is left out of a build without VITE_SCREEN_FEED_URL ...
+test('F-083: a build without a screen address contains none of the external-screen feed', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const code = readdirSync('dist/assets').filter(file => file.endsWith('.js')).map(file => readFileSync(`dist/assets/${file}`, 'utf8')).join('\n')
+  for (const marker of ['/feed/', 'Screen connected', 'bricks.screen-token.v1']) assert.equal(code.includes(marker), false, `"${marker}" is not in the plain build`)
+})
+
+// ... and with one, a paired device sends summaries to it (a stub receiver here).
+test('F-083: a paired screen gets the 1 Player summary, a last one when the game is left, and can be removed', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const { createServer } = await import('node:http')
+  const { rmSync } = await import('node:fs')
+  const received = []
+  const receiver = createServer((request, response) => {
+    response.setHeader('Access-Control-Allow-Origin', '*'); response.setHeader('Access-Control-Allow-Headers', 'content-type')
+    if (request.method === 'OPTIONS') { response.end(); return }
+    let body = ''
+    request.on('data', chunk => { body += chunk })
+    request.on('end', () => { received.push({ path: request.url, ...JSON.parse(body) }); response.end('{}') })
+  })
+  await new Promise(resolve => receiver.listen(4231, '127.0.0.1', resolve))
+  const out = 'dist-screen-test'
+  const build = spawnSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir'], { env: { ...process.env, VITE_SCREEN_FEED_URL: 'http://127.0.0.1:4231' }, encoding: 'utf8' })
+  assert.equal(build.status, 0, build.stderr)
+  const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--outDir', out, '--host', '127.0.0.1', '--port', '4230', '--strictPort', '--bypass-lock'], { stdio: 'pipe' })
+  try {
+    let log = ''
+    preview.stdout.on('data', chunk => { log += chunk }); preview.stderr.on('data', chunk => { log += chunk })
+    let up = false
+    for (let i = 0; i < 300 && !up; i++) { try { up = (await fetch('http://127.0.0.1:4230/')).ok } catch { /* starting */ } if (!up) await new Promise(resolve => setTimeout(resolve, 100)) }
+    assert.ok(up, `the feed build's preview started: ${log}`)
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
+    contexts.push(context)
+    await context.addInitScript(() => { localStorage.setItem('bricks.username', 'Screen Tester'); localStorage.setItem('bricks.personal.v1', JSON.stringify({ musicEnabled: false, effectsEnabled: false })) })
+    const page = await context.newPage()
+    const token = 'abcdefghijklmnop1234'
+    await page.goto(`http://127.0.0.1:4230/#screen=${token}`)
+    await page.getByRole('status').filter({ hasText: 'Screen connected.' }).waitFor()
+    assert.equal(new URL(page.url()).hash, '', 'the pairing link leaves the address')
+    assert.equal(received.length, 0, 'nothing is sent outside a game')
+    await page.getByRole('button', { name: /1 Player/ }).first().click()
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(150) }
+    for (let i = 0; i < 40 && !received.some(r => r.kind === 'solo' && r.status === 'playing'); i++) await page.waitForTimeout(100)
+    const playing = received.find(r => r.kind === 'solo' && r.status === 'playing')
+    assert.ok(playing, 'summaries arrive while playing')
+    assert.equal(playing.path, `/feed/${token}`)
+    assert.equal(playing.next.length, 3)
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main Menu', exact: true }).click()
+    for (let i = 0; i < 30 && received.at(-1)?.status !== 'left'; i++) await page.waitForTimeout(100)
+    assert.equal(received.at(-1)?.status, 'left', 'leaving the game sends a last summary')
+    await page.getByRole('button', { name: 'Open personal settings' }).click()
+    await page.getByText('Screen connected', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    assert.equal(await page.getByText('Screen connected', { exact: true }).count(), 0)
+    assert.equal(await page.evaluate(() => localStorage.getItem('bricks.screen-token.v1')), null)
+  } finally {
+    preview.kill('SIGTERM'); receiver.close(); rmSync(out, { recursive: true, force: true })
+  }
+})
