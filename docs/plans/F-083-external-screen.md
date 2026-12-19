@@ -19,7 +19,7 @@ ESP32-C6, 240 × 240, repo `BadBagel47/prylen`).
   device, and the screens. No Prylen code ever enters Bricks' history.
 - Removing the feature from Bricks: delete `src/screen-feed/`; remove its imports and uses in
   `src/main.tsx` (`takeScreenPairing()`), `src/App.tsx` (`useScreenFeed` for 1 Player, `<ScreenSettings />`,
-  `<ScreenPrivacy />`, `<ScreenPairedNotice />`), `src/net/NetLiveGame.tsx` (`useScreenFeed` for the match);
+  `<ScreenPrivacy />`, `<ScreenPairing />`), `src/net/NetLiveGame.tsx` (`useScreenFeed` for the match);
   the `__SCREEN_FEED_URL__` define in `vite.config.ts`; the `VITE_SCREEN_FEED_URL` line in
   `.github/workflows/pages.yml` and the repository variable `SCREEN_FEED_URL`; the two F-083 browser tests and
   `tests/screen-feed.test.ts`. Nothing else in Bricks depends on it.
@@ -28,8 +28,9 @@ ESP32-C6, 240 × 240, repo `BadBagel47/prylen`).
 
 1. **Pairing.** Prylen shows a QR code (it already draws QR codes for Wi-Fi setup). The QR opens
    `https://bricks.trythis.one/#screen=<token>` on the phone. The token is long and random (made and kept
-   by Prylen, registered with its Worker using its device key). Bricks stores the token on this device and
-   shows a "Screen connected" line with Remove in Settings, only once paired. No code to type.
+   by Prylen, registered with its Worker using its device key). Bricks asks "Connect this screen?" (owner, 2026-12-19, after the
+   security review: a link from someone else must not connect silently), then stores the token on this device
+   and shows a "Screen connected" line with Remove in Settings, only once paired. No code to type.
 2. **Bricks → receiver.** While a game runs, Bricks `POST`s the summary (below) to
    `<build-time address>/feed/<token>`: on change, at most once a second (status changes at once), plus one every 30 s
    while nothing changes, and a last one when the game ends or is left (2026-12-19: one a second, as the

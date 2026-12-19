@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-083 pairing confirmation — 2026-12-19
+
+Regelkoll (rules v1.18): the security review required for changes that send user data found that a pairing link from someone else would connect silently; the owner chose a confirmation. `PairingConfirm` (dialog Connect / Cancel) replaces the notice; the token is kept in memory until Connect. Found on the way: the 1 Player hook read the token only when App mounted, so a screen connected after opening the page was ignored until a reload; the token is now read when a game starts. The owner added `SCREEN_FEED_URL`, so this publish includes the feed. Checked: unit 167, lint, build, browser 41 (Cancel stores nothing, Connect pairs), network 4.
+
 ## F-083 pacing — 2026-12-19
 
 The Prylen session built and published Prylen's part (Durable Object receiver, CORS for bricks.trythis.one, one forwarded message a second, 20,000 a day per token; device app with "Koppla Bricks"). INFRA asked for one message a second; the owner said yes. `FEED_SPACING_MS` 1000; a change of status is sent at once. A check from this session got 403 from prylen.trythis.one: the Sweden block (this session's agent access covers only Bricks' two addresses). Checked: unit 167 (pacing test updated), build, browser 41.

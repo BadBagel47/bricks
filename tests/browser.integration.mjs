@@ -897,7 +897,12 @@ test('F-083: a paired screen gets the 1 Player summary, a last one when the game
     await context.addInitScript(() => { localStorage.setItem('bricks.username', 'Screen Tester'); localStorage.setItem('bricks.personal.v1', JSON.stringify({ musicEnabled: false, effectsEnabled: false })) })
     const page = await context.newPage()
     const token = 'abcdefghijklmnop1234'
+    // Owner, 2026-12-19: a pairing link asks first; Cancel connects nothing.
     await page.goto(`http://127.0.0.1:4230/#screen=${token}`)
+    await page.getByRole('dialog', { name: 'Connect this screen?' }).getByRole('button', { name: 'Cancel', exact: true }).click()
+    assert.equal(await page.evaluate(() => localStorage.getItem('bricks.screen-token.v1')), null, 'Cancel stores nothing')
+    await page.goto('about:blank'); await page.goto(`http://127.0.0.1:4230/#screen=${token}`)
+    await page.getByRole('dialog', { name: 'Connect this screen?' }).getByRole('button', { name: 'Connect', exact: true }).click()
     await page.getByRole('status').filter({ hasText: 'Screen connected.' }).waitFor()
     assert.equal(new URL(page.url()).hash, '', 'the pairing link leaves the address')
     assert.equal(received.length, 0, 'nothing is sent outside a game')

@@ -7,6 +7,7 @@ not publish version numbers yet; entries are grouped by deployment.
 ## [Unreleased]
 
 ### Changed (2026-12-19, F-083)
+- Connecting an external screen asks first ("Connect this screen?"), so a link from someone else cannot connect your games to their screen.
 - The external screen gets at most one summary a second (changes of status at once), to save requests on the shared account.
 
 ### Added (2026-12-19, F-083)
