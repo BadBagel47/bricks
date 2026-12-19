@@ -37,6 +37,15 @@ export function useScrollTopOnChange(key: unknown, win: Window = window): void {
  * scroll (High Scores did by 9 px). Checked before the first paint of every screen (`key` changes with
  * the screen), and again whenever the screen or its content changes size, so a screen that settles a moment after it appears is not left unlocked.
  */
+/** An element shows on its own when it has no child elements, or paints a background, border or shadow. */
+function visible(element: HTMLElement, win: Window): boolean {
+  if (!element.firstElementChild) return true
+  const style = win.getComputedStyle(element)
+  const paints = (color: string) => color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color)
+  return paints(style.backgroundColor) || style.backgroundImage !== 'none' || style.boxShadow !== 'none'
+    || (parseFloat(style.borderBottomWidth) > 0 && paints(style.borderBottomColor))
+}
+
 export function useFitLock(active: boolean, screen: () => HTMLElement | null, key?: unknown, win: Window = window): void {
   useLayoutEffect(() => {
     if (!active) return
@@ -45,9 +54,10 @@ export function useFitLock(active: boolean, screen: () => HTMLElement | null, ke
     const check = () => {
       const element = screen()
       let bottom = 0
+      // B-063: only what can be seen counts; an invisible wrapper's bottom padding (the High Scores card has 56 px) does not.
       if (element) for (const child of element.querySelectorAll<HTMLElement>('*')) {
         const rect = child.getBoundingClientRect()
-        if (rect.height > 0) bottom = Math.max(bottom, rect.bottom + win.scrollY)
+        if (rect.height > 0 && visible(child, win)) bottom = Math.max(bottom, rect.bottom + win.scrollY)
       }
       const fits = Boolean(element) && bottom <= win.innerHeight + 1
       html.classList.toggle('page-fits', fits)

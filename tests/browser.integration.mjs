@@ -486,9 +486,10 @@ test('B-051: after a game the start screen stands at the top; a start screen tal
   await page.waitForFunction(() => document.documentElement.classList.contains('page-fits'))
 })
 
-test('B-059: High Scores with ten entries on a Pixel-sized phone does not scroll; long Settings still does', async () => {
-  const records = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, username: 'Tester', score: 1000 - i * 50, level: 2, lines: 10, achievedAt: '2026-12-19T10:00:00.000Z' }))
-  const page = await open({ viewport: { width: 412, height: 915 }, mobile: true })
+test('B-059, B-063: High Scores with ten entries on a Pixel-sized phone does not scroll; long Settings still does', async () => {
+  const records = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, username: 'Tester', score: 109060 - i * 4000, level: 9, lines: 93, achievedAt: '2026-12-19T10:00:00.000Z', rules: 'modern' }))
+  // B-063: 855 px is a Pixel 10 Pro in Brave with its toolbars; the High Scores card's empty bottom padding must not count.
+  const page = await open({ viewport: { width: 412, height: 855 }, mobile: true })
   await page.evaluate(list => { localStorage.setItem('bricks.highscores.v1', JSON.stringify({ version: 1, records: list })); location.reload() }, records)
   await page.getByRole('button', { name: 'High Scores', exact: true }).click()
   await page.getByRole('tabpanel').locator('tr').nth(9).waitFor()

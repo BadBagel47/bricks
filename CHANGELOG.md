@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-19, B-063)
+- High Scores with ten entries no longer scrolls on phones where the browser's toolbars take some of the height.
+
 ### Changed (2026-12-19, T-021)
 - Arrow keys, rotate arrows and the remove mark are drawn as icons that sit level with the text.
 - Numbers keep an even width, and a number stays on the same line as its label.

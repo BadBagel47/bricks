@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-063 — 2026-12-19
+
+Owner photo: High Scores still scrolls on the Pixel 10 Pro in Brave. Measured at 412×855: the last row ends at 848 px, but `useFitLock` counted the `.settings-card` (56 px bottom padding, nothing painted) down to 904 px. The check now skips elements that have child elements and paint nothing. Checked: unit 169, lint, build, browser 42 (B-059 test at 412×855 with full rows), network 4.
+
 ## T-021 web basics — 2026-12-19
 
 Owner: "Ja" to Q1 (resets ask first), then "Kör anpassning" for HANDOFF items 1.1–1.7. New `KeyName`, `RotateIcon`, `CrossIcon` (SVG) and `LoadingScreen`; body `font-variant-numeric:tabular-nums`; no-break spaces between numbers and labels; `text-box:trim-both cap alphabetic` on badges; `enterKeyHint`; 44 px targets; a global reduced-motion rule; a reset dialog in a portal (Cancel focused, Escape cancels). Browser test added to F-065 (Cancel keeps J, Reset restores the standard key). Checked: unit 169, lint (no new warnings), build, browser 42, network 4; screenshots of Settings keys, the reset dialog, the game hint and the loading view.
