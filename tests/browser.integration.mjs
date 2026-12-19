@@ -937,6 +937,7 @@ test('F-083: a paired screen gets the 1 Player summary, a last one when the game
     assert.ok(playing, 'summaries arrive while playing')
     assert.equal(playing.path, `/feed/${token}`)
     assert.equal(playing.next.length, 3)
+    assert.equal(Object.keys(playing.colors ?? {}).length, 7, 'B-062: the pieces\' colours come along')
     await page.keyboard.press('Escape')
     await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main Menu', exact: true }).click()
     for (let i = 0; i < 30 && received.at(-1)?.status !== 'left'; i++) await page.waitForTimeout(100)

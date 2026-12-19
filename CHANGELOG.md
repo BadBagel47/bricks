@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-19, B-062)
+- An external screen can show the pieces in the colours you see in the game, and the players in their lobby colours.
+
 ### Changed (2026-12-19, B-061)
 - "Screen connected" shows as a small green badge under the headline and fades after a few seconds.
 

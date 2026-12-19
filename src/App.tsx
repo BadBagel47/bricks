@@ -169,7 +169,7 @@ function App() {
   const gameScreen = useRef<HTMLElement>(null)
   usePageLock(view === 'game')
   // F-083: the external screen, if one is paired, follows the 1 Player game.
-  useScreenFeed(view === 'game' ? soloSummary(game) : null)
+  useScreenFeed(view === 'game' ? soloSummary(game, personal.blockColors) : null)
   // B-051: the start screen does not scroll when it fits, and every screen change starts at the top.
   // B-051, B-059, B-060: every screen apart from the game is locked while its content fits the window.
   useFitLock(view !== 'game' && view !== 'layout', currentScreen, view)

@@ -60,6 +60,10 @@ Worker allowance, which all projects share.
   "winner": null }
 ```
 
+- Optional fields (B-062, 2026-12-19; readers that do not know them ignore them): a solo summary's `colors`
+  gives every piece's colours as the player sees them, `{ "T": { "fill": "#F4F1EA", "ring": "#3C7BF0" }, "J":
+  { "fill": "#3C7BF0" }, … }` (a `ring` only where the game draws a light piece with a coloured outline, as Retro
+  does); a match player's `color` is their tile colour from the lobby (`#RRGGBB`).
 - `status`: `countdown`, `playing`, `paused`, `over` or `left`. `height`: the stack's height in rows (0–20).
   `winner`: the index of the winner once the match is settled, `-1` for a draw.
 - The paired player's own device sends the match summary (its own board and the opponent's board it

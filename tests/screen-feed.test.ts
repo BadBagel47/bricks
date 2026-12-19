@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { matchSummary, soloSummary, stackHeight } from '../src/screen-feed/format.ts'
+import { matchSummary, pieceColors, soloSummary, stackHeight } from '../src/screen-feed/format.ts'
 import { forgetToken, readPairingLink, resultText, saveToken, savedToken } from '../src/screen-feed/pairing.ts'
 import { FEED_HEARTBEAT_MS, ScreenFeed } from '../src/screen-feed/sender.ts'
 import type { FeedClock } from '../src/screen-feed/sender.ts'
@@ -83,4 +83,17 @@ test('F-083: the Settings line says whether the last summary was delivered, and 
   assert.match(resultText({ at: 1, status: 0 }), /no answer/)
   assert.match(resultText({ at: 1, status: 404 }), /connect it again/)
   assert.match(resultText({ at: 1, status: 500 }), /error 500/)
+})
+
+test('B-062: the summary can carry the pieces\' colours as the game draws them', () => {
+  const game = { status: 'playing' as const, score: 1, level: 0, lines: 0, next: 'T' as const, queue: ['S', 'O'] as const, held: null, holdEnabled: true }
+  assert.equal(soloSummary(game).colors, undefined, 'without a setting the field is left out')
+  const vivid = soloSummary(game, 'classic').colors!
+  assert.deepEqual(vivid.T, { fill: '#A98BF5' }, 'Vivid: one fill per piece')
+  assert.equal(Object.keys(vivid).length, 7)
+  const retro = pieceColors(0, 'level')
+  assert.ok(retro.T.ring && /^#[0-9A-F]{6}$/i.test(retro.T.ring), 'Retro: a light piece with a coloured ring')
+  assert.ok(/^#[0-9A-F]{6}$/i.test(retro.J.fill) && retro.J.ring === undefined)
+  assert.notDeepEqual(pieceColors(1, 'level').J, retro.J, 'the colours follow the level')
+  assert.ok(JSON.stringify(soloSummary({ ...game, score: 99999999, lines: 99999, level: 99 }, 'level')).length < 1024, 'a summary stays under the receiver\'s 1 kB')
 })

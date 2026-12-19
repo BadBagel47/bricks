@@ -11,7 +11,7 @@ import { forgetToken, readPairingLink, resultText, saveResult, saveToken, savedR
 import { ScreenFeed } from './sender.ts'
 import type { ScreenSummary } from './format.ts'
 
-export { matchSummary, soloSummary, stackHeight } from './format.ts'
+export { matchSummary, pieceColors, soloSummary, stackHeight } from './format.ts'
 export type { FeedPlayer, FeedStatus, ScreenSummary } from './format.ts'
 
 const FEED_URL = __SCREEN_FEED_URL__

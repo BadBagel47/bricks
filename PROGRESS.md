@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-062 — 2026-12-19
+
+Owner photo of Prylen: one-colour pieces and the score close to the pieces above. "Kör A rek". `pieceColors(level, setting)` from `blockStyle`; `soloSummary(game, colors)` adds `colors` (about 300 bytes, a summary stays under the receiver's 1 kB, tested); match players get `color` from `tileColor`. Documented as optional v1 fields. Q1: sent to the Prylen session with the spacing and score-size notes (Prylen's 1 Player score drops from the 72 px font to 22 px at six digits; match names and scores can overlap). Checked: unit 169, lint, build, browser 42 (the feed test expects seven colours), network 4.
+
 ## F-083 confirmed — 2026-12-19
 
 Owner: "Nu funkar det, Prylen visar spelet". The Prylen session had confirmed its Worker path and asked about `at` (epoch milliseconds from the phone, confirmed); the device only takes over from its face, Klocka or Orakel, and the owner had stayed in the menu after pairing. Prylen proposes a status line in "Om prylen" on its side.
