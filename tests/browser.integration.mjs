@@ -504,6 +504,30 @@ test('B-059, B-063: High Scores with ten entries on a Pixel-sized phone does not
   assert.ok(await page.evaluate(() => scrollY) > 0, 'and scrolls')
 })
 
+test('B-064: a short drop in window height (Android bars during a back swipe) moves and shrinks nothing; a lasting one is followed', async () => {
+  const page = await open({ viewport: { width: 412, height: 855 }, mobile: true })
+  await start(page)
+  const measure = () => page.evaluate(() => {
+    const board = document.querySelector('.playfield').getBoundingClientRect()
+    const pad = document.querySelector('.touch-pad').getBoundingClientRect()
+    return { board: Math.round(board.width), boardTop: Math.round(board.top), padBottom: Math.round(pad.bottom), scroll: scrollY }
+  })
+  const before = await measure()
+  await page.setViewportSize({ width: 412, height: 831 })
+  await page.waitForTimeout(300)
+  assert.deepEqual(await measure(), before, 'the board keeps its size and the buttons their place')
+  await page.setViewportSize({ width: 412, height: 855 })
+  await page.waitForTimeout(300)
+  assert.deepEqual(await measure(), before)
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--app-dip')), '')
+  // A drop that lasts more than five seconds is followed.
+  await page.setViewportSize({ width: 412, height: 780 })
+  await page.waitForTimeout(300)
+  assert.equal((await measure()).board, before.board, 'held at first')
+  await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--app-dip') === '', null, { timeout: 7000 })
+  assert.ok((await measure()).board < before.board, 'then the board fits the shorter window')
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

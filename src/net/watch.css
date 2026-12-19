@@ -2,7 +2,7 @@
    Sized by the window's height on a computer or tv; on a narrow phone the boards sit side by
    side and the numbers below. */
 .watch{
-  --wb:min(calc((100dvh - 150px)/2),24vw,420px);
+  --wb:min(calc((100dvh + var(--app-dip, 0px) - 150px)/2),24vw,420px);
   min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);
   padding:12px clamp(14px,3vw,40px) 20px;background:var(--bg);color:var(--text)
 }
@@ -46,7 +46,7 @@
 .watch .start-countdown{z-index:30}
 @media (prefers-reduced-motion:reduce){.watch-row-bar i{transition:none}.watch-result{animation:none}}
 @media (max-width:700px){
-  .watch{--wb:min(calc((100vw - 28px - 14px)/2),calc((100dvh - 330px)/2))}
+  .watch{--wb:min(calc((100vw - 28px - 14px)/2),calc((100dvh + var(--app-dip, 0px) - 330px)/2))}
   .watch-arena{grid-template-columns:repeat(2,auto);grid-template-areas:"host guest" "middle middle";justify-content:center;gap:14px}
   .watch-arena>.watch-side:first-child{grid-area:host}
   .watch-arena>.watch-side:last-child{grid-area:guest}

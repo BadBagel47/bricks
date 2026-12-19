@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import type { RefObject } from 'react'
+import { viewportDip } from './viewport-dip.ts'
 
 /**
  * B-046: while a game is on screen the page itself does not scroll or bounce (a drag on the
@@ -15,7 +16,7 @@ export function usePageLock(active: boolean, fits?: RefObject<HTMLElement | null
     const html = win.document.documentElement
     const update = () => {
       const screen = fits?.current
-      const lock = !screen || screen.scrollHeight <= win.innerHeight + 1
+      const lock = !screen || screen.scrollHeight <= win.innerHeight + viewportDip() + 1
       html.classList.toggle('page-locked', lock)
       if (lock) win.scrollTo(0, 0)
     }
@@ -59,7 +60,7 @@ export function useFitLock(active: boolean, screen: () => HTMLElement | null, ke
         const rect = child.getBoundingClientRect()
         if (rect.height > 0 && visible(child, win)) bottom = Math.max(bottom, rect.bottom + win.scrollY)
       }
-      const fits = Boolean(element) && bottom <= win.innerHeight + 1
+      const fits = Boolean(element) && bottom <= win.innerHeight + viewportDip() + 1
       html.classList.toggle('page-fits', fits)
       if (fits && win.scrollY) win.scrollTo(0, 0)
     }

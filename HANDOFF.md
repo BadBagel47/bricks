@@ -114,7 +114,8 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
-  - 2026-12-19: F-096 Android home-screen icon shows the whole tilted tile (option A). B-064 proposed (board shrinks after a cancelled back swipe).
+  - 2026-12-19: B-064 a cancelled back swipe on Android no longer shrinks the board or moves the buttons (a short drop in window height is held for up to 5 s; owner checks on the phone).
+  - 2026-12-19: F-096 Android home-screen icon shows the whole tilted tile (option A).
   - 2026-12-19: B-063 High Scores no longer scrolls in Brave on the Pixel (the fit check ignored the card's invisible bottom padding).
   - 2026-12-19: T-021 web basics: key arrows and rotate arrows are icons, numbers keep equal width and stay with their labels, Enter key hints, 44 px targets, one reduced-motion rule, a reset question for keys and a loading view with bouncing bricks.
   - 2026-12-19: F-083 works end to end: Prylen shows Bricks games (owner confirmed).

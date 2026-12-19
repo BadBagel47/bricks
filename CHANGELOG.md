@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-19, B-064)
+- On Android, a back swipe that is let go no longer shrinks the board or moves the buttons while the system bars show.
+
 ### Changed (2026-12-19, F-096)
 - The Android home-screen icon shows the whole tilted B tile on the dark background.
 
