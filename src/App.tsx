@@ -2,6 +2,8 @@ import { lineClearEffect } from './ui/board-effects.ts'
 import type { ClearEffect } from './ui/board-effects.ts'
 import { SubpageBar } from './ui/SubpageBar.tsx'
 import { EmptyScores } from './ui/EmptyScores.tsx'
+import { CrossIcon, KeyName } from './ui/KeyName.tsx'
+import { LoadingScreen } from './ui/LoadingScreen.tsx'
 import { ScreenPairing, ScreenPrivacy, ScreenSettings, soloSummary, useScreenFeed } from './screen-feed/index.tsx'
 import { MultiplayerHighscores } from './multiplayer/ResultViews.tsx'
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -130,6 +132,8 @@ function App() {
     return () => window.removeEventListener('keydown', seen)
   }, [usedKeyboard])
   const [showAllSettings, setShowAllSettings] = useState(false)
+  // Web basics (punkt 1.6, owner Q1): resetting the player's own keys asks first.
+  const [confirmReset, setConfirmReset] = useState<'keyboard' | 'controller' | null>(null)
   // F-071: arrow keys in Settings (not while a key or button is being chosen).
   const settingsRef = useRef<HTMLElement>(null)
   useSettingsKeys(settingsRef, { active: view === 'settings', paused: Boolean(capture || gamepadCapture) })
@@ -556,7 +560,7 @@ function App() {
       <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
         <label htmlFor="player-name">Player name</label>
         {/* B-042: not a login field, so password managers leave it alone. */}
-        <div className="name-field"><input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" autoFocus id="player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} /><span className="name-count" aria-hidden="true">{draft.length}/16</span></div>
+        <div className="name-field"><input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" enterKeyHint="done" autoFocus id="player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} /><span className="name-count" aria-hidden="true">{draft.length}/16</span></div>
         <span className="field-hint">2–16 characters</span>
         {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
         <button className="button button-primary" type="submit">Continue</button>
@@ -564,9 +568,9 @@ function App() {
     </section>
   </main>
 
-  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} onWatch={startWatching} backRef={multiplayerBack} /></Suspense></LoadErrorBoundary>
+  if (view === 'multiplayer') return <LoadErrorBoundary onBack={() => setView('menu')}><Suspense fallback={<LoadingScreen />}><NetMultiplayer preferences={{ personal, bindings, gamepadBindings }} username={username} onBack={() => setView('menu')} onWatch={startWatching} backRef={multiplayerBack} /></Suspense></LoadErrorBoundary>
 
-  if (view === 'watch' && watchCode) return <LoadErrorBoundary onBack={stopWatching}><Suspense fallback={<main className="shell"><p role="status">Loading…</p></main>}><NetWatch key={watchCode} code={watchCode} colors={personal.blockColors} onBack={stopWatching} /></Suspense></LoadErrorBoundary>
+  if (view === 'watch' && watchCode) return <LoadErrorBoundary onBack={stopWatching}><Suspense fallback={<LoadingScreen />}><NetWatch key={watchCode} code={watchCode} colors={personal.blockColors} onBack={stopWatching} /></Suspense></LoadErrorBoundary>
   const showKeyboardSettings = !touchScreen || finePointer || showAllSettings || usedKeyboard
   const showControllerSettings = !touchScreen || finePointer || showAllSettings || usedController
   const standardPad = !controllerStatus.startsWith('Gamepad connected') || controllerStatus.endsWith('standard')
@@ -582,7 +586,7 @@ function App() {
       <form className="name-form" autoComplete="off" data-1p-ignore onSubmit={saveUsername}>
         <label htmlFor="settings-player-name">Player name</label>
         {/* B-042: not a login field, so password managers leave it alone. */}
-        <input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" id="settings-player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
+        <input autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" enterKeyHint="done" id="settings-player-name" name="player-name" maxLength={16} minLength={2} onChange={(event) => setDraft(event.target.value)} required value={draft} />
         <span className="field-hint">2–16 characters</span>
         {/* F-091: the name is saved with Enter or this button, which only appears when the name has changed. */}
         {draft.trim() !== username && <button className="back-button name-save" type="submit">Save Name</button>}
@@ -654,16 +658,16 @@ function App() {
         <span>{ACTION_LABELS[action]}</span>
         {/* F-065: a first and an optional second key per action. */}
         <span className="binding-keys">
-          <button className="key-button" aria-label={`${ACTION_LABELS[action]}: ${keyLabel(bindings[action])}`} onClick={() => { setCapture({ action, slot: 0 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 0 ? 'Press a key…' : keyLabel(bindings[action])}</button>
+          <button className="key-button" aria-label={`${ACTION_LABELS[action]}: ${keyLabel(bindings[action])}`} onClick={() => { setCapture({ action, slot: 0 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 0 ? 'Press a key…' : <KeyName code={bindings[action]} />}</button>
           <span className="second-key">
-            <button className={`key-button${bindings.second[action] ? '' : ' key-empty'}`} aria-label={`${ACTION_LABELS[action]}, second key: ${bindings.second[action] ? keyLabel(bindings.second[action]) : 'none'}`} onClick={() => { setCapture({ action, slot: 1 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 1 ? 'Press a key…' : bindings.second[action] ? keyLabel(bindings.second[action]) : '+'}</button>
-            {bindings.second[action] && !(capture?.action === action && capture.slot === 1) && <button className="key-clear" aria-label={`Remove the second key for ${ACTION_LABELS[action].toLowerCase()}`} onClick={() => { const next = clearSecondKey(bindings, action); setBindings(next); bindingsRef.current = next; try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(next)) } catch { setNotice('Your browser could not save this setting.') } }}>×</button>}
+            <button className={`key-button${bindings.second[action] ? '' : ' key-empty'}`} aria-label={`${ACTION_LABELS[action]}, second key: ${bindings.second[action] ? keyLabel(bindings.second[action]) : 'none'}`} onClick={() => { setCapture({ action, slot: 1 }); setCaptureError('') }}>{capture?.action === action && capture.slot === 1 ? 'Press a key…' : bindings.second[action] ? <KeyName code={bindings.second[action]!} /> : '+'}</button>
+            {bindings.second[action] && !(capture?.action === action && capture.slot === 1) && <button className="key-clear" aria-label={`Remove the second key for ${ACTION_LABELS[action].toLowerCase()}`} onClick={() => { const next = clearSecondKey(bindings, action); setBindings(next); bindingsRef.current = next; try { localStorage.setItem(CONTROLS_KEY, JSON.stringify(next)) } catch { setNotice('Your browser could not save this setting.') } }}><CrossIcon /></button>}
           </span>
         </span>
       </div>)}</div>
       {captureError && <p className="notice" role="status" key={captureError}>{captureError}</p>}
       {capture && <button className="back-button cancel-capture" onClick={() => { setCapture(null); setCaptureError('') }}>Cancel</button>}
-      <button className="back-button reset-button" onClick={resetKeyboardBindings}>Reset Keyboard Controls</button>
+      <button className="back-button reset-button" onClick={() => setConfirmReset('keyboard')}>Reset Keyboard Controls</button>
       </>}
       {showControllerSettings && <>
       <h2 className="settings-heading" id="settings-controller">Controller</h2>
@@ -674,11 +678,17 @@ function App() {
       </div>)}</div>
       {gamepadCaptureError && <p className="notice" role="status" key={gamepadCaptureError}>{gamepadCaptureError}</p>}
       {gamepadCapture && <button className="back-button cancel-capture" onClick={() => { setGamepadCapture(null); setGamepadCaptureError('') }}>Cancel</button>}
-      <button className="back-button reset-button" onClick={resetGamepadBindings}>Reset Controller Controls</button>
+      <button className="back-button reset-button" onClick={() => setConfirmReset('controller')}>Reset Controller Controls</button>
       </>}
       <h2 className="settings-heading" id="settings-connection">Connection</h2>
       <ConnectionComparison />
       <ScreenSettings />
+      {confirmReset && createPortal(<div className="game-overlay" onKeyDown={event => { if (event.key === 'Escape') setConfirmReset(null) }}><div className="overlay-card" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+        <h1 id="reset-title">{confirmReset === 'keyboard' ? 'Reset keyboard controls?' : 'Reset controller controls?'}</h1>
+        <p>Your own {confirmReset === 'keyboard' ? 'keys go' : 'buttons go'} back to the standard ones.</p>
+        <button className="button button-primary" onClick={() => { if (confirmReset === 'keyboard') resetKeyboardBindings(); else resetGamepadBindings(); setConfirmReset(null) }}>Reset</button>
+        <button className="overlay-link" autoFocus onClick={() => setConfirmReset(null)}>Cancel</button>
+      </div></div>, document.body)}
       <h2 className="settings-heading" id="settings-privacy">Privacy</h2>
       <ul className="privacy-list">
         <li>Saved on this device only: player name, settings, high scores, match results and the last room code. Nothing is used for ads or tracking, and there is no analytics.</li>
@@ -734,10 +744,10 @@ function App() {
     {/* F-092: under the board only when a controller is connected; Settings shows the full status. */}
     <p className="controller-status" aria-live="polite">{controllerStatus.startsWith('Gamepad connected') ? controllerStatus : ''}</p>
     <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{gameAnnouncement}</p>
-    <p className="control-hint" aria-label="Keyboard controls">{keyLabel(bindings.moveLeft)} {keyLabel(bindings.moveRight)} Move · {softDropAllowed(personal.dropMode) ? `${keyLabel(bindings.softDrop)} Soft drop · ` : ''}{keyLabel(bindings.rotateCounterclockwise)} {keyLabel(bindings.rotateClockwise)} Rotate · {hardDropAllowed(personal.dropMode) ? `${keyLabel(bindings.hardDrop)} Hard drop` : 'Hard Drop off'}{game.holdEnabled ? ` · ${keyLabel(bindings.hold)} Hold` : ''} · {keyLabel(bindings.pause)} / Esc Pause</p>
+    <p className="control-hint" aria-label="Keyboard controls"><KeyName code={bindings.moveLeft} /> <KeyName code={bindings.moveRight} /> Move · {softDropAllowed(personal.dropMode) && <><KeyName code={bindings.softDrop} /> Soft drop · </>}<KeyName code={bindings.rotateCounterclockwise} /> <KeyName code={bindings.rotateClockwise} /> Rotate · {hardDropAllowed(personal.dropMode) ? <><KeyName code={bindings.hardDrop} /> Hard drop</> : 'Hard drop off'}{game.holdEnabled && <> · <KeyName code={bindings.hold} /> Hold</>} · <KeyName code={bindings.pause} /> / Esc Pause</p>
     </main>
     {game.status === 'paused' && createPortal(<div className="game-overlay"><section className="overlay-card pause-card choices" role="dialog" aria-modal="true" aria-labelledby="overlay-title" ref={pauseChoices}><h1 id="overlay-title">Paused</h1>
-      <p className="pause-stats">Score <b>{game.score.toLocaleString()}</b> · Level <b>{String(game.level).padStart(2, '0')}</b> · Lines <b>{game.lines}</b></p>
+      <p className="pause-stats">Score <b>{game.score.toLocaleString()}</b> · Level <b>{String(game.level).padStart(2, '0')}</b> · Lines <b>{game.lines}</b></p>
       <div className="pause-audio">
         <label className="toggle-row"><span>Music</span><input checked={personal.musicEnabled} onChange={(event) => savePersonal({ ...personal, musicEnabled: event.target.checked })} type="checkbox" /></label>
         <label className="toggle-row"><span>Sound effects</span><input checked={personal.effectsEnabled} onChange={(event) => savePersonal({ ...personal, effectsEnabled: event.target.checked })} type="checkbox" /></label>
@@ -779,7 +789,7 @@ function focusableControls(scope: HTMLElement): HTMLElement[] {
 function HighscoreTable({ records, compact = false, highlight }: { records: readonly HighscoreRecord[]; compact?: boolean; highlight?: string }) {
   return <table className={`score-cards${compact ? ' compact' : ''}`} aria-label="1 Player highscores">
     <thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Level, lines and rules</th><th>Score</th></tr></thead>
-    <tbody>{records.map((record, index) => <tr key={record.id} className={record.id === highlight ? 'own' : undefined}><td className="rank">{index + 1}</td><td className="name">{record.username}</td><td className="meta">Level {String(record.level).padStart(2, '0')} · {record.lines} lines · <span className={`rules-tag ${record.rules}`}>{record.rules === 'modern' ? 'Modern' : record.rules === 'custom' ? 'Custom' : 'Classic'}</span></td><td className="value">{record.score.toLocaleString()}</td></tr>)}</tbody>
+    <tbody>{records.map((record, index) => <tr key={record.id} className={record.id === highlight ? 'own' : undefined}><td className="rank">{index + 1}</td><td className="name">{record.username}</td><td className="meta">Level {String(record.level).padStart(2, '0')} · {record.lines} lines · <span className={`rules-tag ${record.rules}`}>{record.rules === 'modern' ? 'Modern' : record.rules === 'custom' ? 'Custom' : 'Classic'}</span></td><td className="value">{record.score.toLocaleString()}</td></tr>)}</tbody>
   </table>
 }
 

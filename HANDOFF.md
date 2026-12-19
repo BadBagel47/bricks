@@ -5,7 +5,7 @@ guides. Owner instructions and the specification take precedence.
 
 ## Shared rules and inventory
 
-- **Shared rules version:** v1.18 (2026-12-16), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Adapted to v1.18 on 2026-12-19 ("Regelkoll"): v1.15 security review before publishing changes to access rules or user data, security alerts read at session start, shared infrastructure owned by trythis-infra, Swedish always; v1.16–1.17 manual steps start with a direct link and every value to copy gets its own code block, every question gets a Q label, no filler, work branches use the tool's prefix, shared design owned by trythis-design; v1.18 look values up before asking, token economy. Security settings checked 2026-12-19: Dependabot alerts and updates, secret scanning with push protection and CodeQL default setup are on (the repository is public). The WEB.md changes of v1.16–1.17 change the product and wait for the owner (see Pending adaptation). Earlier: adapted to v1.14 on 2026-11-20.
+- **Shared rules version:** v1.18 (2026-12-16), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Adapted to v1.18 on 2026-12-19 ("Regelkoll"): v1.15 security review before publishing changes to access rules or user data, security alerts read at session start, shared infrastructure owned by trythis-infra, Swedish always; v1.16–1.17 manual steps start with a direct link and every value to copy gets its own code block, every question gets a Q label, no filler, work branches use the tool's prefix, shared design owned by trythis-design; v1.18 look values up before asking, token economy. Security settings checked 2026-12-19: Dependabot alerts and updates, secret scanning with push protection and CodeQL default setup are on (the repository is public). The WEB.md changes of v1.13–v1.18 were adapted on 2026-12-19 (T-021). Earlier: adapted to v1.14 on 2026-11-20.
 - Inventory: 2026-11-12
   - Redone because the 2026-11-11 inventory missed branches (the cloud checkout fetched only `feature/operating-controls`). Remote branches now: `main` (integration, deploys Pages) and `feature/operating-controls` (kept: admin Worker deploy trigger). Eleven older branches were archived as `archive/<branch>` tags and deleted on 2026-11-12: `ccr-308e5bf5-5nte3w`, `ccr-63fd355a-1ucin4` (its one commit, an early wording of the owner working rules, is superseded by the rules in `main`), `feature/visual-refresh`, `milestone-3.3` – `milestone-3.7`, `milestone-3.9`, `milestone-3.11`, `milestone-3.12`. No open pull requests or issues.
   - Sensitive information: git history on all branches scanned for keys, tokens and personal e-mail addresses; only test fixtures with fake service-account keys were found. The Firebase web config is public by design and protected by database rules. The repo is public.
@@ -18,6 +18,7 @@ guides. Owner instructions and the specification take precedence.
 
 ## Decisions
 
+- **Web basics (2026-12-19, T-021):** Bricks follows WEB.md. It keeps its own design (spec 5.0) and uses no shared base design or theme (WEB 3, WEB 9). Resetting keyboard or controller keys asks first ("Reset keyboard controls?", Reset and Cancel, Cancel focused; owner Q1 yes). Bricks has no dropdown menus, so WEB 2 has nothing to apply to.
 - **Design branch (2026-12-09):** the owner asked for upcoming design changes in their own branch: they went to `design-review` (not `main`, so not live) until the owner said to merge (published 2026-12-18). From 2026-12-18 new work goes straight to `main` again (owner: "Gör nya ändringar direkt på main som tidigare"). New players start with the Vivid block colours (owner, same day).
 - **Viewer layouts (2026-12-03, F-082, F-083):** computer/tv uses the arena layout (boards at the edges, numbers in the middle); Prylen shows the match scoreboard in 2 Players and Hold plus next pieces in 1 Player. Options page: https://claude.ai/artifact/S99avRgby4zQqggC481Nk6
 - **Mode order (2026-12-03, F-084, Q1 with recommendation):** Battle is the default 2 Players mode and comes before Score Duel everywhere (lobby cards and High Scores tabs).
@@ -105,14 +106,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 
 ## Pending adaptation
 
-Web basics (WEB.md, rules v1.13–v1.18), assessed against Bricks on 2026-12-19; each item waits for the owner's go-ahead ("Kör anpassning", "Kör 1.3", …):
-- 1.1 Own arrow in dropdown menus (WEB 2): Bricks has no dropdown menus since Firebase was retired; nothing to do, close the item.
-- 1.2 Symbols at the right height (WEB 4): the key arrows (← → ↓ ↑) on the key buttons in Settings and in the keyboard hint under the board, the rotate arrows (↺ ↻) in the swipe instructions and the × that removes a key become SVG icons centred on the text; text in badges and chips centred.
-- 1.3 Numbers and words (WEB 5): numbers that change keep equal width everywhere; a number and its label never split over two lines ("0 pts", "1 played", "Level 4"); long words may hyphenate in narrow places.
-- 1.4 Mobile basics (WEB 6): already in place (dvh, theme-color, dark color-scheme, hover only with a mouse, no long-press menu on buttons, 16 px fields); missing only the Enter key hint on the room code (Join) and the name field (Done).
-- 1.5 Accessibility basics (WEB 7): the remaining 40 px targets (key buttons and section links in Settings, Copy Invite Link in the room row, the room code boxes) reach 44 px; one rule that turns every animation into at most a short fade with reduced motion (some animations have no reduced-motion rule today).
-- 1.6 Professional UI and UX (WEB 8): applies to all new work; from the quality bar now: Reset Keyboard Controls and Reset Controller Controls erase the player's own keys without asking (Q1: ask first, rec), and the plain "Loading…" text while 2 Players or the viewer loads becomes a designed loading state.
-- 1.7 Base design or own design (WEB 9) and shared look (WEB 3): Bricks has its own design and keeps it; no shared theme is used; nothing to change, recorded as a decision.
+None. The web basics adaptation (WEB.md, rules v1.13–v1.18, items 1.1–1.7) was run on 2026-12-19 (owner: "Ja" to Q1, then "Kör anpassning"); see T-021 in `docs/BACKLOG.md`.
 
 Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12: 11 old branches archived as `archive/<branch>` tags and deleted, project rules moved to `AGENTS.md` (outdated and duplicated ones removed; shared rules apply for model advice and untranslated working documents), history moved to `PROGRESS.md`.
 
@@ -120,6 +114,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-19: T-021 web basics: key arrows and rotate arrows are icons, numbers keep equal width and stay with their labels, Enter key hints, 44 px targets, one reduced-motion rule, a reset question for keys and a loading view with bouncing bricks.
   - 2026-12-19: F-083 works end to end: Prylen shows Bricks games (owner confirmed).
   - 2026-12-19: B-059, B-060 fit lock on every screen; Settings shows whether the screen got the last summary.
   - 2026-12-19: F-083 run 1: external-screen feed (off until the owner adds `SCREEN_FEED_URL`); run 2 in the Prylen session.

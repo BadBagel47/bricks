@@ -760,6 +760,20 @@ test('F-065: second keys: Up rotates, Shift holds, a chosen second key works and
   await settings(page)
   await page.getByRole('button', { name: 'Remove the second key for move left' }).click()
   await page.locator('.binding-row').filter({ hasText: 'Move left' }).first().getByRole('button', { name: 'Move left, second key: none' }).waitFor()
+  // Web basics 1.6: resetting the keys asks first; Cancel keeps them, Reset restores the standard ones.
+  const leftRow = page.locator('.binding-row').filter({ hasText: 'Move left' }).first()
+  await leftRow.getByRole('button').first().click(); await page.keyboard.press('KeyJ')
+  await leftRow.getByRole('button', { name: /Move left.*J/ }).first().waitFor()
+  await page.getByRole('button', { name: 'Reset Keyboard Controls', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Reset keyboard controls?' })
+  assert.equal(await dialog.getByRole('button', { name: 'Cancel', exact: true }).evaluate(node => node === document.activeElement), true, 'Cancel has focus')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached' })
+  await leftRow.getByRole('button', { name: /Move left.*J/ }).first().waitFor()
+  await page.getByRole('button', { name: 'Reset Keyboard Controls', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Reset', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(await leftRow.getByRole('button', { name: /Move left.*J/ }).count(), 0, 'the standard key is back')
 })
 
 // F-068: a computer without a touch screen never shows the touch controls or the touch-only settings.

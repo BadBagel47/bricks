@@ -6,6 +6,14 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-19, T-021)
+- Arrow keys, rotate arrows and the remove mark are drawn as icons that sit level with the text.
+- Numbers keep an even width, and a number stays on the same line as its label.
+- Resetting keyboard or controller controls asks first.
+- 2 Players and the viewer show bouncing bricks while they load.
+- Small buttons in Settings and the room row are at least 44 px; reduced motion turns off every animation.
+- Phone keyboards show Done on the name field and Go on the room code.
+
 ### Changed (2026-12-19, B-062)
 - An external screen can show the pieces in the colours you see in the game, and the players in their lobby colours.
 

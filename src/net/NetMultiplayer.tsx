@@ -292,7 +292,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         </div>}
         {/* F-082 Q1 and Q3, F-088: the watch link and how many are watching on one row. */}
         <div className="lobby-watch-row">
-          {watchers > 0 && <p className="lobby-watchers" role="status"><EyeIcon />{watchers} watching</p>}
+          {watchers > 0 && <p className="lobby-watchers" role="status"><EyeIcon />{watchers} watching</p>}
           <button className="back-button" onClick={() => void copy(watchLink(room.code), 'Watch link copied.')}>Copy Watch Link</button>
         </div>
         <div className="room-actions">
@@ -310,7 +310,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
           <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><HashIcon /></span><h2 id="join-heading">Join a game</h2></div>
           <label htmlFor="join-room-code" className="code-entry-label">Room code</label>
           <div className="code-entry" style={{ '--count': slots } as CSSProperties}>
-            <input autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} id="join-room-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+            <input autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" id="join-room-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
             {Array.from({ length: slots }, (_, index) => <span aria-hidden="true" key={index} className={index < code.length ? 'brand-tile filled' : index === code.length ? 'code-slot next' : 'code-slot'}>{code[index] ?? ''}</span>)}
           </div>
           <button className={code.length === 6 ? 'button button-primary' : 'secondary-card join-idle'} disabled={busy || code.length !== 6} type="submit">Join Game</button>

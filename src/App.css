@@ -80,7 +80,7 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .binding-list{border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel);overflow:hidden}
 .binding-row{min-height:50px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #222842;font-size:15px}
 .binding-row:last-child{border-bottom:0}
-.key-button{min-width:56px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--accent);font:600 14px var(--display);cursor:pointer}
+.key-button{min-width:56px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--accent);font:600 14px var(--display);cursor:pointer}
 @media(hover:hover){.key-button:hover{border-color:var(--accent)}}
 .cancel-capture{margin-top:12px}
 /* F-091: reset is an ordinary button (48 px), not small underlined text. */
@@ -88,7 +88,7 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 /* F-091: jump links to the sections; a row of chips that stays at the top while scrolling. */
 .settings-jump{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;margin:0 -2px 6px;padding:8px 2px;background:var(--bg);scrollbar-width:none}
 .settings-jump::-webkit-scrollbar{display:none}
-.settings-jump button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--soft);font:600 var(--text-sm) inherit;cursor:pointer}
+.settings-jump button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--soft);font:600 var(--text-sm) inherit;cursor:pointer}
 @media(hover:hover){.settings-jump button:hover{border-color:var(--accent);color:var(--text)}}
 /* With a mouse the links wrap onto more rows instead of scrolling sideways. */
 @media(hover:hover) and (pointer:fine){.settings-jump{flex-wrap:wrap;overflow:visible}}
@@ -331,7 +331,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 @keyframes chip-in{from{transform:scale(.96);opacity:0}}
 .invite-chip-label{font-size:14px;color:var(--muted)}
 .multiplayer-card .invite-chip h1{flex:1;margin:0;font:700 16px var(--display);letter-spacing:.08em}
-.invite-chip .back-button{min-height:40px;font-size:14px}
+.invite-chip .back-button{min-height:44px;font-size:14px}
 .match-settings .lobby-modes{margin-top:16px}
 .lobby-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lobby-mode{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
@@ -418,7 +418,7 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 .code-entry-label{font-size:14px;font-weight:600;color:var(--soft)}
 .code-entry{position:relative;display:grid;grid-template-columns:repeat(var(--count,4),1fr);gap:10px}
 .code-entry input{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;outline:none;cursor:text}
-.code-entry>span{height:calc(64px * 4 / max(var(--count,4),4));min-height:40px;border-radius:8px;display:grid;place-items:center;font:700 calc(30px * 4 / max(var(--count,4),4))/1 var(--display)}
+.code-entry>span{height:calc(64px * 4 / max(var(--count,4),4));min-height:44px;border-radius:8px;display:grid;place-items:center;font:700 calc(30px * 4 / max(var(--count,4),4))/1 var(--display)}
 .code-entry .brand-tile{width:auto;--tile:auto;transform:none;color:#10131F}
 .code-entry .brand-tile:nth-of-type(6n+1){background:#5B9CF6}.code-entry .brand-tile:nth-of-type(6n+2){background:#F2706D}.code-entry .brand-tile:nth-of-type(6n+3){background:#38D1E8}
 .code-entry .brand-tile:nth-of-type(6n+4){background:#4FD98A}.code-entry .brand-tile:nth-of-type(6n+5){background:#A98BF5}.code-entry .brand-tile:nth-of-type(6n+6){background:#F7964A}
@@ -909,3 +909,17 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 }
 /* The build version at the bottom of Settings. */
 .app-version{margin:28px 0 0;color:var(--muted);font-size:var(--text-sm);text-align:center;font-variant-numeric:tabular-nums}
+
+/* Web basics (punkt 1.2): icons in text sit centred on it; text in badges and chips sits in the middle. */
+.inline-icon{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.key-clear .inline-icon{width:12px;height:12px;stroke-width:3}
+.lobby-state,.match-chip,.pill,.result-players .outcome{text-box:trim-both cap alphabetic}
+/* Web basics (punkt 1.3): long words may break with a hyphen in narrow places. */
+.lobby-mode span,.setting-hint,.result-head p,.empty-scores p,.swipe-instructions{hyphens:auto;-webkit-hyphens:auto}
+/* Web basics (punkt 1.6): the loading view. */
+.loading-screen{justify-content:center;align-items:center;gap:18px;text-align:center}
+.loading-screen p{margin:0;color:var(--muted)}
+.loading-tiles{display:flex;gap:8px}
+.loading-tiles .brand-tile{--tile:26px;animation:loading-bounce .9s ease-in-out infinite}
+.loading-tiles .brand-tile:nth-child(2){animation-delay:.15s}.loading-tiles .brand-tile:nth-child(3){animation-delay:.3s}
+@keyframes loading-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}

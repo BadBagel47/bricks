@@ -143,7 +143,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       if (battleGame.applied > heard.applied) audio.cue('garbageRise', 0.06)
       heard.produced = battleGame.produced; heard.applied = battleGame.applied
     }
-    if (transition.events.some(event => event.type === 'linesCleared' || event.type === 'gameOver')) setAnnouncement(transition.state.status === 'gameOver' ? 'Game over.' : `${transition.state.score} points. ${transition.state.lines} lines.`)
+    if (transition.events.some(event => event.type === 'linesCleared' || event.type === 'gameOver')) setAnnouncement(transition.state.status === 'gameOver' ? 'Game over.' : `${transition.state.score} points. ${transition.state.lines} lines.`)
   }
   /** Returns true when the piece locked (B-044: a swipe then stops). */
   function apply(action: GameAction): boolean {

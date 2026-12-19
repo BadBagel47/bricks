@@ -1,3 +1,4 @@
+import { RotateIcon } from './KeyName.tsx'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { DEFAULT_REPEAT } from '../input/repeat.ts'
 import type { RepeatTiming } from '../input/repeat.ts'
@@ -148,7 +149,7 @@ export function TouchControls({ method, buttonSize, leftHanded, dropMode, enable
   const holdInRotate = Boolean(hold) && two
   const padHold = holdInRotate ? false : hold
   return <section className={`touch-controls${leftHanded ? ' left-handed' : ''}${method === 'dpad' ? ' touch-split' : ''}${single ? ' single-drop' : ''}${method === 'dpad' && holdInRotate ? ' hold-in-rotate' : ''}${method === 'dpad' && custom ? ' touch-custom' : ''}`} style={{ '--preferred-touch-size': `${buttonSize}px`, '--touch-count': count } as CSSProperties} aria-label="Touch controls">
-    {method === 'swipe' ? <p className="swipe-instructions">Tap the left half to rotate ↺ and the right half to rotate ↻ · Drag left/right to move, flick to go all the way{softDropAllowed(dropMode) ? ' · Drag down to soft drop' : ''}{hardDropAllowed(dropMode) ? ' · Flick down or swipe up to hard drop' : ''}</p>
+    {method === 'swipe' ? <p className="swipe-instructions">Tap the left half to rotate <RotateIcon clockwise={false} /> and the right half to rotate <RotateIcon clockwise /> · Drag left/right to move, flick to go all the way{softDropAllowed(dropMode) ? ' · Drag down to soft drop' : ''}{hardDropAllowed(dropMode) ? ' · Flick down or swipe up to hard drop' : ''}</p>
       : <>
         {single ? <div className={`touch-pad single${padHold ? ' with-hold' : ''}`} style={placeStyle(custom?.pad)}>{left}{down || drop}{right}{padHold}</div> : <div className="touch-pad" style={placeStyle(custom?.pad)}>{drop}{left}{down}{right}{padHold}</div>}
         <div className={`touch-rotate${two ? ' two' : ''}${holdInRotate ? ` with-hold hold-${holdPlacement}` : ''}`} style={placeStyle(custom?.rotate)}>{ccw}{cw}{holdInRotate && hold}</div>
