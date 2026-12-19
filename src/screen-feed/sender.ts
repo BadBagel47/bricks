@@ -1,7 +1,10 @@
 import type { ScreenSummary } from './format.ts'
 
-/** At most four summaries a second, one every 30 s while nothing changes, and the last one at once. */
-export const FEED_SPACING_MS = 250
+/**
+ * At most one summary a second (the receiver's limit, and INFRA's wish for the shared account), one every
+ * 30 s while nothing changes, and a change of status (countdown, paused, over, left) at once.
+ */
+export const FEED_SPACING_MS = 1000
 export const FEED_HEARTBEAT_MS = 30_000
 
 export interface FeedClock { now(): number; setTimeout(fn: () => void, ms: number): unknown; clearTimeout(id: unknown): void }
@@ -11,6 +14,7 @@ const realClock: FeedClock = { now: () => Date.now(), setTimeout: (fn, ms) => se
 export class ScreenFeed {
   private last = ''
   private lastSummary: ScreenSummary | null = null
+  private sentStatus: ScreenSummary['status'] | null = null
   private sentAt = -Infinity
   private pending: ScreenSummary | null = null
   private timer: unknown = null
@@ -33,7 +37,7 @@ export class ScreenFeed {
     if (text === this.last && !this.ended) return
     this.ended = false
     this.lastSummary = summary
-    if (summary.status === 'over' || summary.status === 'left') { this.flush(summary); return }
+    if (summary.status !== this.sentStatus) { this.flush(summary); return }
     const wait = this.sentAt + FEED_SPACING_MS - this.clock.now()
     if (wait <= 0) { this.flush(summary); return }
     this.pending = summary
@@ -61,6 +65,7 @@ export class ScreenFeed {
     if (this.timer !== null) { this.clock.clearTimeout(this.timer); this.timer = null }
     const text = JSON.stringify(summary)
     this.last = text
+    this.sentStatus = summary.status
     this.sentAt = this.clock.now()
     this.post(JSON.stringify({ ...summary, at: this.sentAt }))
     if (this.heartbeat !== null) this.clock.clearTimeout(this.heartbeat)

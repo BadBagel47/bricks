@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-083 pacing — 2026-12-19
+
+The Prylen session built and published Prylen's part (Durable Object receiver, CORS for bricks.trythis.one, one forwarded message a second, 20,000 a day per token; device app with "Koppla Bricks"). INFRA asked for one message a second; the owner said yes. `FEED_SPACING_MS` 1000; a change of status is sent at once. A check from this session got 403 from prylen.trythis.one: the Sweden block (this session's agent access covers only Bricks' two addresses). Checked: unit 167 (pacing test updated), build, browser 41.
+
 ## F-083 run 1 — 2026-12-19
 
 Owner: "Kör prylen rek" (plan, ADR 0013), then "Kör 1 rek". `src/screen-feed/`: `format.ts` (v1 summaries, `stackHeight` up to the first empty row), `pairing.ts` (`#screen=` token, 16–128 URL-safe characters, localStorage), `sender.ts` (`ScreenFeed`: 250 ms spacing, 30 s heartbeat, immediate `over`, a `left` summary on leaving, failures ignored), `index.tsx` (exports that are no-ops when `__SCREEN_FEED_URL__` is empty). Hooked into `main.tsx`, `App.tsx` (1 Player, Settings, privacy, start-screen notice) and `NetLiveGame.tsx`. `pages.yml` passes `vars.SCREEN_FEED_URL`; setting the variable is refused for this session (GitHub Actions paths blocked), so the owner adds it. Vite 8.4's preview lock needed `--bypass-lock` for the test's second preview. Checked: unit 167 (4 new), lint, build, browser 41 (plain build has no feed code; a feed build with a stub receiver gets summaries, `left` on leaving, Remove works), network 4.

@@ -31,8 +31,9 @@ ESP32-C6, 240 × 240, repo `BadBagel47/prylen`).
    by Prylen, registered with its Worker using its device key). Bricks stores the token on this device and
    shows a "Screen connected" line with Remove in Settings, only once paired. No code to type.
 2. **Bricks → receiver.** While a game runs, Bricks `POST`s the summary (below) to
-   `<build-time address>/feed/<token>`: on change, at most four times a second, plus one every 30 s
-   while nothing changes, and a last one when the game ends or is left. Failures are ignored (1 Player
+   `<build-time address>/feed/<token>`: on change, at most once a second (status changes at once), plus one every 30 s
+   while nothing changes, and a last one when the game ends or is left (2026-12-19: one a second, as the
+   receiver and INFRA asked). Failures are ignored (1 Player
    keeps working offline). CORS: the receiver allows `https://bricks.trythis.one`.
 3. **Receiver → Prylen.** Prylen's Worker keeps the newest summary per token in a Durable Object and
    pushes it to Prylen over one WebSocket that Prylen keeps open (hibernating, so an idle connection costs
