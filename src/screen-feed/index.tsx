@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
+import { reducedMotion } from '../ui/motion.ts'
 import { forgetToken, readPairingLink, resultText, saveResult, saveToken, savedResult, savedToken } from './pairing.ts'
 import { ScreenFeed } from './sender.ts'
 import type { ScreenSummary } from './format.ts'
@@ -52,13 +53,22 @@ function Privacy() {
 /** The start screen asks before a screen from a pairing link is connected, then says it is connected. */
 function PairingConfirm() {
   const [token, setToken] = useState(() => { const value = pendingToken; pendingToken = null; return value })
-  const [connected, setConnected] = useState(false)
-  if (connected) return <p className="notice" role="status">Screen connected.</p>
+  // B-061: the confirmation is a badge in the lobby's Ready style under the headline (it follows the headline's
+  // alignment: centred on phones, left on wide screens) that fades after about four seconds.
+  const [connected, setConnected] = useState<'shown' | 'fading' | null>(null)
+  useEffect(() => {
+    if (connected !== 'shown') return
+    const timer = setTimeout(() => setConnected(reducedMotion() ? null : 'fading'), 4000)
+    return () => clearTimeout(timer)
+  }, [connected])
+  if (connected) return <p role="status" style={{ margin: '8px 0 0', opacity: connected === 'fading' ? 0 : 1, transition: 'opacity .4s' }} onTransitionEnd={() => setConnected(null)}>
+    <span className="lobby-state ready"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>Screen connected</span>
+  </p>
   if (!token) return null
   return <div className="game-overlay screen-confirm"><div className="overlay-card" role="dialog" aria-modal="true" aria-labelledby="screen-confirm-title">
     <h1 id="screen-confirm-title">Connect this screen?</h1>
     <p>It gets a short summary of your games: player names, scores and pieces.</p>
-    <button className="button button-primary" autoFocus onClick={() => { saveToken(token); setToken(null); setConnected(true) }}>Connect</button>
+    <button className="button button-primary" autoFocus onClick={() => { saveToken(token); setToken(null); setConnected('shown') }}>Connect</button>
     <button className="overlay-link" onClick={() => setToken(null)}>Cancel</button>
   </div></div>
 }

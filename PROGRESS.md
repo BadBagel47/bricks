@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-061 — 2026-12-19
+
+Owner screenshot: the "Screen connected." notice looked out of place. "Kör A rek": `PairingConfirm` shows `lobby-state ready` with a check under the headline (inside `.hero-copy`, so it follows its alignment), fading after 4 s (`reducedMotion()` skips the fade). Q1: the Prylen findings were sent to the Prylen session (Settings said "Last summary: delivered"; the device shows nothing, so the fault is on Prylen's side). Checked: unit 168, lint, build, browser 42 (badge under and aligned with the headline, gone after the fade), network 4; screenshots at Pixel and desktop size.
+
 ## B-059, B-060 and the screen status line — 2026-12-19
 
 Owner: "Ja, lägg till raden och kör A"; uses a Pixel 10 Pro with Brave (not an iPhone, as assumed; B-058's notes said iPhone too). B-059 reproduced at 412 × 915 with ten entries: the last row ended at 848 px but padding made the page 924 px. `useFitLock(active, screen, key)` replaces the start screen's `usePageLock(…, fits)` for every view but the game and the layout editor: class `page-fits`, content bottom from the elements themselves, checked in a layout effect per view and again on ResizeObserver/MutationObserver/resize; the first version kept the old screen's state when moving between two locked screens (fixed with the view as key). Screen status: `ScreenFeed` reports each send's HTTP status (0 for no answer); Settings shows `resultText`. Prylen: the owner paired on the latest version, but nothing showed; the line is to find where it stops. Checked: unit 168, lint, build, browser 42 (new B-059 test; the feed test expects "Last summary: delivered"), network 4.

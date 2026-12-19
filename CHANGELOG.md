@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-19, B-061)
+- "Screen connected" shows as a small green badge under the headline and fades after a few seconds.
+
 ### Fixed (2026-12-19, B-059, B-060)
 - Screens that fit the window (High Scores, Settings when short, the start screen, 2 Players) no longer scroll or bounce; empty space below the last item no longer counts.
 - The start screen no longer shows scrollbars for a moment after a game.
