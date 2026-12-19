@@ -373,7 +373,7 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   // B-051: the start screen fits this phone, so it is locked too and stands at the top.
   assert.equal(await page.evaluate(() => scrollY), 0)
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-locked')), true, 'the start screen does not scroll when it fits')
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-fits')), true, 'the start screen does not scroll when it fits')
 })
 
 test('F-075: after one online visit 1 Player opens and plays offline; 2 Players is dimmed until the connection is back', async () => {
@@ -481,9 +481,26 @@ test('B-051: after a game the start screen stands at the top; a start screen tal
   await page.waitForFunction(() => scrollY === 0)
   // A window too short for the start screen keeps scrolling so every button can be reached.
   await page.setViewportSize({ width: 390, height: 300 })
-  await page.waitForFunction(() => !document.documentElement.classList.contains('page-locked'))
+  await page.waitForFunction(() => !document.documentElement.classList.contains('page-fits'))
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForFunction(() => document.documentElement.classList.contains('page-locked'))
+  await page.waitForFunction(() => document.documentElement.classList.contains('page-fits'))
+})
+
+test('B-059: High Scores with ten entries on a Pixel-sized phone does not scroll; long Settings still does', async () => {
+  const records = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, username: 'Tester', score: 1000 - i * 50, level: 2, lines: 10, achievedAt: '2026-12-19T10:00:00.000Z' }))
+  const page = await open({ viewport: { width: 412, height: 915 }, mobile: true })
+  await page.evaluate(list => { localStorage.setItem('bricks.highscores.v1', JSON.stringify({ version: 1, records: list })); location.reload() }, records)
+  await page.getByRole('button', { name: 'High Scores', exact: true }).click()
+  await page.getByRole('tabpanel').locator('tr').nth(9).waitFor()
+  await page.waitForFunction(() => document.documentElement.classList.contains('page-fits'))
+  await page.mouse.wheel(0, 300); await page.waitForTimeout(200)
+  assert.equal(await page.evaluate(() => scrollY), 0, 'every entry is visible, so the page stays put')
+  await page.goBack()
+  await page.getByRole('button', { name: 'Open personal settings' }).click()
+  await page.getByRole('heading', { name: 'Privacy', exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-fits')), false, 'a long page is not locked')
+  await page.mouse.wheel(0, 300); await page.waitForTimeout(200)
+  assert.ok(await page.evaluate(() => scrollY) > 0, 'and scrolls')
 })
 
 test('a new game clears keys held during the previous Game Over', async () => {
@@ -919,6 +936,7 @@ test('F-083: a paired screen gets the 1 Player summary, a last one when the game
     assert.equal(received.at(-1)?.status, 'left', 'leaving the game sends a last summary')
     await page.getByRole('button', { name: 'Open personal settings' }).click()
     await page.getByText('Screen connected', { exact: true }).waitFor()
+    await page.getByText('Last summary: delivered', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Remove', exact: true }).click()
     assert.equal(await page.getByText('Screen connected', { exact: true }).count(), 0)
     assert.equal(await page.evaluate(() => localStorage.getItem('bricks.screen-token.v1')), null)

@@ -24,9 +24,13 @@ export class ScreenFeed {
   private readonly post: (body: string) => void
   private readonly clock: FeedClock
 
-  constructor(url: string, token: string, post?: (endpoint: string, body: string) => void, clock: FeedClock = realClock) {
+  /**
+   * `onResult` hears how each send went: the receiver's HTTP status, or 0 when there was no answer
+   * (no network, blocked, or a CORS refusal), so Settings can show where the summaries stop.
+   */
+  constructor(url: string, token: string, post?: (endpoint: string, body: string) => void, clock: FeedClock = realClock, onResult?: (status: number) => void) {
     this.endpoint = `${url.replace(/\/+$/, '')}/feed/${encodeURIComponent(token)}`
-    const send = post ?? ((endpoint: string, body: string) => { void fetch(endpoint, { method: 'POST', body, keepalive: true, mode: 'cors', credentials: 'omit', headers: { 'content-type': 'application/json' } }).catch(() => undefined) })
+    const send = post ?? ((endpoint: string, body: string) => { void fetch(endpoint, { method: 'POST', body, keepalive: true, mode: 'cors', credentials: 'omit', headers: { 'content-type': 'application/json' } }).then(response => onResult?.(response.status), () => onResult?.(0)) })
     this.post = body => send(this.endpoint, body)
     this.clock = clock
   }

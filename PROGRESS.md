@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-059, B-060 and the screen status line — 2026-12-19
+
+Owner: "Ja, lägg till raden och kör A"; uses a Pixel 10 Pro with Brave (not an iPhone, as assumed; B-058's notes said iPhone too). B-059 reproduced at 412 × 915 with ten entries: the last row ended at 848 px but padding made the page 924 px. `useFitLock(active, screen, key)` replaces the start screen's `usePageLock(…, fits)` for every view but the game and the layout editor: class `page-fits`, content bottom from the elements themselves, checked in a layout effect per view and again on ResizeObserver/MutationObserver/resize; the first version kept the old screen's state when moving between two locked screens (fixed with the view as key). Screen status: `ScreenFeed` reports each send's HTTP status (0 for no answer); Settings shows `resultText`. Prylen: the owner paired on the latest version, but nothing showed; the line is to find where it stops. Checked: unit 168, lint, build, browser 42 (new B-059 test; the feed test expects "Last summary: delivered"), network 4.
+
 ## F-083 pairing confirmation — 2026-12-19
 
 Regelkoll (rules v1.18): the security review required for changes that send user data found that a pairing link from someone else would connect silently; the owner chose a confirmation. `PairingConfirm` (dialog Connect / Cancel) replaces the notice; the token is kept in memory until Connect. Found on the way: the 1 Player hook read the token only when App mounted, so a screen connected after opening the page was ignored until a reload; the token is now read when a game starts. The owner added `SCREEN_FEED_URL`, so this publish includes the feed. Checked: unit 167, lint, build, browser 41 (Cancel stores nothing, Connect pairs), network 4.

@@ -182,6 +182,8 @@ button.mode-card:disabled{opacity:.45;cursor:default;transform:none}
 .playfield.swipe-active,.swipe-area{touch-action:none;user-select:none;-webkit-user-select:none}
 /* B-046: no page scrolling or bouncing while a game is on screen. */
 html.page-locked,html.page-locked body{overflow:hidden;overscroll-behavior:none}
+/* B-059, B-060: a screen whose content fits does not scroll or bounce (see useFitLock). */
+html.page-fits,html.page-fits body{overflow:hidden;overscroll-behavior:none}
 html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:none}
 .touch-button{width:var(--touch-size);height:var(--touch-size);min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel-2);color:var(--text);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 .touch-button svg{width:46%;height:46%}

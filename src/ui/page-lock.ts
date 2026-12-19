@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import type { RefObject } from 'react'
 
 /**
@@ -28,4 +28,40 @@ export function usePageLock(active: boolean, fits?: RefObject<HTMLElement | null
 /** B-051: every screen change starts at the top, so no scroll position is carried over. */
 export function useScrollTopOnChange(key: unknown, win: Window = window): void {
   useEffect(() => { win.scrollTo(0, 0) }, [key, win])
+}
+
+/**
+ * B-059, B-060: every screen apart from the game is locked against scrolling and bouncing while its
+ * content fits the window (class `page-fits` on <html>, see App.css), and can scroll when it does not.
+ * The content's own bottom is measured, so empty padding below the last item does not make the page
+ * scroll (High Scores did by 9 px). Checked before the first paint of every screen (`key` changes with
+ * the screen), and again whenever the screen or its content changes size, so a screen that settles a moment after it appears is not left unlocked.
+ */
+export function useFitLock(active: boolean, screen: () => HTMLElement | null, key?: unknown, win: Window = window): void {
+  useLayoutEffect(() => {
+    if (!active) return
+    const html = win.document.documentElement
+    let frame = 0
+    const check = () => {
+      const element = screen()
+      let bottom = 0
+      if (element) for (const child of element.querySelectorAll<HTMLElement>('*')) {
+        const rect = child.getBoundingClientRect()
+        if (rect.height > 0) bottom = Math.max(bottom, rect.bottom + win.scrollY)
+      }
+      const fits = Boolean(element) && bottom <= win.innerHeight + 1
+      html.classList.toggle('page-fits', fits)
+      if (fits && win.scrollY) win.scrollTo(0, 0)
+    }
+    const later = () => { win.cancelAnimationFrame(frame); frame = win.requestAnimationFrame(check) }
+    check()
+    const element = screen()
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later)
+    const changes = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => { observeChildren(); later() })
+    const observeChildren = () => { if (sizes && element) { sizes.disconnect(); sizes.observe(element); for (const child of element.children) sizes.observe(child) } }
+    observeChildren()
+    if (element) changes?.observe(element, { childList: true, subtree: true })
+    win.addEventListener('resize', later)
+    return () => { win.cancelAnimationFrame(frame); sizes?.disconnect(); changes?.disconnect(); win.removeEventListener('resize', later); html.classList.remove('page-fits') }
+  }, [active, screen, key, win])
 }

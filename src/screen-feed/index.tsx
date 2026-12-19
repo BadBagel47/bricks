@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
-import { forgetToken, readPairingLink, saveToken, savedToken } from './pairing.ts'
+import { forgetToken, readPairingLink, resultText, saveResult, saveToken, savedResult, savedToken } from './pairing.ts'
 import { ScreenFeed } from './sender.ts'
 import type { ScreenSummary } from './format.ts'
 
@@ -16,6 +16,7 @@ export type { FeedPlayer, FeedStatus, ScreenSummary } from './format.ts'
 const FEED_URL = __SCREEN_FEED_URL__
 /** A pairing link waits here until the player confirms it (a link from someone else must not connect silently). */
 let pendingToken: string | null = null
+const recordResult = (status: number) => saveResult({ at: Date.now(), status })
 
 /** Called once at start-up: a pairing link (#screen=…) is kept for confirmation; the caller then clears the address. */
 function takePairingLink(hash: string = location.hash) {
@@ -27,7 +28,7 @@ function useFeed(summary: ScreenSummary | null) {
   // The pairing is read when a game starts, so a screen connected (or removed) since the page opened counts.
   const active = summary !== null
   const token = useMemo(() => active ? savedToken() : null, [active])
-  const feed = useMemo(() => token ? new ScreenFeed(FEED_URL, token) : null, [token])
+  const feed = useMemo(() => token ? new ScreenFeed(FEED_URL, token, undefined, undefined, recordResult) : null, [token])
   useEffect(() => () => feed?.end(), [feed])
   useEffect(() => { if (feed) { if (summary) feed.update(summary); else feed.end() } }, [feed, summary])
 }
@@ -39,6 +40,8 @@ function Settings() {
   return <>
     <h2 className="settings-heading" id="settings-screen">Screen</h2>
     <div className="setting-group"><div className="toggle-row"><span>Screen connected</span><button className="back-button" type="button" onClick={() => { forgetToken(); setToken(null) }}>Remove</button></div></div>
+    {/* Owner, 2026-12-19: shows where the summaries stop if the screen shows nothing. */}
+    <p className="setting-hint" role="status">{resultText(savedResult())}</p>
   </>
 }
 

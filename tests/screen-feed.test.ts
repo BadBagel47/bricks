@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { matchSummary, soloSummary, stackHeight } from '../src/screen-feed/format.ts'
-import { forgetToken, readPairingLink, saveToken, savedToken } from '../src/screen-feed/pairing.ts'
+import { forgetToken, readPairingLink, resultText, saveToken, savedToken } from '../src/screen-feed/pairing.ts'
 import { FEED_HEARTBEAT_MS, ScreenFeed } from '../src/screen-feed/sender.ts'
 import type { FeedClock } from '../src/screen-feed/sender.ts'
 import type { Board } from '../src/engine/types.ts'
@@ -74,4 +74,13 @@ test('F-083: summaries are spaced out, unchanged ones are not resent, a heartbea
   const other = new ScreenFeed('https://screen.example', 'abcdefghijklmnop', (_e, body) => left.push(JSON.parse(body)), clock)
   other.update(solo(5)); other.end()
   assert.equal(left.at(-1)?.status, 'left', 'leaving a running game sends a last summary')
+})
+
+test('F-083: the Settings line says whether the last summary was delivered, and why not', () => {
+  assert.equal(resultText(null), 'Nothing sent yet')
+  assert.equal(resultText({ at: 1, status: 204 }), 'Last summary: delivered')
+  assert.equal(resultText({ at: 1, status: 202 }), 'Last summary: delivered')
+  assert.match(resultText({ at: 1, status: 0 }), /no answer/)
+  assert.match(resultText({ at: 1, status: 404 }), /connect it again/)
+  assert.match(resultText({ at: 1, status: 500 }), /error 500/)
 })

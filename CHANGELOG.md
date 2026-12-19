@@ -6,6 +6,13 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-19, B-059, B-060)
+- Screens that fit the window (High Scores, Settings when short, the start screen, 2 Players) no longer scroll or bounce; empty space below the last item no longer counts.
+- The start screen no longer shows scrollbars for a moment after a game.
+
+### Added (2026-12-19, F-083)
+- Settings shows whether the last summary reached the connected screen, and if not, why.
+
 ### Changed (2026-12-19, F-083)
 - Connecting an external screen asks first ("Connect this screen?"), so a link from someone else cannot connect your games to their screen.
 - The external screen gets at most one summary a second (changes of status at once), to save requests on the shared account.
