@@ -33,7 +33,7 @@ Owner decisions that adjust the shared rules for this repo. Older product decisi
 - **Modern block colors (2026-11-15, T-007):** keep the current per-piece colors; a guideline-avoiding assignment is parked as F-027.
 - **Admin after the move to network-kit (2026-11-18, F-007):** Bricks will use network-kit's admin page and its sign-in as they are; Bricks' own admin Worker is retired then. Gaps recorded in network-kit: network-kit F-057 (separate 1 Player On/Off/Until) and network-kit F-058 (administrators playing while closed).
 - **Timing of the move (2026-11-18, T-008):** Bricks may move before network-kit is proven in another game, once network-kit has network-kit F-057 (1 Player On/Off/Until) and network-kit F-058 (administrators play while closed), both in v0.9.0, and network-kit F-059 (admin-issued invitations, not built), and has been tested more.
-- **Icon (2026-11-18, F-035):** the logo's B tile in orange, tilted like in the logo, on the dark background.
+- **Icon (2026-11-18, F-035):** the logo's B tile in orange, tilted like in the logo, on the dark background. On Android (2026-12-19, F-096, option A) the whole tile shows inside the circle.
 - **Drop choice (2026-11-18, F-034):** Drop / Hard Drop / Both, default Both, for every kind of control; with one drop button the three buttons form one row, centred vertically beside the rotate buttons in the Split layout.
 - **Fullscreen (2026-11-18, F-033):** button next to the Settings button on the main menu; the choice is remembered and the game returns to fullscreen at the first tap next time (recommendation approved); the game can be added to the home screen as an app (recommendation approved).
 - **Touch button size (2026-11-18, F-031, Q1 with recommendation):** the Settings *Button size* slider is removed; on phones the touch controls are as large as fits below the board.
@@ -114,6 +114,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-19: F-096 Android home-screen icon shows the whole tilted tile (option A). B-064 proposed (board shrinks after a cancelled back swipe).
   - 2026-12-19: B-063 High Scores no longer scrolls in Brave on the Pixel (the fit check ignored the card's invisible bottom padding).
   - 2026-12-19: T-021 web basics: key arrows and rotate arrows are icons, numbers keep equal width and stay with their labels, Enter key hints, 44 px targets, one reduced-motion rule, a reset question for keys and a loading view with bouncing bricks.
   - 2026-12-19: F-083 works end to end: Prylen shows Bricks games (owner confirmed).

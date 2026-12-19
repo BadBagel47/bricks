@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-19, F-096)
+- The Android home-screen icon shows the whole tilted B tile on the dark background.
+
 ### Fixed (2026-12-19, B-063)
 - High Scores with ten entries no longer scrolls on phones where the browser's toolbars take some of the height.
 

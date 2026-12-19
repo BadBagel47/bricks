@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-096 — 2026-12-19
+
+Owner photo of the home-screen icon (an orange circle). Android shows the middle two thirds of a maskable icon; the B-022 icons had the tile at 66 %, so only its face showed. Sketches A/B/C: https://claude.ai/artifact/CA3rRgKqRC7GeMTGpJMZHt ; owner: "Hela brickan rek". The maskable icons are the `icon-512.png` tile scaled to 368 px and centred on #0E1120 (the tile's corners sit inside the visible circle with about 20 px to spare). B-064 (board shrinks after a cancelled back swipe) recorded and proposed.
+
 ## B-063 — 2026-12-19
 
 Owner photo: High Scores still scrolls on the Pixel 10 Pro in Brave. Measured at 412×855: the last row ends at 848 px, but `useFitLock` counted the `.settings-card` (56 px bottom padding, nothing painted) down to 904 px. The check now skips elements that have child elements and paint nothing. Checked: unit 169, lint, build, browser 42 (B-059 test at 412×855 with full rows), network 4.
