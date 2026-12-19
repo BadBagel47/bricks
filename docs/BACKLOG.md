@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| B-062 | Bug | External screen: the pieces on Prylen are all one colour, not the game's colours, and the score sits too close to the pieces above it (owner photo, 2026-12-19). The colours: the summary carries no colours, so the device cannot know the player's Block colors setting or level palette. The spacing is Prylen's layout | Low | Proposed as run A (2026-12-19): optional `colors` (fill and ring per piece, as `blockStyle` gives them for the setting and level) and each player's tile colour in matches, documented in format v1; then the spacing and the use of the colours go to the Prylen session (Q1 rec) | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-019 | Task | npm audit still reports development-tool advisories after T-018: `ws` 8.0–8.22 (high, through wrangler → miniflare) and `semver` (moderate). Only the local test and deploy tools use them, not the game; update wrangler when a fixed version is out (2026-12-19) | Low | Idea | Standard |
@@ -189,7 +190,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-19)
 
-Nothing ready to propose.
+- **A – The game's colours on the external screen (B-062)**, priority Low, Standard. Q1 send the spacing and the new colour fields to the Prylen session once published (rec).
 
 Not proposed: F-006 (music studio chat); T-019 (wait for a fixed wrangler); T-020 (open-source preparation, idea); adaptation item 1.1 (web basics, see HANDOFF); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
