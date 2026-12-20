@@ -18,6 +18,7 @@ guides. Owner instructions and the specification take precedence.
 
 ## Decisions
 
+- **Next queue look (2026-12-20, owner "Rek på alla"):** Hold and the first Next keep the board's shaded cells; Next 2 and 3 stay flat with a thin ring (F-092), so they read clearly when small.
 - **Practice levels and Evolve (2026-12-20, F-099):** levels 1–10; Evolve moves one step per match, not after a close one (within 10 %: points in Score Duel, the survivor's stack height in Battle, since Battle ends at the first top-out).
 - **Battle ends at the first top-out (2026-12-20, B-065):** the survivor's game stops and wins at once; Score Duel keeps going until both are out (owner: "Rätta endast Battle, och låt score duel vara som det är").
 - **Practice against the computer (2026-12-20, F-098, ADR 0014):** on the 2 Players start screen, runs on the device, also offline and while 2 Players takes no new players (it is not networked play); results are shown, not saved.
