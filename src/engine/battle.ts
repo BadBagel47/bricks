@@ -83,7 +83,8 @@ export class BattleGame {
     if (!Number.isSafeInteger(opponentFrame) || opponentFrame < 0) throw new RangeError('Invalid match frame')
     if (this.game.status !== 'playing') return { state: this.game, events: [] }
     this.frame = Math.max(this.frame, opponentFrame + 1)
-    this.game = { ...this.game, status: 'gameOver' }
+    // The falling piece is taken away, so the final board shows only the stack (F-099 measures it).
+    this.game = { ...this.game, status: 'gameOver', active: null }
     this.endedFrame = this.frame
     this.won = true
     return { state: this.game, events: [] }

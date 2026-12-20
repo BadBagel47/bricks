@@ -6,7 +6,9 @@ import type { Board, GameAction, GameState } from './types.ts'
  * one) every rotation and column is tried with the engine itself, so wall kicks and the rules are exact;
  * each result is scored by its board, and the bot then steers the falling piece there one step at a time.
  */
-export type BotLevel = 'easy' | 'normal' | 'hard'
+/** F-099: the computer's level, 1 (easiest) to 10 (hardest). */
+export const BOT_MIN_LEVEL = 1
+export const BOT_MAX_LEVEL = 10
 
 export interface BotTarget {
   readonly hold: boolean
@@ -25,10 +27,21 @@ export interface BotStyle {
   readonly useHold: boolean
 }
 
-export const BOT_STYLES: Record<BotLevel, BotStyle> = {
-  easy: { thinkMs: 650, stepMs: 190, slip: 0.35, slipFrom: 6, useHold: false },
-  normal: { thinkMs: 300, stepMs: 110, slip: 0.12, slipFrom: 3, useHold: true },
-  hard: { thinkMs: 90, stepMs: 55, slip: 0, slipFrom: 1, useHold: true },
+/**
+ * F-099: each level is a step between these points (F-098's Easy is about level 3, Normal about 7,
+ * Hard is 10); level 1 is slower and makes more weak moves than Easy did.
+ */
+const ANCHORS: readonly (readonly [level: number, thinkMs: number, stepMs: number, slip: number, slipFrom: number])[] = [
+  [1, 1000, 260, 0.5, 8], [3, 650, 190, 0.35, 6], [7, 300, 110, 0.12, 3], [10, 90, 55, 0, 1],
+]
+
+export function botStyle(level: number): BotStyle {
+  const value = Math.min(BOT_MAX_LEVEL, Math.max(BOT_MIN_LEVEL, Math.round(level)))
+  const upper = ANCHORS.findIndex(anchor => anchor[0] >= value)
+  const b = ANCHORS[upper], a = ANCHORS[Math.max(0, upper - 1)]
+  const t = b[0] === a[0] ? 1 : (value - a[0]) / (b[0] - a[0])
+  const mix = (i: 1 | 2 | 3 | 4) => a[i] + (b[i] - a[i]) * t
+  return { thinkMs: Math.round(mix(1)), stepMs: Math.round(mix(2)), slip: Math.round(mix(3) * 1000) / 1000, slipFrom: Math.max(1, Math.round(mix(4))), useHold: value >= 5 }
 }
 
 const TURNS: readonly (readonly GameAction[])[] = [[], ['rotateClockwise'], ['rotateClockwise', 'rotateClockwise'], ['rotateCounterclockwise']]

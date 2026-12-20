@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-099 — 2026-12-20
+
+Owner: Easy a little too easy, Normal a little too hard; chose A (levels 1–10) and C (self-adjusting, "Evolve"), one step per match, a close match keeps the level, close = within 10 %. `botStyle(level)` interpolates speed and weak-move rate between fixed points (old Easy ≈ 3, Normal ≈ 7, Hard = 10); `src/multiplayer/evolve.ts` decides the next level. Found while building: since B-065 a Battle ends at the first top-out, so survival times are always almost equal; close in Battle is therefore the survivor's stack within the top 10 % of the board (18 of 20 rows), told to the owner. `BattleGame.stop` now also removes the falling piece. Checked: unit 179 (level scale, Evolve in both modes), lint, build, browser 44 (practice at level 10 with Evolve: a clear loss gives "Next: level 9", remembered), network 4 (the Battle test lets the guest place two pieces first); phone screenshot of the setup.
+
 ## B-065 — 2026-12-20
 
 Owner: Battle against the computer went on after the computer was out; "Rätta endast Battle, och låt score duel vara som det är". `BattleGame.stop(opponentFrame)` ends the survivor's game without events at a frame after the opponent's and marks it `won`; the match screen calls it when the opponent's finish arrives, shows Winner on the board and no "Keep playing" in Battle. Checked: unit 176 (new stop test), lint, build, network 4 (the Battle test now tops out only the host; the guest wins at once and the viewer still shows Winner and Game over), browser 44.

@@ -14,7 +14,7 @@ the free plans, and the 2 Players match screen is built around a network-kit roo
   board (lines, holes, height, bumpiness) and steers the falling piece there step by step.
 - A local stand-in room (`src/net/bot-room.ts`) implements the same room interface, so the match screen,
   Battle rows, results and Rematch are reused unchanged. It runs only on the player's device.
-- Three levels (Easy, Normal, Hard) differ in speed and in how often a weaker placement is picked.
+- Levels differ in speed and in how often a weaker placement is picked (F-098: Easy, Normal, Hard; since F-099 levels 1–10, with Evolve moving the level after each match).
 - Practice opens from the 2 Players start screen, also offline and while 2 Players takes no new players;
   the operating controls are for networked play (AGENTS.md), and practice uses no server.
 - A practice result is shown, not saved: no head to head, no 2 Players high scores.

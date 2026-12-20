@@ -25,19 +25,25 @@ import type { NetRound } from './NetLiveGame.tsx'
 import { crossFade } from '../ui/motion.ts'
 import { useOnline } from '../offline/online.ts'
 import { BOT_ID, BotRoom, PLAYER_ID } from './bot-room.ts'
-import type { BotLevel } from '../engine/bot.ts'
+import { BOT_MAX_LEVEL, BOT_MIN_LEVEL } from '../engine/bot.ts'
+import { evolveLevel } from '../multiplayer/evolve.ts'
+import { decodeBoard } from '../multiplayer/game-snapshot.ts'
 import { DEFAULT_NET_SETTINGS } from './protocol.ts'
 
-/** F-098: the last practice choices on this device. */
+/** F-098: the last practice choices on this device. F-099: the computer's level 1–10 and Evolve. */
 const PRACTICE_KEY = 'bricks.practice.v1'
-const BOT_LEVELS: readonly { value: BotLevel; label: string }[] = [{ value: 'easy', label: 'Easy' }, { value: 'normal', label: 'Normal' }, { value: 'hard', label: 'Hard' }]
-interface PracticeSetup { readonly level: BotLevel; readonly settings: NetSettings }
+/** F-098's named levels, read as F-099 levels. */
+const NAMED_LEVELS: Record<string, number> = { easy: 3, normal: 7, hard: 10 }
+const DEFAULT_LEVEL = 5
+interface PracticeSetup { readonly level: number; readonly evolve: boolean; readonly settings: NetSettings }
 function readPractice(): PracticeSetup {
   try {
-    const value = JSON.parse(localStorage.getItem(PRACTICE_KEY) ?? 'null') as PracticeSetup | null
+    const value = JSON.parse(localStorage.getItem(PRACTICE_KEY) ?? 'null') as { level?: unknown; evolve?: unknown; settings?: unknown } | null
     const settings = parseRoomData({ v: 1, settings: value?.settings, approved: 0 }).settings
-    return { level: BOT_LEVELS.some(level => level.value === value?.level) ? value!.level : 'normal', settings }
-  } catch { return { level: 'normal', settings: DEFAULT_NET_SETTINGS } }
+    const raw = typeof value?.level === 'string' ? NAMED_LEVELS[value.level] : value?.level
+    const level = Number.isInteger(raw) && (raw as number) >= BOT_MIN_LEVEL && (raw as number) <= BOT_MAX_LEVEL ? raw as number : DEFAULT_LEVEL
+    return { level, evolve: value?.evolve === true, settings }
+  } catch { return { level: DEFAULT_LEVEL, evolve: false, settings: DEFAULT_NET_SETTINGS } }
 }
 /** Practice starts after the same three-second countdown as a match. */
 const PRACTICE_COUNTDOWN_MS = 3000
@@ -80,7 +86,9 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   // F-098: practice against the computer: the setup screen, then a match with a local stand-in room.
   const online = useOnline()
   const [practiceSetup, setPracticeSetup] = useState<PracticeSetup | null>(null)
-  const [practice, setPractice] = useState<{ room: BotRoom; round: NetRound; level: BotLevel } | null>(null)
+  const [practice, setPractice] = useState<{ room: BotRoom; round: NetRound; level: number; evolve: boolean } | null>(null)
+  /** F-099: what Evolve did after the last practice match, shown on the result. */
+  const [evolveNote, setEvolveNote] = useState('')
   const practiceRound = useRef(0)
   const alive = useRef(true)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -222,7 +230,20 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   }, [])
   const options = { preferences, audio, onPlaying: setPlaying, completedId: completed?.result.id ?? null, lastCompletedId: null, onCompleted }
   // F-098 Q3: a practice result is shown, not saved.
-  const onPracticeCompleted = useCallback((result: MatchResult, uid: string) => { crossFade(() => setCompleted({ result, uid })); setSaving(false); setSaveError('') }, [])
+  const onPracticeCompleted = useCallback((result: MatchResult, uid: string) => {
+    // F-099: with Evolve the computer moves one level towards an even match (a close match keeps it).
+    const current = practiceRef.current
+    let note = ''
+    if (current?.evolve) {
+      const won = result.players.find(player => player.uid === uid)?.outcome === 'win'
+      const survivor = won ? (current.room.playerBoard ? decodeBoard(current.room.playerBoard) : null) : current.room.state.board
+      const next = evolveLevel(current.level, result, uid, survivor, BOT_MIN_LEVEL, BOT_MAX_LEVEL)
+      note = next === current.level ? `Level stays at ${next}` : `Next: level ${next}`
+      if (next !== current.level) changePracticeRef.current({ level: next })
+    }
+    setEvolveNote(note)
+    crossFade(() => setCompleted({ result, uid })); setSaving(false); setSaveError('')
+  }, [])
   const practiceOptions = { ...options, onCompleted: onPracticeCompleted }
 
   function changePractice(next: Partial<PracticeSetup>) {
@@ -232,6 +253,8 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
       return updated
     })
   }
+  const changePracticeRef = useRef(changePractice)
+  changePracticeRef.current = changePractice
   function startPractice() {
     const setup = practiceSetup ?? readPractice()
     practice?.room.stop()
@@ -242,11 +265,10 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
     const startsAt = Date.now() + PRACTICE_COUNTDOWN_MS
     const settings = { ...setup.settings, revision: 0, requireApproval: false }
     const room = new BotRoom({ round, seed, startsAt, settings }, setup.level)
-    const level = BOT_LEVELS.find(entry => entry.value === setup.level)!.label
     // A game starts instantly (as 1 Player does), so the countdown is not held up by a cross-fade.
     crossFade(() => {
       setCompleted(null)
-      setPractice({ room, level: setup.level, round: { code: room.code, round, seed, startsAt, settings, ownId: PLAYER_ID, otherId: BOT_ID, host: true, ownName: username, otherName: `Computer`, ownUid: `nk:${player}`, otherUid: `bot:${level.toLowerCase()}` } })
+      setPractice({ room, level: setup.level, evolve: setup.evolve, round: { code: room.code, round, seed, startsAt, settings, ownId: PLAYER_ID, otherId: BOT_ID, host: true, ownName: username, otherName: `Computer`, ownUid: `nk:${player}`, otherUid: `bot:${setup.level}` } })
     }, true)
   }
   function leavePracticeMatch() {
@@ -327,12 +349,15 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         <section className="lobby-versus" aria-label="Players">
           <PlayerCard name={username} role="You" state="ready" me index={0} />
           <span className="lobby-vs" aria-hidden="true">VS</span>
-          <PlayerCard name="Computer" role={BOT_LEVELS.find(level => level.value === practiceSetup.level)!.label} state="ready" me={false} index={1} />
+          <PlayerCard name="Computer" role={`Level ${practiceSetup.level}${practiceSetup.evolve ? ' · Evolve' : ''}`} state="ready" me={false} index={1} />
         </section>
         <section className="match-settings" aria-label="Practice settings">
           <ModeCards value={practiceSetup.settings.mode} onChange={mode => changePractice({ settings: { ...practiceSetup.settings, mode } })} />
-          <span className="setting-label">Computer</span>
-          <Segmented label="Computer" value={practiceSetup.level} options={BOT_LEVELS} onChange={level => changePractice({ level })} />
+          <span className="setting-label">Computer</span><div className="setting-group">
+            <Stepper label="Computer level" value={practiceSetup.level} min={BOT_MIN_LEVEL} max={BOT_MAX_LEVEL} lowerLabel="Lower computer level" raiseLabel="Raise computer level" onChange={level => changePractice({ level })} />
+            <label className="toggle-row"><span>Evolve</span><input checked={practiceSetup.evolve} onChange={event => changePractice({ evolve: event.target.checked })} type="checkbox" /></label>
+          </div>
+          {practiceSetup.evolve && <p className="field-hint">The level goes up one after your win and down one after a loss. A close match keeps it.</p>}
           <span className="setting-label">Rules</span><div className="setting-group">
             <Segmented label="Rules" value={practiceSetup.settings.rules} options={[{ value: 'modern', label: 'Modern' }, { value: 'classic', label: 'Classic' }]} onChange={rules => changePractice({ settings: { ...practiceSetup.settings, rules } })} />
             <Stepper label="Starting level" value={practiceSetup.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => changePractice({ settings: { ...practiceSetup.settings, startLevel } })} />
@@ -406,7 +431,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   </main>
     {room && live && <NetLiveGame key={`${live.code}:${live.round}`} backRef={liveBack} watchers={watchers} room={room} round={live} options={options} paused={Boolean(state?.paused)} onExit={toLobby} onConnection={setConnection} restored={restored} otherUid={hellos[live.otherId] ? `nk:${hellos[live.otherId]}` : undefined} />}
     {practice && <NetLiveGame key={`practice:${practice.round.round}`} backRef={liveBack} room={practice.room} round={practice.round} options={practiceOptions} paused={false} onExit={leavePracticeMatch} onConnection={() => {}} />}
-    {completed && practice && <MatchResults result={completed.result} uid={completed.uid} saving={false} saveError="" actionError="" busy={false} practice={BOT_LEVELS.find(entry => entry.value === practice.level)!.label} onRetrySave={() => {}} onLobby={startPractice} onMenu={() => { practice.room.stop(); setPractice(null); back() }} />}
+    {completed && practice && <MatchResults result={completed.result} uid={completed.uid} saving={false} saveError="" actionError="" busy={false} practice={`Level ${practice.level}`} practiceNote={evolveNote} onRetrySave={() => {}} onLobby={startPractice} onMenu={() => { practice.room.stop(); setPractice(null); back() }} />}
     {completed && !practice && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError="" busy={false} connection={connection ? summaryLine(connection) : undefined} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={toLobby} onMenu={back} />}
   </>
 }

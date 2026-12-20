@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-20, F-099)
+- Practice: the computer has levels 1 to 10 instead of Easy, Normal and Hard, and Evolve moves its level after each match (up when you win, down when you lose, unchanged after a close match).
+
 ### Changed (2026-12-20, B-065)
 - Battle ends for both as soon as one player is out; the other wins at once instead of playing on. Score Duel is unchanged.
 

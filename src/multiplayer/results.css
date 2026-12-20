@@ -63,3 +63,5 @@
 .score-cards.compact tr:nth-child(-n+3) .rank{color:var(--accent)}
 .score-cards.compact .meta{display:none}
 .score-cards.compact .value{font-size:15px}
+/* F-099: what Evolve did with the computer's level. */
+.result-evolve{margin-top:6px!important;color:var(--accent)!important;font-weight:600}

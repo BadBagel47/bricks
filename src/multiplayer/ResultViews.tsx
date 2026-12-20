@@ -44,7 +44,7 @@ export function MultiplayerHighscores({ mode, onPlay, limit = 10, heading = true
   </section>
 }
 
-export function MatchResults({ result, uid, saving, saveError, actionError, busy, onRetrySave, onLobby, onMenu, connection, practice }: { result: MatchResult; uid: string; saving: boolean; saveError: string; actionError: string; busy: boolean; onRetrySave: () => void; onLobby: () => void; onMenu: () => void; connection?: string; /** F-098: a practice match against the computer, e.g. "Normal"; not saved, no head to head or top 3. */ practice?: string }) {
+export function MatchResults({ result, uid, saving, saveError, actionError, busy, onRetrySave, onLobby, onMenu, connection, practice, practiceNote }: { result: MatchResult; uid: string; saving: boolean; saveError: string; actionError: string; busy: boolean; onRetrySave: () => void; onLobby: () => void; onMenu: () => void; connection?: string; /** F-098: a practice match against the computer, e.g. "Level 5"; not saved, no head to head or top 3. */ practice?: string; /** F-099: what Evolve did, e.g. "Next: level 6". */ practiceNote?: string }) {
   const screen = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [archive, setArchive] = useState<MatchResult[]>([])
@@ -83,6 +83,7 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     <header className="result-head">
       <h1 ref={heading} tabIndex={-1}>{own.outcome === 'win' ? 'You win' : own.outcome === 'loss' ? 'You lose' : 'Draw'}</h1>
       <p>{subtitle}</p>
+      {practiceNote && <p className="result-evolve" role="status">{practiceNote}</p>}
     </header>
     <table className="result-players" aria-label="Final scores"><thead className="visually-hidden"><tr><th>Player</th><th>{battle ? 'Survived' : 'Score'}</th><th>{battle ? 'Rows sent and cancelled' : 'Level and lines'}</th><th>Result</th></tr></thead>
       {/* F-085: players are listed host first, so each keeps the tile colour of the lobby and the match. */}

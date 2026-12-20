@@ -541,13 +541,17 @@ test('B-064: a short drop in window height (Android bars during a back swipe) mo
   assert.ok((await measure()).board < before.board, 'then the board fits the shorter window')
 })
 
-test('F-098: practice against the computer: Battle against the hard bot, the result is shown but not saved, Rematch starts again', async () => {
+test('F-098, F-099: practice against the computer: Battle at level 10 with Evolve, the result is shown but not saved, Evolve lowers the level, Rematch starts again', async () => {
   const page = await open({ viewport: { width: 1280, height: 800 } })
   // The 2 Players screen asks the room server for notices; practice itself needs no server.
   await page.context().route(/\/rooms\/status/, route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
   await page.getByRole('button', { name: '2 Players', exact: true }).click()
   await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
-  await page.getByRole('radio', { name: 'Hard', exact: true }).click()
+  // F-099: level 1–10 (5 at first) and Evolve.
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Raise computer level', exact: true }).click()
+  assert.equal(await page.getByLabel('Computer level', { exact: true }).textContent(), '10')
+  await page.getByLabel('Evolve', { exact: true }).check()
+  await page.getByText('Level 10 · Evolve', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
   await page.locator('.opponent-board').waitFor()
   await page.locator('.start-countdown').waitFor({ state: 'detached', timeout: 6000 })
@@ -559,6 +563,9 @@ test('F-098: practice against the computer: Battle against the hard bot, the res
   for (let i = 0; i < 60 && !(await lost.count()); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(120) }
   await page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 10000 })
   await page.getByText('Practice', { exact: false }).first().waitFor()
+  // Evolve: a clear loss (the computer's stack is low) takes it down one level, and that is remembered.
+  await page.getByText('Next: level 9', { exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.practice.v1')).level), 9)
   assert.equal(await page.getByRole('region', { name: 'Head to head' }).count(), 0)
   assert.equal(await page.evaluate(() => (localStorage.getItem('bricks.multiplayer-results.v1') ?? '').includes('bot:')), false, 'not saved')
   await page.getByRole('button', { name: 'Rematch', exact: true }).click()

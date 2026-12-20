@@ -1,8 +1,8 @@
 import { advanceGame, createGame, dispatch } from '../engine/index.ts'
 import type { GameAction, GameState, Transition } from '../engine/index.ts'
 import { BattleGame } from '../engine/battle.ts'
-import { BOT_STYLES, botRandom, chooseTarget, nextStep } from '../engine/bot.ts'
-import type { BotLevel, BotTarget } from '../engine/bot.ts'
+import { botRandom, botStyle, chooseTarget, nextStep } from '../engine/bot.ts'
+import type { BotTarget } from '../engine/bot.ts'
 import { snapshotContent } from '../multiplayer/game-snapshot.ts'
 import { presetRules } from '../play-rules.ts'
 import { parseMessage } from './protocol.ts'
@@ -48,11 +48,13 @@ export class BotRoom implements KitRoom {
   /** Score Duel: the player's final score once they are out; the bot stops as soon as it is ahead. */
   private playerScore: number | null = null
   private timer: ReturnType<typeof setInterval> | undefined
+  /** The player's last board (encoded), as sent to the bot. */
+  playerBoard: string | null = null
   private readonly clock: () => number
 
-  constructor(round: BotRound, level: BotLevel, options: { now?: () => number; autoRun?: boolean } = {}) {
+  constructor(round: BotRound, level: number, options: { now?: () => number; autoRun?: boolean } = {}) {
     this.round = round
-    this.style = BOT_STYLES[level]
+    this.style = botStyle(level)
     this.random = botRandom(round.seed ^ 0x5bd1e995)
     this.clock = options.now ?? Date.now
     this.game = createGame({ seed: round.seed, startLevel: round.settings.startLevel, holdEnabled: round.settings.rules === 'modern', hardDropEnabled: true, rules: presetRules(round.settings.rules) })
@@ -73,6 +75,8 @@ export class BotRoom implements KitRoom {
 
   send(data: unknown): boolean {
     const message = parseMessage(data)
+    // F-099: the player's last board, for Evolve (how close a Battle winner came to the top).
+    if (message?.t === 'board') this.playerBoard = message.board
     if (!message || this.done) return true
     if (message.t === 'attack' && this.battle) this.battle.receive(message.total)
     else if (message.t === 'board' && message.status === 'gameOver') {

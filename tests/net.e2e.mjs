@@ -184,6 +184,7 @@ test('Battle settles by survival and ends when the first player is out; a lost c
   await guest.context.setOffline(false)
   await host.page.getByText('Match paused. Waiting for reconnection…').waitFor({ state: 'hidden', timeout: 40000 })
   // B-065: the host tops out; the guest's game stops at once and the guest wins without topping out.
+  await guest.page.keyboard.press('Space'); await guest.page.keyboard.press('Space')
   await topOut(host.page)
   await host.page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 20000 })
   await guest.page.getByRole('heading', { name: 'You win', exact: true }).waitFor({ timeout: 20000 })

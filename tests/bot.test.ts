@@ -2,17 +2,16 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createGame, dispatch, MODERN_RULES, CLASSIC_RULES } from '../src/engine/index.ts'
 import type { GameState } from '../src/engine/index.ts'
-import { BOT_STYLES, botRandom, chooseTarget, nextStep, rankPlacements, scoreBoard } from '../src/engine/bot.ts'
-import type { BotLevel } from '../src/engine/bot.ts'
+import { botRandom, botStyle, chooseTarget, nextStep, rankPlacements, scoreBoard } from '../src/engine/bot.ts'
 import { BotRoom } from '../src/net/bot-room.ts'
 import { DEFAULT_NET_SETTINGS, parseMessage } from '../src/net/protocol.ts'
 import type { NetMessage } from '../src/net/protocol.ts'
 
 /** Plays `pieces` pieces without gravity, the way the bot steers them. */
-function play(game: GameState, level: BotLevel, pieces: number): GameState {
+function play(game: GameState, level: number, pieces: number): GameState {
   const random = botRandom(7)
   for (let i = 0; i < pieces && game.status === 'playing'; i++) {
-    const target = chooseTarget(game, BOT_STYLES[level], random)
+    const target = chooseTarget(game, botStyle(level), random)
     assert.ok(target)
     const start = game.randomizer.index
     for (let steps = 0; steps < 40 && game.status === 'playing'; steps++) {
@@ -28,11 +27,11 @@ function play(game: GameState, level: BotLevel, pieces: number): GameState {
   return game
 }
 
-test('F-098: the hard bot keeps a clean board for a long game (Modern and Classic)', () => {
-  const modern = play(createGame({ seed: 11, rules: MODERN_RULES, holdEnabled: true, hardDropEnabled: true }), 'hard', 400)
+test('F-098: the hardest bot keeps a clean board for a long game (Modern and Classic)', () => {
+  const modern = play(createGame({ seed: 11, rules: MODERN_RULES, holdEnabled: true, hardDropEnabled: true }), 10, 400)
   assert.equal(modern.status, 'playing')
   assert.ok(modern.lines >= 150, `cleared ${modern.lines} lines`)
-  const classic = play(createGame({ seed: 12, rules: CLASSIC_RULES, hardDropEnabled: true }), 'hard', 300)
+  const classic = play(createGame({ seed: 12, rules: CLASSIC_RULES, hardDropEnabled: true }), 10, 300)
   assert.equal(classic.status, 'playing')
   assert.ok(classic.lines >= 100, `cleared ${classic.lines} lines`)
 })
@@ -44,15 +43,15 @@ test('F-098: placements are ranked by their board, and an easy bot sometimes pic
   assert.ok(ranked.every((entry, index) => index === 0 || ranked[index - 1].score >= entry.score))
   assert.ok(scoreBoard(game.board, 1) > scoreBoard(game.board, 0))
   const random = botRandom(1)
-  const picks = new Set(Array.from({ length: 60 }, () => JSON.stringify(chooseTarget(game, BOT_STYLES.easy, random))))
+  const picks = new Set(Array.from({ length: 60 }, () => JSON.stringify(chooseTarget(game, botStyle(1), random))))
   assert.ok(picks.size > 1)
-  assert.equal(new Set(Array.from({ length: 20 }, () => JSON.stringify(chooseTarget(game, BOT_STYLES.hard, random)))).size, 1)
+  assert.equal(new Set(Array.from({ length: 20 }, () => JSON.stringify(chooseTarget(game, botStyle(10), random)))).size, 1)
 })
 
 function practice(mode: 'battle' | 'score-duel') {
   let now = 1_000_000
   const startsAt = now + 3000
-  const room = new BotRoom({ round: 1, seed: 99, startsAt, settings: { ...DEFAULT_NET_SETTINGS, mode } }, 'hard', { now: () => now, autoRun: false })
+  const room = new BotRoom({ round: 1, seed: 99, startsAt, settings: { ...DEFAULT_NET_SETTINGS, mode } }, 10, { now: () => now, autoRun: false })
   const received: NetMessage[] = []
   room.on('message', ({ from, data }: { from: string | null; data: unknown }) => { assert.equal(from, 'computer'); const m = parseMessage(data); assert.ok(m, 'every message passes the 2 Players checks'); received.push(m) })
   const run = (ms: number) => { for (let t = 0; t < ms; t += 16) { now += 16; room.tick(now) } }
@@ -89,4 +88,16 @@ test('F-098: in Score Duel the bot stops once it has passed the player who is ou
   assert.ok(last?.t === 'board' && last.status === 'gameOver' && last.score > 400)
   assert.equal(received.some(m => m.t === 'finish'), false, 'Score Duel has no finish message')
   room.stop()
+})
+
+test('F-099: levels 1–10 run from slow and careless to fast and exact; F-098 names map onto them', () => {
+  const styles = Array.from({ length: 10 }, (_, i) => botStyle(i + 1))
+  for (let i = 1; i < 10; i++) {
+    assert.ok(styles[i].thinkMs < styles[i - 1].thinkMs && styles[i].stepMs < styles[i - 1].stepMs, `level ${i + 1} is faster`)
+    assert.ok(styles[i].slip <= styles[i - 1].slip, `level ${i + 1} slips no more often`)
+  }
+  assert.deepEqual(botStyle(10), { thinkMs: 90, stepMs: 55, slip: 0, slipFrom: 1, useHold: true })
+  assert.deepEqual(botStyle(3), { thinkMs: 650, stepMs: 190, slip: 0.35, slipFrom: 6, useHold: false })
+  assert.deepEqual(botStyle(0), botStyle(1))
+  assert.deepEqual(botStyle(12), botStyle(10))
 })
