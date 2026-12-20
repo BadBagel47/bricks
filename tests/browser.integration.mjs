@@ -573,6 +573,54 @@ test('F-098, F-099: practice against the computer: Battle at level 10 with Evolv
   await page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ state: 'detached' })
 })
 
+test('F-100: practice Race, Rising and Blitz: the mode tiles, the own setting of each mode, the match bar and the result', async () => {
+  const page = await open({ viewport: { width: 412, height: 915 }, mobile: true })
+  await page.context().route(/\/rooms\/status/, route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
+  const modes = page.getByRole('radiogroup', { name: 'Mode' })
+  await modes.getByRole('radio').first().waitFor()
+  assert.equal(await modes.getByRole('radio').count(), 5)
+  const lose = async (mode) => {
+    await page.locator('.start-countdown').waitFor({ state: 'detached', timeout: 6000 })
+    await page.locator('.match-bar .match-chip').getByText(mode, { exact: true }).waitFor()
+    const lost = page.getByRole('heading', { name: 'You lose', exact: true })
+    for (let i = 0; i < 80 && !(await lost.count()); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(120) }
+    await lost.waitFor({ timeout: 10000 })
+  }
+  // Race: lines left in the score row; topping out loses.
+  await modes.getByRole('radio', { name: 'Race' }).click()
+  await page.getByText('First to clear the line target wins. The same pieces for both.', { exact: true }).waitFor()
+  await page.getByRole('radio', { name: '20 lines', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
+  await page.getByLabel('Computer: 20 lines left', { exact: true }).waitFor()
+  await lose('Race')
+  await page.getByText('You topped out', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Main Menu', exact: true }).click()
+  // Rising: rows rise and the meter counts down to the next one.
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
+  await modes.getByRole('radio', { name: 'Rising' }).click()
+  await page.getByRole('radio', { name: 'Fast', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
+  await page.getByRole('img', { name: /^Next row in \d+ s$/ }).waitFor()
+  await lose('Rising')
+  await page.getByRole('button', { name: 'Main Menu', exact: true }).click()
+  // Blitz: the time runs down in the score row; leaving ends the practice without a result.
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
+  await modes.getByRole('radio', { name: 'Blitz' }).click()
+  await page.getByRole('radio', { name: '2 min', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
+  await page.getByLabel('Time left 2:00', { exact: true }).waitFor()
+  await page.locator('.start-countdown').waitFor({ state: 'detached', timeout: 6000 })
+  await page.getByLabel(/^Time left 1:5\d$/).waitFor({ timeout: 5000 })
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Leave match?' }).getByRole('button', { name: 'Return to Lobby', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.practice.v1')).settings.mode), 'blitz', 'the mode is remembered')
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

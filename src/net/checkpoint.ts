@@ -1,4 +1,5 @@
 import { BattleGame } from '../engine/battle.ts'
+import type { MatchOptions } from '../engine/battle.ts'
 import type { GameState } from '../engine/types.ts'
 import { validateCheckpoint } from '../multiplayer/checkpoint.ts'
 import { parseMessage } from './protocol.ts'
@@ -66,9 +67,9 @@ export function readNetCheckpoint(expected: { code: string; round: number; seed:
   } catch { return null }
 }
 
-export function restoreBattle(checkpoint: NetCheckpoint, opponentRole: 'host' | 'guest'): BattleGame | null {
+export function restoreBattle(checkpoint: NetCheckpoint, opponentRole: 'host' | 'guest', options: MatchOptions = {}): BattleGame | null {
   if (!checkpoint.battle) return null
-  const battle = new BattleGame(checkpoint.game, checkpoint.seed, opponentRole)
+  const battle = new BattleGame(checkpoint.game, checkpoint.seed, opponentRole, options)
   const b = checkpoint.battle
   battle.received = b.received; battle.applied = b.applied; battle.cancelled = b.cancelled
   battle.produced = b.produced; battle.frame = b.frame; battle.endedFrame = b.endedFrame; battle.opponentEnded = b.opponentEnded

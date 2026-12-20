@@ -5,7 +5,7 @@ import type { GameState } from '../src/engine/index.ts'
 import { botRandom, botStyle, chooseTarget, nextStep, rankPlacements, scoreBoard } from '../src/engine/bot.ts'
 import { BotRoom } from '../src/net/bot-room.ts'
 import { DEFAULT_NET_SETTINGS, parseMessage } from '../src/net/protocol.ts'
-import type { NetMessage } from '../src/net/protocol.ts'
+import type { NetMessage, NetMode, NetSettings } from '../src/net/protocol.ts'
 
 /** Plays `pieces` pieces without gravity, the way the bot steers them. */
 function play(game: GameState, level: number, pieces: number): GameState {
@@ -48,10 +48,10 @@ test('F-098: placements are ranked by their board, and an easy bot sometimes pic
   assert.equal(new Set(Array.from({ length: 20 }, () => JSON.stringify(chooseTarget(game, botStyle(10), random)))).size, 1)
 })
 
-function practice(mode: 'battle' | 'score-duel') {
+function practice(mode: NetMode, over: Partial<NetSettings> = {}) {
   let now = 1_000_000
   const startsAt = now + 3000
-  const room = new BotRoom({ round: 1, seed: 99, startsAt, settings: { ...DEFAULT_NET_SETTINGS, mode } }, 10, { now: () => now, autoRun: false })
+  const room = new BotRoom({ round: 1, seed: 99, startsAt, settings: { ...DEFAULT_NET_SETTINGS, mode, ...over } }, 10, { now: () => now, autoRun: false })
   const received: NetMessage[] = []
   room.on('message', ({ from, data }: { from: string | null; data: unknown }) => { assert.equal(from, 'computer'); const m = parseMessage(data); assert.ok(m, 'every message passes the 2 Players checks'); received.push(m) })
   const run = (ms: number) => { for (let t = 0; t < ms; t += 16) { now += 16; room.tick(now) } }
@@ -100,4 +100,31 @@ test('F-099: levels 1–10 run from slow and careless to fast and exact; F-098 n
   assert.deepEqual(botStyle(3), { thinkMs: 650, stepMs: 190, slip: 0.35, slipFrom: 6, useHold: false })
   assert.deepEqual(botStyle(0), botStyle(1))
   assert.deepEqual(botStyle(12), botStyle(10))
+})
+
+test('F-100: in Race the bot is beaten when the player reaches the target first, and finishes itself when it gets there', () => {
+  const { room, received, run, frame } = practice('race', { target: 20 })
+  run(8000)
+  room.send({ t: 'board', round: 1, seq: 1, board: '0'.repeat(200), next: 'T', held: '-', status: 'gameOver', score: 900, level: 2, lines: 20 })
+  room.send({ t: 'finish', round: 1, frame: frame(), sent: 0, received: 0, applied: 0, cancelled: 0 })
+  assert.equal(room.state.status, 'gameOver')
+  assert.ok(received.some(m => m.t === 'finish'))
+  assert.equal(received.some(m => m.t === 'attack'), false, 'Race sends no rows')
+  const alone = practice('race', { target: 20 })
+  alone.run(240000)
+  const last = alone.received.filter(m => m.t === 'board').at(-1)
+  assert.ok(last?.t === 'board' && last.status === 'gameOver' && last.lines >= 20, 'the hardest bot clears 20 lines on its own')
+})
+
+test('F-100: in Rising rows rise on the board of the bot too, and in Blitz it stops at the time', () => {
+  const rising = practice('rising', { pace: 'fast' })
+  rising.run(3000 + 10000)
+  assert.ok(rising.room.state.board.flat().some(cell => cell === 'G'), 'grey rows rose')
+  rising.room.stop()
+  const blitz = practice('blitz', { minutes: 2 })
+  blitz.run(3000 + 121000)
+  const last = blitz.received.filter(m => m.t === 'board').at(-1)
+  const finish = blitz.received.find(m => m.t === 'finish')
+  assert.ok(last?.t === 'board' && last.status === 'gameOver')
+  assert.ok(finish?.t === 'finish' && finish.frame <= 7200, 'it ended at the two-minute mark (or earlier if it topped out)')
 })

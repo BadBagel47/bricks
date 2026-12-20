@@ -1,0 +1,72 @@
+import { battleOutcome } from '../engine/battle.ts'
+import type { MatchOptions } from '../engine/battle.ts'
+import type { NetMode, NetSettings, RisingPace } from '../net/protocol.ts'
+
+/**
+ * F-100: the five 2 Players modes. Battle and Score Duel as before; Race (first to clear the line
+ * target), Blitz (most points when the time runs out) and Rising (a grey row rises for both every few
+ * seconds; the one who lasts longer wins). Every mode except Score Duel runs on the shared 60 Hz match
+ * clock, so frames decide timing exactly on both devices.
+ */
+export const MODE_LABEL: Record<NetMode, string> = { battle: 'Battle', 'score-duel': 'Score Duel', race: 'Race', blitz: 'Blitz', rising: 'Rising' }
+
+export const FRAMES_PER_SECOND = 60
+
+/** Modes played on the shared frame clock (all but Score Duel). */
+export function framedMode(mode: NetMode): boolean { return mode !== 'score-duel' }
+/** Modes where the first player out ends the match for both (B-065). */
+export function survivalMode(mode: NetMode): boolean { return mode === 'battle' || mode === 'rising' }
+
+/** Seconds between Rising's first rows; later rows come a little sooner each time, down to 1.5 s. */
+export const RISING_START: Record<RisingPace, number> = { slow: 8, normal: 5, fast: 3 }
+const RISING_MIN_SECONDS = 1.5
+const RISING_SPEEDUP = 0.98
+
+/** Frames from the start until row `n` (1-based) rises in Rising. */
+export function risingFrame(n: number, pace: RisingPace): number {
+  let seconds = 0
+  for (let i = 0; i < n; i++) seconds += Math.max(RISING_MIN_SECONDS, RISING_START[pace] * RISING_SPEEDUP ** i)
+  return Math.round(seconds * FRAMES_PER_SECOND)
+}
+
+/** Blitz's length in frames. */
+export function blitzFrames(minutes: NetSettings['minutes']): number { return minutes * 60 * FRAMES_PER_SECOND }
+
+export interface ModeFinal { readonly score: number; readonly lines: number; readonly frame: number | null }
+
+/**
+ * Who won, from both players' finals (null until enough is known). Race: a player who reached the
+ * target beats one who did not; if both did, the earlier finish wins; if neither did, the one still
+ * playing outlasted the one who topped out.
+ */
+export function modeOutcome(settings: Pick<NetSettings, 'mode' | 'target'>, own: ModeFinal, other: ModeFinal): 'win' | 'loss' | 'draw' | null {
+  if (settings.mode === 'score-duel' || settings.mode === 'blitz') return own.score > other.score ? 'win' : own.score < other.score ? 'loss' : 'draw'
+  if (own.frame === null || other.frame === null) return null
+  if (settings.mode === 'race') {
+    const ownReached = own.lines >= settings.target, otherReached = other.lines >= settings.target
+    if (ownReached !== otherReached) return ownReached ? 'win' : 'loss'
+    if (ownReached) return own.frame < other.frame ? 'win' : own.frame > other.frame ? 'loss' : 'draw'
+  }
+  return battleOutcome(own.frame, other.frame)
+}
+
+/** "1:42" from frames (rounded up, so a countdown shows 0:00 only at the end). */
+export function clockText(frames: number): string {
+  const seconds = Math.max(0, Math.ceil(frames / FRAMES_PER_SECOND))
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+/** The frame-clocked game's options for a mode (Score Duel has none: it is not frame-clocked). */
+export function matchOptions(settings: Pick<NetSettings, 'mode' | 'target' | 'minutes' | 'pace'>): MatchOptions {
+  switch (settings.mode) {
+    case 'race': return { outgoing: false, targetLines: settings.target }
+    case 'blitz': return { outgoing: false, endFrame: blitzFrames(settings.minutes) }
+    case 'rising': return { outgoing: false, riseAt: n => risingFrame(n, settings.pace) }
+    default: return {}
+  }
+}
+
+/** The external screen's format (v1) knows Battle and Score Duel; the new modes map to the nearer one. */
+export function feedMode(mode: NetMode): 'battle' | 'score-duel' {
+  return mode === 'score-duel' || mode === 'blitz' ? 'score-duel' : 'battle'
+}

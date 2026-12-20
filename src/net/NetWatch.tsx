@@ -8,7 +8,8 @@ import { watchRoom, watcherCount } from './kit.ts'
 import type { KitPlayer, KitRoom, KitRoomState } from './kit.ts'
 import { watchLink } from './links.ts'
 import { parseMessage, parseRoomData } from './protocol.ts'
-import type { NetMode, ReadyMessage } from './protocol.ts'
+import type { ReadyMessage } from './protocol.ts'
+import { MODE_LABEL } from '../multiplayer/modes.ts'
 import { PlayerCard, PlayerTile, WaitingCard, WatchersChip } from './NetLobby.tsx'
 import { tileColor } from './tile-color.ts'
 import { readyFor, share, WatchRound } from './watch-state.ts'
@@ -22,7 +23,6 @@ import './watch.css'
  * tv or phone without playing. The boards stand at the edges and the numbers sit in the middle;
  * before a match the screen shows the players and a QR code so more people can watch.
  */
-const MODE_LABEL: Record<NetMode, string> = { battle: 'Battle', 'score-duel': 'Score Duel' }
 
 function message(reason: unknown, fallback: string) {
   const text = (reason as { text?: string })?.text ?? (reason as { message?: string })?.message
@@ -121,7 +121,7 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
   const roundNumber = state?.round ?? 0
   const inMatch = state?.phase === 'countdown' || state?.phase === 'playing'
   const watched = rounds.get(roundNumber) ?? null
-  const outcome: WatchOutcome | null = inMatch && watched ? watched.outcome(host?.id ?? null, guest?.id ?? null, settings.mode) : null
+  const outcome: WatchOutcome | null = inMatch && watched ? watched.outcome(host?.id ?? null, guest?.id ?? null, settings) : null
   const watchers = watcherCount(state?.players)
   useEffect(() => {
     if (outcome && outcome.kind !== 'abandoned' && !settled[roundNumber]) setSettled(value => ({ ...value, [roundNumber]: outcome }))
@@ -184,9 +184,11 @@ export default function NetWatch({ code, colors, onBack }: { code: string; color
     return value.board?.status === 'gameOver' ? { text: 'Game over', kind: 'loss' } : null
   }
   const level = settings.startLevel
-  // Battle is decided by survival, Score Duel by points; the result shows the deciding numbers.
-  const decided = battle
+  // Battle and Rising are decided by survival, Score Duel and Blitz by points, Race by lines; the result shows the deciding numbers.
+  const survival = settings.mode === 'battle' || settings.mode === 'rising'
+  const decided = survival
     ? hostWatch.finish && guestWatch.finish ? `Survived ${survivalTime(hostWatch.finish.frame)} – ${survivalTime(guestWatch.finish.frame)}` : ''
+    : settings.mode === 'race' ? `Lines ${hostWatch.board?.lines ?? 0} – ${guestWatch.board?.lines ?? 0} of ${settings.target}`
     : `Points ${(hostWatch.board?.score ?? 0).toLocaleString()} – ${(guestWatch.board?.score ?? 0).toLocaleString()}`
   return <main className="watch">
     {bar}

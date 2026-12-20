@@ -1,5 +1,6 @@
 import type { GameSnapshot } from './game-snapshot.ts'
-import { battleOutcome } from '../engine/battle.ts'
+import { framedMode, modeOutcome } from './modes.ts'
+import type { NetMode } from '../net/protocol.ts'
 
 export type FinalBoard = Pick<GameSnapshot, 'status' | 'score' | 'level' | 'lines'>
 export interface ResultPlayer {
@@ -14,7 +15,9 @@ export interface ResultPlayer {
 export interface MatchResult {
   version: 1
   id: string
-  mode: 'score-duel' | 'battle'
+  mode: NetMode
+  /** F-100 Race only: the line target. */
+  goal?: 20 | 40
   roomCode: string
   epoch: number
   playedAt: string
@@ -27,17 +30,21 @@ type ResultStorage = Pick<Storage, 'getItem' | 'setItem'>
 const number = (n: unknown, max = 1000000000) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= max
 export function validResult(value: unknown): value is MatchResult {
   const r = value as MatchResult
-  if (!r || Object.keys(r).length !== 7 || r.version !== 1 || !/^[a-f0-9]{32}$/.test(r.id) || !['score-duel', 'battle'].includes(r.mode) || !/^[A-HJ-NP-Z2-9]{4,8}$/.test(r.roomCode) || !number(r.epoch) || r.epoch < 1 || typeof r.playedAt !== 'string' || !Number.isFinite(Date.parse(r.playedAt)) || !Array.isArray(r.players) || r.players.length !== 2) return false
+  const race = r?.mode === 'race'
+  if (!r || Object.keys(r).length !== (race ? 8 : 7) || (race ? r.goal !== 20 && r.goal !== 40 : r.goal !== undefined) || r.version !== 1 || !/^[a-f0-9]{32}$/.test(r.id) || !['score-duel', 'battle', 'race', 'blitz', 'rising'].includes(r.mode) || !/^[A-HJ-NP-Z2-9]{4,8}$/.test(r.roomCode) || !number(r.epoch) || r.epoch < 1 || typeof r.playedAt !== 'string' || !Number.isFinite(Date.parse(r.playedAt)) || !Array.isArray(r.players) || r.players.length !== 2) return false
   for (const p of r.players) {
-    if (!p || Object.keys(p).length !== (r.mode === 'battle' ? 7 : 6) || typeof p.uid !== 'string' || !p.uid || p.uid.length > 128 || typeof p.name !== 'string' || p.name.trim().length < 2 || p.name.length > 16 || ![p.score, p.level, p.lines].every(n => number(n)) || !['win', 'loss', 'draw'].includes(p.outcome)) return false
-    if (r.mode === 'battle') {
+    // Every mode but Score Duel keeps the frame clock's numbers (F-100).
+    const framed = framedMode(r.mode)
+    if (!p || Object.keys(p).length !== (framed ? 7 : 6) || typeof p.uid !== 'string' || !p.uid || p.uid.length > 128 || typeof p.name !== 'string' || p.name.trim().length < 2 || p.name.length > 16 || ![p.score, p.level, p.lines].every(n => number(n)) || !['win', 'loss', 'draw'].includes(p.outcome)) return false
+    if (framed) {
       const b = p.battle
       if (!b || Object.keys(b).length !== 5 || ![b.frame, b.sent, b.received, b.applied, b.cancelled].every(n => number(n)) || b.applied + b.cancelled > b.received) return false
     } else if (p.battle !== undefined) return false
   }
   const [a, b] = r.players
   if (a.uid === b.uid) return false
-  const outcome = r.mode === 'battle' ? battleOutcome(a.battle!.frame, b.battle!.frame) : a.score > b.score ? 'win' : a.score < b.score ? 'loss' : 'draw'
+  const final = (p: ResultPlayer) => ({ score: p.score, lines: p.lines, frame: p.battle?.frame ?? null })
+  const outcome = modeOutcome({ mode: r.mode, target: r.goal ?? 40 }, final(a), final(b))
   return a.outcome === outcome && b.outcome === (outcome === 'win' ? 'loss' : outcome === 'loss' ? 'win' : 'draw')
 }
 export function parseResults(raw: string | null): MatchResult[] {

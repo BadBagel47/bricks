@@ -4,7 +4,8 @@ import type { MutableRefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from '../engine/index.ts'
 import type { GameAction, GameState, Transition } from '../engine/index.ts'
-import { BattleGame, battleOutcome } from '../engine/battle.ts'
+import { BattleGame } from '../engine/battle.ts'
+import { blitzFrames, clockText, feedMode, framedMode, matchOptions, MODE_LABEL, modeOutcome, risingFrame } from '../multiplayer/modes.ts'
 import { actionForCode } from '../input/keyboard.ts'
 import { gamepadActions } from '../input/gamepad.ts'
 import type { InputAction } from '../input/keyboard.ts'
@@ -57,13 +58,13 @@ type Stats = Pick<FinishMessage, 'frame' | 'sent' | 'received' | 'applied' | 'ca
 
 /** Builds the local result once both players' finals (and Battle finishes) are known. */
 export function netResult(round: NetRound, own: Final, other: Final, ownBattle: Stats | null, otherBattle: Stats | null): MatchResult | null {
-  const battle = round.settings.mode === 'battle'
-  const outcome = battle ? battleOutcome(ownBattle?.frame ?? null, otherBattle?.frame ?? null) : own.score > other.score ? 'win' : own.score < other.score ? 'loss' : 'draw'
+  const battle = framedMode(round.settings.mode)
+  const outcome = modeOutcome(round.settings, { ...own, frame: ownBattle?.frame ?? null }, { ...other, frame: otherBattle?.frame ?? null })
   if (!outcome) return null
   const player = (uid: string, name: string, board: Final, result: ResultPlayer['outcome'], stats: Stats | null): ResultPlayer => ({ uid, name, score: board.score, level: board.level, lines: board.lines, outcome: result, ...(battle && stats ? { battle: { frame: stats.frame, sent: stats.sent, received: stats.received, applied: stats.applied, cancelled: stats.cancelled } } : {}) })
   const mine = player(round.ownUid, round.ownName, own, outcome, ownBattle)
   const theirs = player(round.otherUid, round.otherName, other, outcome === 'win' ? 'loss' : outcome === 'loss' ? 'win' : 'draw', otherBattle)
-  return { version: 1, id: matchId(round.code, round.round, round.seed), mode: round.settings.mode, roomCode: round.code, epoch: round.round, playedAt: new Date(round.startsAt).toISOString(), players: round.host ? [mine, theirs] : [theirs, mine] }
+  return { version: 1, id: matchId(round.code, round.round, round.seed), mode: round.settings.mode, ...(round.settings.mode === 'race' ? { goal: round.settings.target } : {}), roomCode: round.code, epoch: round.round, playedAt: new Date(round.startsAt).toISOString(), players: round.host ? [mine, theirs] : [theirs, mine] }
 }
 
 export default function NetLiveGame({ room, round: startRound, options, paused, onExit, onConnection, restored = null, otherUid, backRef, watchers = 0 }: { room: KitRoom; round: NetRound; options: LiveOptions; paused: boolean; onExit: () => void; onConnection: (summary: ConnectionSummary | null) => void; restored?: NetCheckpoint | null; otherUid?: string; backRef?: MutableRefObject<(() => boolean) | null>; watchers?: number }) {
@@ -71,11 +72,13 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   const latestUid = otherUid ?? startRound.otherUid
   const round = useMemo(() => latestUid === startRound.otherUid ? startRound : { ...startRound, otherUid: latestUid }, [startRound, latestUid])
   const { preferences: { personal, bindings, gamepadBindings }, audio, onPlaying } = options
-  const battle = round.settings.mode === 'battle'
+  const mode = round.settings.mode
+  const battle = mode === 'battle'
   const [initial] = useState(() => {
-    if (restored) return { game: restored.game, battleGame: restoreBattle(restored, round.host ? 'guest' : 'host') }
+    if (restored) return { game: restored.game, battleGame: restoreBattle(restored, round.host ? 'guest' : 'host', matchOptions(round.settings)) }
     const game = createGame({ seed: round.seed, startLevel: round.settings.startLevel, holdEnabled: round.settings.rules === 'modern', hardDropEnabled: personal.hardDropEnabled, rules: presetRules(round.settings.rules) })
-    return { game, battleGame: battle ? new BattleGame(game, round.seed, round.host ? 'guest' : 'host') : null }
+    // F-100: every mode but Score Duel runs on the shared frame clock (Race, Blitz and Rising with their own options).
+    return { game, battleGame: framedMode(mode) ? new BattleGame(game, round.seed, round.host ? 'guest' : 'host', matchOptions(round.settings)) : null }
   })
   const [battleGame] = useState(initial.battleGame)
   const [game, setGame] = useState<GameState>(initial.game)
@@ -97,6 +100,8 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   const [clearFx, setClearFx] = useState<ClearEffect | null>(null)
   const [thump, setThump] = useState(0)
   const [completed, setCompleted] = useState(false)
+  // F-100: Blitz's time left and Rising's next row are drawn from the match clock a few times a second.
+  const [clockFrame, setClockFrame] = useState(0)
   const effectId = useRef(0)
   const held = useRef(new HeldInputs())
   // F-056: the player's key repeat settings, for keyboard, controller and touch buttons.
@@ -158,6 +163,12 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
 
   useEffect(() => { onPlaying(true); audio.beginGame(personal); return () => { onPlaying(false); audio.leaveGame() } }, [audio, onPlaying, personal])
 
+  useEffect(() => {
+    if (mode !== 'blitz' && mode !== 'rising') return
+    const timer = setInterval(() => setClockFrame(battleGame?.frame ?? 0), 200)
+    return () => clearInterval(timer)
+  }, [mode, battleGame])
+
   // Countdown display until the shared start.
   useEffect(() => {
     if (countdown <= 0) return
@@ -175,7 +186,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
         if (typeof at === 'number') stats.update(room.serverNow() - at, performance.now())
         if (battleGame && message.status === 'gameOver') battleGame.opponentEnded = true
         setOpponent(message)
-      } else if (message.t === 'attack' && battleGame && stream.attack(message)) {
+      } else if (message.t === 'attack' && battle && battleGame && stream.attack(message)) {
         battleGame.receive(message.total)
         if (battleGame.received > battleSounds.current.received && battleGame.pending > 0) audio.cue('garbageIncoming')
         battleSounds.current.received = battleGame.received
@@ -183,7 +194,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       } else if (message.t === 'finish' && stream.final(message)) setOtherFinish(message)
       else if (message.t === 'quit' && message.round === round.round) setAbandoned('Your opponent left the match. No result is recorded.')
     })
-  }, [room, round, stream, stats, battleGame, audio])
+  }, [room, round, stream, stats, battleGame, audio, battle])
   useEffect(() => room.on('peer', peer => { if (peer.id === round.otherId && peer.event === 'gone') setAbandoned('Your opponent left the match. No result is recorded.') }), [room, round.otherId])
 
   // Sending: board on change (newest only), attacks and the final result reliably.
@@ -219,13 +230,20 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
 
   // B-065 (owner: only Battle): when the opponent is out, the match is decided, so this game stops at once
   // and the result follows; Score Duel keeps going, as points decide there.
-  useEffect(() => {
-    if (!battleGame || !otherFinish || current.current.status !== 'playing') return
-    const stopped = battleGame.stop(otherFinish.frame)
+  // F-100: Rising ends the same way; in Race the opponent either reached the target (this game is beaten) or
+  // topped out (this game outlasted them); Blitz ends at its time for both.
+  // Checked by the game loop each frame (also right after a reload that restored the opponent's finish).
+  const settleRef = useRef(() => {})
+  settleRef.current = () => {
+    const finish = otherFinishRef.current, last = opponentRef.current
+    if (!battleGame || !finish || current.current.status !== 'playing') return
+    const lines = last?.status === 'gameOver' ? last.lines : null
+    if (mode === 'blitz' || (mode === 'race' && lines === null)) return
+    const stopped = mode === 'race' && lines! >= round.settings.target ? battleGame.end('beaten') : battleGame.stop(finish.frame)
     current.current = stopped.state
     held.current.clear()
     setGame(stopped.state)
-  }, [battleGame, otherFinish])
+  }
 
   // F-038: when the opponent comes back (a reload or a new connection), send the current state again.
   const ownFinishRef = useRef(ownFinish)
@@ -300,6 +318,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       }
       for (const action of previousPad) if (!actions.has(action as InputAction)) held.current.release(`pad:${action}`)
       previousPad = new Set(actions)
+      settleRef.current()
       if (previous !== null) commitRef.current(battleGame ? battleGame.advanceTo(clock.frame(performance.now())) : advanceGame(current.current, now - previous))
       previous = now
       for (const action of held.current.due(now)) applyRef.current(action)
@@ -358,14 +377,26 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
 
   // F-083: the external screen, if one is paired, follows the match (own board and the opponent's).
   const ownOutcome = result?.players.find(p => p.uid === round.ownUid)?.outcome
-  useScreenFeed(matchSummary(round.settings.mode, abandoned ? 'left' : result ? 'over' : paused ? 'paused' : countdown > 0 ? 'countdown' : 'playing', [
+  useScreenFeed(matchSummary(feedMode(mode), abandoned ? 'left' : result ? 'over' : paused ? 'paused' : countdown > 0 ? 'countdown' : 'playing', [
     { name: round.ownName, score: game.score, height: stackHeight(game.board), out: game.status === 'gameOver', me: true, color: tileColor(round.ownName, round.host ? 0 : 1) },
     { name: round.otherName, score: opponent?.score ?? 0, height: opponent ? stackHeight(decodeBoard(opponent.board)) : 0, out: opponent?.status === 'gameOver', me: false, color: tileColor(round.otherName, round.host ? 1 : 0) },
   ], ownOutcome === 'win' ? 0 : ownOutcome === 'loss' ? 1 : ownOutcome === 'draw' ? -1 : null))
   if (completed) return null
   const difference = game.score - (opponent?.score ?? 0)
   const pending = battleGame?.pending ?? 0
-  const status = finished ? (battleGame?.won ? '' : 'Waiting for opponent to finish.') : !battle && opponent?.status === 'gameOver' ? 'Opponent finished. Keep playing.' : ''
+  const pointsMode = mode === 'score-duel' || mode === 'blitz'
+  const status = finished ? (battleGame?.won || battleGame?.ending === 'target' || battleGame?.ending === 'beaten' ? '' : 'Waiting for opponent to finish.') : pointsMode && opponent?.status === 'gameOver' ? 'Opponent finished. Keep playing.' : ''
+  const ending = battleGame?.ending
+  const boardStatus = ending === 'outlasted' ? 'Winner' : ending === 'target' ? 'Finished' : ending === 'time' ? "Time's up" : 'Game over'
+  // F-100: the middle of the score row and the meter beside the board, per mode.
+  const target = round.settings.target
+  const raceLeft = (lines: number) => Math.max(0, target - lines)
+  const blitzLeft = blitzFrames(round.settings.minutes) - Math.max(clockFrame, battleGame?.frame ?? 0)
+  const risen = battleGame?.received ?? 0
+  const riseFrom = mode === 'rising' ? risingFrame(risen, round.settings.pace) : 0
+  const riseTo = mode === 'rising' ? risingFrame(risen + 1, round.settings.pace) : 1
+  const riseShare = Math.min(1, Math.max(0, (clockFrame - riseFrom) / Math.max(1, riseTo - riseFrom)))
+  const nextRiseSeconds = Math.max(0, Math.ceil((riseTo - clockFrame) / 60))
   // B-030: the round only starts with both players in the room, and the opponent's first board can
   // arrive after the countdown (it changes only once pieces fall), so the countdown reads Connected.
   const link = paused ? { text: 'Paused', kind: 'wait' } : opponent ? opponent.status === 'gameOver' ? { text: 'Finished', kind: 'done' } : { text: 'Connected', kind: 'ok' } : countdown > 0 ? { text: 'Connected', kind: 'ok' } : { text: 'Synchronizing…', kind: 'wait' }
@@ -374,24 +405,30 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     <main ref={screen} className="multiplayer-game" inert={confirm} aria-label="Multiplayer game">
       <header className="match-bar">
         <button tabIndex={-1} type="button" className="match-leave" aria-label="Leave match" onClick={() => setConfirm(true)}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 5 8 12 15 19" /></svg></button>
-        <span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span>
+        <span className="match-chip">{MODE_LABEL[mode]}</span>
         <span className={`match-chip link-${link.kind}`} title={link.text}><i aria-hidden="true" /><span className="link-text">{link.text}</span></span>
         {watchers > 0 && <WatchersChip count={watchers} />}
         <span className="match-chip match-room"><span className="room-label">Room </span><b>{round.code}</b></span>
       </header>
       <div className="score-row">
-        <div className="score-card own"><span className="score-name"><PlayerTile name={round.ownName} index={round.host ? 0 : 1} className="score-tile" />{round.ownName}</span><strong>{game.score.toLocaleString()}</strong></div>
-        <div className="score-diff"><span>Diff</span><strong aria-label="Score difference" className={difference > 0 ? 'ahead' : difference < 0 ? 'behind' : undefined}>{difference > 0 ? '+' : ''}{difference.toLocaleString()}</strong></div>
-        <div className="score-card"><span className="score-name"><PlayerTile name={round.otherName} index={round.host ? 1 : 0} className="score-tile" />{round.otherName}</span><strong>{opponent?.score.toLocaleString() ?? '0'}</strong></div>
+        <div className="score-card own"><span className="score-name"><PlayerTile name={round.ownName} index={round.host ? 0 : 1} className="score-tile" />{round.ownName}</span>
+          {mode === 'race' ? <><strong aria-label={`${round.ownName}: ${raceLeft(game.lines)} lines left`}>{raceLeft(game.lines)} left</strong><span className="race-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, game.lines / target * 100)}%` }} /></span></> : <strong>{game.score.toLocaleString()}</strong>}</div>
+        {mode === 'race' ? <div className="score-diff"><span>Lines</span><strong>{target}</strong></div>
+          : mode === 'blitz' ? <div className="score-diff match-time"><span>Time</span><strong aria-label={`Time left ${clockText(blitzLeft)}`} className={blitzLeft <= 600 ? 'ending' : undefined}>{clockText(blitzLeft)}</strong></div>
+          : mode === 'rising' ? <div className="score-diff"><span>Rows</span><strong aria-label={`Rows risen ${risen}`}>{risen}</strong></div>
+          : <div className="score-diff"><span>Diff</span><strong aria-label="Score difference" className={difference > 0 ? 'ahead' : difference < 0 ? 'behind' : undefined}>{difference > 0 ? '+' : ''}{difference.toLocaleString()}</strong></div>}
+        <div className="score-card"><span className="score-name"><PlayerTile name={round.otherName} index={round.host ? 1 : 0} className="score-tile" />{round.otherName}</span>
+          {mode === 'race' ? <><strong aria-label={`${round.otherName}: ${raceLeft(opponent?.lines ?? 0)} lines left`}>{raceLeft(opponent?.lines ?? 0)} left</strong><span className="race-bar other" aria-hidden="true"><i style={{ width: `${Math.min(100, (opponent?.lines ?? 0) / target * 100)}%` }} /></span></> : <strong>{opponent?.score.toLocaleString() ?? '0'}</strong>}</div>
       </div>
       {paused && <p className="match-note" role="status">Match paused. Waiting for reconnection…</p>}
       <div className="duel-boards">
-        {battleGame && <div className="incoming-meter" role="img" aria-label={`Incoming garbage: ${pending} ${pending === 1 ? 'row' : 'rows'}`}><span style={{ height: `${Math.min(pending, 20) * 5}%` }} /></div>}
+        {battle && <div className="incoming-meter" role="img" aria-label={`Incoming garbage: ${pending} ${pending === 1 ? 'row' : 'rows'}`}><span style={{ height: `${Math.min(pending, 20) * 5}%` }} /></div>}
+        {mode === 'rising' && <div className="incoming-meter rising-meter" role="img" aria-label={`Next row in ${nextRiseSeconds} s`}><span style={{ height: `${riseShare * 100}%` }} /></div>}
         <section className="own-board" aria-label="Your game">
           <h2 className="visually-hidden">{round.ownName}</h2>
           <Playfield game={game} ghost={round.settings.rules === 'modern' && !finished} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={!finished} onSwipe={apply} swipeArea={screen} />
           <dl className="live-stats visually-hidden"><div><dt>Score</dt><dd>{game.score.toLocaleString()}</dd></div><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
-          <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? (battleGame?.won ? 'Winner' : 'Game over') : 'Playing'}</p>
+          <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? boardStatus : 'Playing'}</p>
         </section>
         <aside className="match-side">
           <section className="opponent-board" aria-label="Opponent game">
@@ -401,13 +438,13 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
           <div className="live-previews">
             <div className="preview-card"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>
             {game.holdEnabled && <div><HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={!finished && !abandoned && !confirm && !paused && !game.holdUsed && countdown === 0} onHold={() => apply('hold')} /></div>}
-            {battleGame && pending > 0 && <div className="incoming-badge" aria-hidden="true"><strong>+{pending}</strong><span>incoming</span></div>}
+            {(battle || mode === 'rising') && pending > 0 && <div className="incoming-badge" aria-hidden="true"><strong>+{pending}</strong><span>{battle ? 'incoming' : 'rising'}</span></div>}
           </div>
           <dl className="side-stats" aria-hidden="true"><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
         </aside>
       </div>
-      {battleGame && <p className="battle-stats visually-hidden" aria-label="Battle attacks">Pending: {battleGame.pending} · Sent: {sentRows} · Applied: {battleGame.applied} · Cancelled: {battleGame.cancelled}</p>}
-      {!abandoned && status && <section className="duel-status" aria-label={battle ? 'Battle status' : 'Score Duel status'} role="status"><p>{status}</p></section>}
+      {battle && battleGame && <p className="battle-stats visually-hidden" aria-label="Battle attacks">Pending: {battleGame.pending} · Sent: {sentRows} · Applied: {battleGame.applied} · Cancelled: {battleGame.cancelled}</p>}
+      {!abandoned && status && <section className="duel-status" aria-label={`${MODE_LABEL[mode]} status`} role="status"><p>{status}</p></section>}
       {!finished && !abandoned && !(controller && personal.hideTouchControlsWhenController) && <TouchControls method={personal.mobileControlMethod} buttonSize={56} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={!finished && !confirm && !paused && countdown === 0} apply={apply} />}
       {/* F-086: that the match keeps running is said in the leave dialog itself. */}
       <p className="control-hint">Esc / {bindings.pause.replace('Key', '')}: leave match</p>

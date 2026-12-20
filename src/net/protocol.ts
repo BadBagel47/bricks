@@ -7,12 +7,19 @@ import type { PieceType } from '../engine/types.ts'
  * checks on the server). Nothing here proves a player is honest; it only keeps broken or
  * nonsensical data off the screen and out of the results.
  */
-export type NetMode = 'score-duel' | 'battle'
+/** F-100: Race, Blitz and Rising join Battle and Score Duel. */
+export type NetMode = 'score-duel' | 'battle' | 'race' | 'blitz' | 'rising'
+export const NET_MODES: readonly NetMode[] = ['battle', 'score-duel', 'race', 'blitz', 'rising']
+export type RisingPace = 'slow' | 'normal' | 'fast'
 /** F-046: Classic or Modern rules for the match (Hold and the ghost piece come with Modern). */
 export type NetRules = 'classic' | 'modern'
-export interface NetSettings { readonly revision: number; readonly mode: NetMode; readonly startLevel: number; readonly rules: NetRules; readonly requireApproval: boolean }
+export interface NetSettings {
+  readonly revision: number; readonly mode: NetMode; readonly startLevel: number; readonly rules: NetRules; readonly requireApproval: boolean
+  /** F-100: Race's line target, Blitz's minutes and how fast Rising's rows come. */
+  readonly target: 20 | 40; readonly minutes: 2 | 3 | 5; readonly pace: RisingPace
+}
 /** F-084 (owner, 2026-12-03): Battle is the default mode for new rooms. */
-export const DEFAULT_NET_SETTINGS: NetSettings = { revision: 0, mode: 'battle', startLevel: 0, rules: 'modern', requireApproval: false }
+export const DEFAULT_NET_SETTINGS: NetSettings = { revision: 0, mode: 'battle', startLevel: 0, rules: 'modern', requireApproval: false, target: 40, minutes: 2, pace: 'normal' }
 
 /** Shared room data, set by the host: settings, the guest's approval and the round's players. */
 export interface RoomData {
@@ -52,10 +59,14 @@ const count = (value: unknown, max = MAX): value is number => typeof value === '
 const piece = (value: unknown): value is PieceType => typeof value === 'string' && (PIECE_TYPES as readonly string[]).includes(value)
 const exactKeys = (value: object, keys: readonly string[]) => Object.keys(value).length === keys.length && keys.every(key => key in value)
 
+const BASE_KEYS = ['revision', 'mode', 'startLevel', 'rules', 'requireApproval'] as const
 export function parseSettings(value: unknown): NetSettings | null {
   const s = value as NetSettings
-  if (!s || typeof s !== 'object' || !exactKeys(s, ['revision', 'mode', 'startLevel', 'rules', 'requireApproval'])) return null
-  if (!count(s.revision) || (s.mode !== 'score-duel' && s.mode !== 'battle') || !count(s.startLevel, 19) || (s.rules !== 'classic' && s.rules !== 'modern') || typeof s.requireApproval !== 'boolean') return null
+  // A room made before F-100 has only the first five keys; the new ones then take their defaults.
+  if (!s || typeof s !== 'object' || !(exactKeys(s, BASE_KEYS) || exactKeys(s, [...BASE_KEYS, 'target', 'minutes', 'pace']))) return null
+  if (!count(s.revision) || !NET_MODES.includes(s.mode) || !count(s.startLevel, 19) || (s.rules !== 'classic' && s.rules !== 'modern') || typeof s.requireApproval !== 'boolean') return null
+  if (!('target' in (s as object))) return { ...(s as object), target: DEFAULT_NET_SETTINGS.target, minutes: DEFAULT_NET_SETTINGS.minutes, pace: DEFAULT_NET_SETTINGS.pace } as NetSettings
+  if ((s.target !== 20 && s.target !== 40) || (s.minutes !== 2 && s.minutes !== 3 && s.minutes !== 5) || (s.pace !== 'slow' && s.pace !== 'normal' && s.pace !== 'fast')) return null
   return s
 }
 

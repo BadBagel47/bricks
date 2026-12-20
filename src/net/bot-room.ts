@@ -4,6 +4,7 @@ import { BattleGame } from '../engine/battle.ts'
 import { botRandom, botStyle, chooseTarget, nextStep } from '../engine/bot.ts'
 import type { BotTarget } from '../engine/bot.ts'
 import { snapshotContent } from '../multiplayer/game-snapshot.ts'
+import { framedMode, matchOptions } from '../multiplayer/modes.ts'
 import { presetRules } from '../play-rules.ts'
 import { parseMessage } from './protocol.ts'
 import type { BoardMessage, NetSettings } from './protocol.ts'
@@ -48,6 +49,8 @@ export class BotRoom implements KitRoom {
   /** Score Duel: the player's final score once they are out; the bot stops as soon as it is ahead. */
   private playerScore: number | null = null
   private timer: ReturnType<typeof setInterval> | undefined
+  /** F-100 Race: the player's lines when their game ended. */
+  private playerLines: number | null = null
   /** The player's last board (encoded), as sent to the bot. */
   playerBoard: string | null = null
   private readonly clock: () => number
@@ -58,7 +61,8 @@ export class BotRoom implements KitRoom {
     this.random = botRandom(round.seed ^ 0x5bd1e995)
     this.clock = options.now ?? Date.now
     this.game = createGame({ seed: round.seed, startLevel: round.settings.startLevel, holdEnabled: round.settings.rules === 'modern', hardDropEnabled: true, rules: presetRules(round.settings.rules) })
-    this.battle = round.settings.mode === 'battle' ? new BattleGame(this.game, round.seed, 'host') : null
+    // F-100: every mode but Score Duel is frame-clocked, with the mode's own options.
+    this.battle = framedMode(round.settings.mode) ? new BattleGame(this.game, round.seed, 'host', matchOptions(round.settings)) : null
     if (options.autoRun !== false) this.timer = setInterval(() => this.tick(this.clock()), TICK_MS)
   }
 
@@ -78,13 +82,17 @@ export class BotRoom implements KitRoom {
     // F-099: the player's last board, for Evolve (how close a Battle winner came to the top).
     if (message?.t === 'board') this.playerBoard = message.board
     if (!message || this.done) return true
-    if (message.t === 'attack' && this.battle) this.battle.receive(message.total)
+    const mode = this.round.settings.mode
+    if (message.t === 'attack' && this.battle && mode === 'battle') this.battle.receive(message.total)
     else if (message.t === 'board' && message.status === 'gameOver') {
-      if (this.battle) this.battle.opponentEnded = true
-      else this.playerScore = message.score
-    } else if (message.t === 'finish' && this.battle) {
-      // Battle: the player is out, so the bot has outlasted them; it stops at once (and after them).
-      this.finish(Math.max(this.frame(this.clock()), message.frame + 1))
+      if (this.battle) { this.battle.opponentEnded = true; this.playerLines = message.lines }
+      if (mode === 'score-duel') this.playerScore = message.score
+    } else if (message.t === 'finish' && this.battle && mode !== 'blitz') {
+      // Battle and Rising: the player is out, so the bot has outlasted them; it stops at once (and after them).
+      // Race: the player either reached the target first (the bot is beaten) or topped out (the bot outlasted them).
+      const beaten = mode === 'race' && (this.playerLines ?? 0) >= this.round.settings.target
+      this.apply(beaten ? this.battle.end('beaten', this.frame(this.clock())) : this.battle.stop(message.frame))
+      this.finish(this.battle.endedFrame ?? this.frame(this.clock()))
     } else if (message.t === 'quit') this.stop()
     return true
   }

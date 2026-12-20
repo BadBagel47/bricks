@@ -213,6 +213,27 @@ test('Battle settles by survival and ends when the first player is out; a lost c
   await host.context.close(); await guest.context.close()
 }, { timeout: 150000 })
 
+test('F-100: Race through a room: the host picks 20 lines, the guest sees it, and topping out first loses', async () => {
+  const { host, guest } = await lobby()
+  await host.page.getByRole('radiogroup', { name: 'Mode' }).getByRole('radio', { name: 'Race' }).click()
+  await host.page.getByRole('radio', { name: '20 lines', exact: true }).click()
+  await guest.page.getByRole('radiogroup', { name: 'Mode' }).getByRole('radio', { name: 'Race', checked: true }).waitFor({ timeout: 10000 })
+  await guest.page.locator('.match-rows').getByText('20', { exact: true }).waitFor({ timeout: 10000 })
+  await startMatch(host, guest)
+  await guest.page.getByLabel('Host One: 20 lines left', { exact: true }).waitFor({ timeout: 10000 })
+  await guest.page.keyboard.press('Space')
+  await topOut(host.page)
+  await host.page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 20000 })
+  await guest.page.getByRole('heading', { name: 'You win', exact: true }).waitFor({ timeout: 20000 })
+  await guest.page.getByText('Host One topped out', { exact: true }).waitFor()
+  assert.equal(await guest.page.locator('.result-bar .match-chip').first().textContent(), 'Race')
+  // The result is saved with the line target.
+  const saved = await guest.page.evaluate(() => JSON.parse(localStorage.getItem('bricks.multiplayer-results.v1')).matches.at(-1))
+  assert.equal(saved.mode, 'race'); assert.equal(saved.goal, 20)
+  assert.deepEqual([...host.errors, ...guest.errors], [])
+  await host.context.close(); await guest.context.close()
+}, { timeout: 120000 })
+
 // T-014: garbage rows really travel through the room. The host plays a planned two-line clear
 // (Classic rules, so the planner and the game agree), the guest sees the rows waiting and gets
 // them at its next lock: grey rows with one hole each.

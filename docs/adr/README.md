@@ -20,3 +20,4 @@ for each new decision; never rewrite an accepted record — supersede it instead
 | [0012](0012-viewers-in-2-players-rooms.md) | Viewers in 2 Players rooms | Accepted |
 | [0013](0013-external-screen-feed.md) | An external-screen feed, with the device-specific part outside Bricks | Accepted |
 | [0014](0014-practice-against-the-computer.md) | Practice against the computer runs on the device, behind the room interface | Accepted |
+| [0015](0015-speed-modes-on-the-match-clock.md) | Race, Blitz and Rising run on the shared match clock | Accepted |

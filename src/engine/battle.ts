@@ -31,6 +31,20 @@ export function addGarbage(game: GameState, count: number, hole: (index: number)
 
 /** One local Battle session. Incoming row IDs are match/sender/ordinal, represented
  * by a cumulative prefix; duplicate or skipped network snapshots cannot replay rows. */
+/** F-100: how a frame-clocked match differs by mode (Battle uses the defaults). */
+export interface MatchOptions {
+  /** Battle: clears send rows to the opponent (default true). */
+  readonly outgoing?: boolean
+  /** Rising: the frame at which row `n` (1-based) rises; both players get the same rows and holes. */
+  readonly riseAt?: (n: number) => number
+  /** Race: the game finishes when this many lines are cleared. */
+  readonly targetLines?: number
+  /** Blitz: the game ends at this frame. */
+  readonly endFrame?: number
+}
+/** Why a game ended: topped out, outlasted the opponent (B-065), reached the Race target, Blitz time, or beaten to the Race target. */
+export type MatchEnding = 'out' | 'outlasted' | 'target' | 'time' | 'beaten'
+
 export class BattleGame {
   game: GameState
   readonly seed: number
@@ -44,9 +58,12 @@ export class BattleGame {
   opponentEnded = false
   /** B-065: stopped because the opponent was out first. */
   won = false
+  ending: MatchEnding | null = null
+  readonly options: MatchOptions
+  private nextRise: number | null = null
 
-  constructor(game: GameState, seed: number, opponentRole: 'host' | 'guest') {
-    this.game = game; this.seed = seed; this.opponentRole = opponentRole
+  constructor(game: GameState, seed: number, opponentRole: 'host' | 'guest', options: MatchOptions = {}) {
+    this.game = game; this.seed = seed; this.opponentRole = opponentRole; this.options = options
   }
   get pending() { return this.received - this.applied - this.cancelled }
   receive(total: number) {
@@ -59,20 +76,36 @@ export class BattleGame {
     if (events.some(event => event.type === 'locked')) {
       const cleared = events.find(event => event.type === 'linesCleared')
       const outgoing = penaltyRows(cleared?.type === 'linesCleared' ? cleared.count : 0)
-      const cancelled = Math.min(outgoing, this.pending)
+      // Rising's rows rise whatever is cleared; in Battle clears first cancel waiting rows.
+      const cancelled = this.options.riseAt ? 0 : Math.min(outgoing, this.pending)
       this.cancelled += cancelled
-      if (!this.opponentEnded) this.produced += outgoing - cancelled
+      if (!this.opponentEnded && this.options.outgoing !== false) this.produced += outgoing - cancelled
       const pending = this.pending
       if (pending && this.game.status === 'playing') {
         const first = this.applied + this.cancelled + 1
-        const raised = addGarbage(this.game, pending, i => garbageHole(this.seed, this.opponentRole, first + i))
+        // Rising's rows are the same for both players, so they share one sender for the holes.
+        const sender = this.options.riseAt ? 'host' : this.opponentRole
+        const raised = addGarbage(this.game, pending, i => garbageHole(this.seed, sender, first + i))
         this.game = raised.state
         this.applied += pending
         events.push(...raised.events)
       }
     }
-    if (this.game.status === 'gameOver' && this.endedFrame === null) this.endedFrame = this.frame
+    if (this.game.status === 'gameOver' && this.endedFrame === null) { this.endedFrame = this.frame; this.ending ??= 'out' }
+    // F-100 Race: the target is reached at the lock that clears the last line.
+    const target = this.options.targetLines
+    if (target !== undefined && this.game.status === 'playing' && this.game.lines >= target) this.end('target')
     return { state: this.game, events }
+  }
+  /** Ends the game here without game-over events; the falling piece is taken away so the final board shows only the stack. */
+  end(ending: Exclude<MatchEnding, 'out'>, frame = this.frame): Transition {
+    if (this.game.status !== 'playing') return { state: this.game, events: [] }
+    this.frame = Math.max(this.frame, frame)
+    this.game = { ...this.game, status: 'gameOver', active: null }
+    this.endedFrame = this.frame
+    this.ending = ending
+    this.won = ending === 'outlasted'
+    return { state: this.game, events: [] }
   }
   action(action: GameAction): Transition { return this.accept(dispatch(this.game, action)) }
   /**
@@ -81,20 +114,20 @@ export class BattleGame {
    */
   stop(opponentFrame: number): Transition {
     if (!Number.isSafeInteger(opponentFrame) || opponentFrame < 0) throw new RangeError('Invalid match frame')
-    if (this.game.status !== 'playing') return { state: this.game, events: [] }
-    this.frame = Math.max(this.frame, opponentFrame + 1)
-    // The falling piece is taken away, so the final board shows only the stack (F-099 measures it).
-    this.game = { ...this.game, status: 'gameOver', active: null }
-    this.endedFrame = this.frame
-    this.won = true
-    return { state: this.game, events: [] }
+    return this.end('outlasted', opponentFrame + 1)
   }
   advanceTo(target: number): Transition {
     if (!Number.isSafeInteger(target) || target < 0) throw new RangeError('Invalid match frame')
     const events: GameEvent[] = []
+    const { riseAt, endFrame } = this.options
     while (this.frame < target && this.game.status === 'playing') {
       this.frame++
+      if (riseAt) {
+        this.nextRise ??= riseAt(this.received + 1)
+        while (this.frame >= this.nextRise) { this.received++; this.nextRise = riseAt(this.received + 1) }
+      }
       events.push(...this.accept(advanceFrames(this.game, 1)).events)
+      if (endFrame !== undefined && this.frame >= endFrame) this.end('time')
     }
     return { state: this.game, events }
   }

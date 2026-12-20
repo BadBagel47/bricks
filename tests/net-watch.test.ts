@@ -19,27 +19,32 @@ test('F-082: a viewer follows both players and only takes newer messages of its 
   assert.equal(round.player('nobody').board, null)
 })
 
+const DUEL = { mode: 'score-duel' as const, target: 40 as const }
+const BATTLE = { mode: 'battle' as const, target: 40 as const }
+
 test('F-082: Score Duel ends when both are over; the higher score wins', () => {
   const round = new WatchRound(2)
   round.take('h', board({ seq: 1, score: 500, status: 'gameOver' }))
-  assert.equal(round.outcome('h', 'g', 'score-duel'), null)
+  assert.equal(round.outcome('h', 'g', DUEL), null)
   round.take('g', board({ seq: 1, score: 700, status: 'gameOver' }))
-  assert.deepEqual(round.outcome('h', 'g', 'score-duel'), { kind: 'win', winner: 'g' })
+  assert.deepEqual(round.outcome('h', 'g', DUEL), { kind: 'win', winner: 'g' })
   const even = new WatchRound(2)
   even.take('h', board({ status: 'gameOver', score: 5 })); even.take('g', board({ status: 'gameOver', score: 5 }))
-  assert.deepEqual(even.outcome('h', 'g', 'score-duel'), { kind: 'draw' })
+  assert.deepEqual(even.outcome('h', 'g', DUEL), { kind: 'draw' })
 })
 
 test('F-082: Battle is settled by survival from both finishes; a quit ends the match early', () => {
   const round = new WatchRound(2)
-  round.take('h', finish(900))
-  assert.equal(round.outcome('h', 'g', 'battle'), null)
+  round.take('h', board({ seq: 1, status: 'gameOver' })); round.take('h', finish(900))
+  assert.equal(round.outcome('h', 'g', BATTLE), null)
+  round.take('g', board({ seq: 1, status: 'gameOver' }))
+  assert.equal(round.outcome('h', 'g', BATTLE), null, 'the finish frames decide')
   round.take('g', finish(1200))
-  assert.deepEqual(round.outcome('h', 'g', 'battle'), { kind: 'win', winner: 'g' })
+  assert.deepEqual(round.outcome('h', 'g', BATTLE), { kind: 'win', winner: 'g' })
   const left = new WatchRound(2)
   left.take('g', { t: 'quit', round: 2 })
-  assert.deepEqual(left.outcome('h', 'g', 'battle'), { kind: 'abandoned' })
-  assert.equal(left.outcome('h', null, 'battle'), null)
+  assert.deepEqual(left.outcome('h', 'g', BATTLE), { kind: 'abandoned' })
+  assert.equal(left.outcome('h', null, BATTLE), null)
 })
 
 test('F-082: Ready as the lobby counts it, bar shares and watch links', () => {
@@ -55,4 +60,16 @@ test('F-082: Ready as the lobby counts it, bar shares and watch links', () => {
   assert.equal(watchLinkCode('#room=ABC234'), null)
   assert.equal(watchLinkCode('#watch=<x>'), null)
   assert.equal(watchLink('ABC234', 'https://bricks.trythis.one/'), 'https://bricks.trythis.one/#watch=ABC234')
+})
+
+test('F-100: Race in the viewer: reaching the target beats topping out, the earlier finish wins between two', () => {
+  const race = { mode: 'race' as const, target: 20 as const }
+  const round = new WatchRound(2)
+  round.take('h', board({ seq: 1, status: 'gameOver', lines: 20 })); round.take('h', finish(3000))
+  round.take('g', board({ seq: 1, status: 'gameOver', lines: 12 })); round.take('g', finish(3001))
+  assert.deepEqual(round.outcome('h', 'g', race), { kind: 'win', winner: 'h' }, 'the host reached 20 lines; the guest was stopped later but short')
+  const both = new WatchRound(2)
+  both.take('h', board({ seq: 1, status: 'gameOver', lines: 20 })); both.take('h', finish(3000))
+  both.take('g', board({ seq: 1, status: 'gameOver', lines: 21 })); both.take('g', finish(2990))
+  assert.deepEqual(both.outcome('h', 'g', race), { kind: 'win', winner: 'g' })
 })

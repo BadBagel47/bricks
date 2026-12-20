@@ -337,11 +337,12 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .multiplayer-card .invite-chip h1{flex:1;margin:0;font:700 16px var(--display);letter-spacing:.08em}
 .invite-chip .back-button{min-height:44px;font-size:14px}
 .match-settings .lobby-modes{margin-top:16px}
-.lobby-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lobby-mode{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.lobby-mode svg{width:56px;height:36px}
-.lobby-mode strong{font:700 17px var(--display)}
-.lobby-mode span{font-size:var(--text-sm);line-height:1.35;color:var(--soft)}
+.lobby-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* F-100: five small tiles (picture and name); the chosen mode's rule is one line below them. */
+.lobby-mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 6px;border:1px solid var(--edge);border-radius:var(--r-md);background:var(--panel);color:var(--text);text-align:center;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.lobby-mode svg{width:44px;height:28px}
+.lobby-mode strong{font:700 14px var(--display)}
+.mode-rule{margin:10px 2px 12px;font-size:var(--text-sm);line-height:1.4;color:var(--soft);min-height:2.8em}
 /* B-054: the chosen card keeps its 1 px border and adds an inner ring, so the text area does not change width. */
 .lobby-mode.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#1F1A10}
 .lobby-modes.fixed .lobby-mode{cursor:default;opacity:1}

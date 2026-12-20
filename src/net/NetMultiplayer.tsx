@@ -18,7 +18,7 @@ import { localPlayerId, parseMessage, parseRoomData } from './protocol.ts'
 import type { NetSettings, RoomData } from './protocol.ts'
 import NetLiveGame from './NetLiveGame.tsx'
 import { InviteQr } from './InviteQr.tsx'
-import { EyeIcon, ModeCards, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
+import { EyeIcon, ModeCards, ModeOptions, PlayerCard, Rivalry, WaitingCard } from './NetLobby.tsx'
 import { readNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import type { NetRound } from './NetLiveGame.tsx'
@@ -27,6 +27,7 @@ import { useOnline } from '../offline/online.ts'
 import { BOT_ID, BotRoom, PLAYER_ID } from './bot-room.ts'
 import { BOT_MAX_LEVEL, BOT_MIN_LEVEL } from '../engine/bot.ts'
 import { evolveLevel } from '../multiplayer/evolve.ts'
+import { framedMode } from '../multiplayer/modes.ts'
 import { decodeBoard } from '../multiplayer/game-snapshot.ts'
 import { DEFAULT_NET_SETTINGS } from './protocol.ts'
 
@@ -202,7 +203,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
     let saved: NetCheckpoint | null = null
     if (store.get(ROUND_KEY, sessionStorage) === marker) {
       // This page took part in this round before a reload: continue its saved game, if any.
-      saved = readNetCheckpoint({ code: room.code, round: state.round, seed: state.seed, startLevel: data.settings.startLevel, rules: data.settings.rules, battle: data.settings.mode === 'battle' })
+      saved = readNetCheckpoint({ code: room.code, round: state.round, seed: state.seed, startLevel: data.settings.startLevel, rules: data.settings.rules, battle: framedMode(data.settings.mode) })
       if (!saved) {
         room.send({ t: 'quit', round: state.round })
         if (isHost) room.end()
@@ -353,6 +354,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         </section>
         <section className="match-settings" aria-label="Practice settings">
           <ModeCards value={practiceSetup.settings.mode} onChange={mode => changePractice({ settings: { ...practiceSetup.settings, mode } })} />
+          <ModeOptions settings={practiceSetup.settings} onChange={next => changePractice({ settings: { ...practiceSetup.settings, ...next } })} />
           <span className="setting-label">Computer</span><div className="setting-group">
             <Stepper label="Computer level" value={practiceSetup.level} min={BOT_MIN_LEVEL} max={BOT_MAX_LEVEL} lowerLabel="Lower computer level" raiseLabel="Raise computer level" onChange={level => changePractice({ level })} />
             <label className="toggle-row"><span>Evolve</span><input checked={practiceSetup.evolve} onChange={event => changePractice({ evolve: event.target.checked })} type="checkbox" /></label>
@@ -374,6 +376,7 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
         {/* F-088: three blocks: the players (above), the match settings, then the actions. */}
         <section className="match-settings" aria-label="Match settings">
           <ModeCards value={data.settings.mode} onChange={isHost ? mode => saveSettings({ mode }) : undefined} />
+          <ModeOptions settings={data.settings} onChange={isHost ? next => saveSettings(next) : undefined} />
           {isHost ? <><span className="setting-label">Rules</span><div className="setting-group">
             <Segmented label="Rules" value={data.settings.rules} options={[{ value: 'modern', label: 'Modern' }, { value: 'classic', label: 'Classic' }]} onChange={rules => saveSettings({ rules })} />
             <Stepper label="Starting level" value={data.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => saveSettings({ startLevel })} />

@@ -6,6 +6,10 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-20, F-100)
+- Three new 2 Players modes, also in practice: Race (first to clear 20 or 40 lines), Blitz (most points in 2, 3 or 5 minutes) and Rising (grey rows rise for both, faster over time; last one standing wins).
+- The lobby shows the five modes as small tiles, with the chosen mode's rule and its own setting.
+
 ### Changed (2026-12-20, F-099)
 - Practice: the computer has levels 1 to 10 instead of Easy, Normal and Hard, and Evolve moves its level after each match (up when you win, down when you lose, unchanged after a close match).
 

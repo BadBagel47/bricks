@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { headToHead, readResults, RESULTS_CHANGED } from '../multiplayer/results.ts'
-import type { NetMode } from './protocol.ts'
+import type { NetMode, NetSettings } from './protocol.ts'
+import { Segmented } from '../ui/SettingsControls.tsx'
 import { tileColor } from './tile-color.ts'
 
 /** F-073: the pieces of the 2 Players lobby (sketch "Bricks – ny lobby", 2026-11-23). */
@@ -70,30 +71,47 @@ export function Rivalry({ ownUid, otherUid, ownName, otherName }: { ownUid: stri
 }
 
 const MODES: readonly { value: NetMode; label: string; rule: string; picture: ReactNode }[] = [
-  // F-084 (owner, 2026-12-03): Battle first (left).
-  {
-    value: 'battle', label: 'Battle', rule: 'Clear 2+ lines to send garbage. Last one standing wins.',
-    // F-081 (owner, 2026-12-03): a red arrow sends grey garbage rows to the opponent's board.
-    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
+  // F-084 (owner, 2026-12-03): Battle first. F-081 (owner, 2026-12-03): a red arrow sends grey garbage rows to the opponent's board.
+  { value: 'battle', label: 'Battle', rule: 'Clear 2+ lines to send garbage. Last one standing wins.', picture: <svg viewBox="0 0 56 36" aria-hidden="true">
       <rect x="1" y="2" width="20" height="32" rx="3" fill="none" stroke="#3A4268" strokeWidth="1.5" />
       <rect x="4" y="27" width="6" height="6" rx="1.5" fill="#5B9CF6" /><rect x="11" y="27" width="6" height="6" rx="1.5" fill="#FFB547" /><rect x="4" y="20" width="6" height="6" rx="1.5" fill="#4FD98A" />
       <rect x="35" y="2" width="20" height="32" rx="3" fill="none" stroke="#3A4268" strokeWidth="1.5" />
       <rect x="38" y="27" width="6" height="6" rx="1.5" fill="#4A5170" /><rect x="45" y="27" width="6" height="6" rx="1.5" fill="#4A5170" /><rect x="38" y="20" width="6" height="6" rx="1.5" fill="#4A5170" /><rect x="45" y="20" width="3" height="6" rx="1.5" fill="#4A5170" /><rect x="45" y="13" width="6" height="6" rx="1.5" fill="#A98BF5" />
       <path d="M23 18h7" stroke="#F2706D" strokeWidth="3" strokeLinecap="round" /><path d="M29 13l5 5-5 5z" fill="#F2706D" />
-    </svg>,
-  },
-  {
-    value: 'score-duel', label: 'Score Duel', rule: 'Highest score wins when both games are over.',
-    // F-081 (owner, 2026-12-03): the taller stack of bricks wears a three-point crown.
-    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
+    </svg> },
+  // F-081: the taller stack of bricks wears a three-point crown.
+  { value: 'score-duel', label: 'Score Duel', rule: 'Highest score wins when both games are over.', picture: <svg viewBox="0 0 56 36" aria-hidden="true">
       <rect x="12" y="28" width="10" height="6" rx="1.5" fill="#5B9CF6" /><rect x="12" y="21" width="10" height="6" rx="1.5" fill="#5B9CF6" />
       <rect x="30" y="28" width="10" height="6" rx="1.5" fill="#FFB547" /><rect x="30" y="21" width="10" height="6" rx="1.5" fill="#FFB547" /><rect x="30" y="14" width="10" height="6" rx="1.5" fill="#FFB547" />
       <path d="M29.5 12.5L28.5 4.5L32 8L35 2.5L38 8L41.5 4.5L40.5 12.5Z" fill="#FFB547" /><circle cx="28.5" cy="4" r="1.3" fill="#FFB547" /><circle cx="35" cy="2.2" r="1.3" fill="#FFB547" /><circle cx="41.5" cy="4" r="1.3" fill="#FFB547" />
+    </svg> },
+  // F-100: a row of bricks reaches the finish flag.
+  {
+    value: 'race', label: 'Race', rule: 'First to clear the line target wins. The same pieces for both.',
+    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
+      <path d="M4 32h48" stroke="#3A4268" strokeWidth="1.5" /><path d="M44 6v26" stroke="#FFB547" strokeWidth="2" /><path d="M44 6h10l-3 4 3 4H44z" fill="#FFB547" />
+      <rect x="6" y="22" width="8" height="8" rx="2" fill="#38D1E8" /><rect x="16" y="22" width="8" height="8" rx="2" fill="#38D1E8" /><rect x="26" y="22" width="8" height="8" rx="2" fill="#38D1E8" />
+    </svg>,
+  },
+  // F-100: a clock face beside a stack of points.
+  {
+    value: 'blitz', label: 'Blitz', rule: 'Most points when the time runs out wins.',
+    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
+      <circle cx="20" cy="18" r="13" fill="none" stroke="#3A4268" strokeWidth="2" /><path d="M20 18V9M20 18l6 4" stroke="#FFB547" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="40" y="24" width="10" height="8" rx="2" fill="#4FD98A" /><rect x="40" y="14" width="10" height="8" rx="2" fill="#4FD98A" />
+    </svg>,
+  },
+  // F-100: grey rows with one hole each, and an arrow up.
+  {
+    value: 'rising', label: 'Rising', rule: 'Grey rows rise for both, faster over time. Last one standing wins.',
+    picture: <svg viewBox="0 0 56 36" aria-hidden="true">
+      <rect x="6" y="26" width="30" height="7" rx="2" fill="#4A5170" /><rect x="6" y="17" width="30" height="7" rx="2" fill="#4A5170" /><rect x="22" y="17" width="6" height="7" fill="#0E1120" /><rect x="12" y="26" width="6" height="7" fill="#0E1120" />
+      <path d="M46 30V6M40 12l6-6 6 6" stroke="#FFB547" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>,
   },
 ]
 
-/** Score Duel and Battle as two cards; the guest sees the host's choice. */
+/** F-100: the five modes as small tiles, the chosen mode's rule below; the guest sees the host's choice. */
 export function ModeCards({ value, onChange }: { value: NetMode; onChange?: (mode: NetMode) => void }) {
   function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
@@ -103,12 +121,29 @@ export function ModeCards({ value, onChange }: { value: NetMode; onChange?: (mod
     onChange(MODES[next].value)
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=radio]')[next]?.focus()
   }
-  return <div className={`lobby-modes${onChange ? '' : ' fixed'}`} role="radiogroup" aria-label="Mode">
-    {MODES.map((mode, index) => <button key={mode.value} type="button" role="radio" aria-checked={mode.value === value} tabIndex={mode.value === value ? 0 : -1}
-      disabled={!onChange} className={`lobby-mode${mode.value === value ? ' selected' : ''}`} onClick={() => onChange?.(mode.value)} onKeyDown={event => move(event, index)}>
-      {mode.picture}
-      <strong>{mode.label}</strong>
-      <span>{mode.rule}</span>
-    </button>)}
-  </div>
+  const chosen = MODES.find(mode => mode.value === value) ?? MODES[0]
+  return <>
+    <div className={`lobby-modes${onChange ? '' : ' fixed'}`} role="radiogroup" aria-label="Mode">
+      {MODES.map((mode, index) => <button key={mode.value} type="button" role="radio" aria-checked={mode.value === value} aria-describedby={mode.value === value ? 'mode-rule' : undefined} tabIndex={mode.value === value ? 0 : -1}
+        disabled={!onChange} className={`lobby-mode${mode.value === value ? ' selected' : ''}`} onClick={() => onChange?.(mode.value)} onKeyDown={event => move(event, index)}>
+        {mode.picture}
+        <strong>{mode.label}</strong>
+      </button>)}
+    </div>
+    <p className="mode-rule" id="mode-rule">{chosen.rule}</p>
+  </>
+}
+
+/** F-100: the chosen mode's own setting (Race's lines, Blitz's time, Rising's pace); read-only for the guest. */
+export function ModeOptions({ settings, onChange }: { settings: NetSettings; onChange?: (next: Partial<NetSettings>) => void }) {
+  if (settings.mode === 'race') return onChange
+    ? <Segmented label="Lines" value={String(settings.target) as '20' | '40'} options={[{ value: '20', label: '20 lines' }, { value: '40', label: '40 lines' }]} onChange={value => onChange({ target: Number(value) as 20 | 40 })} />
+    : <dl className="match-rows"><div><dt>Lines</dt><dd>{settings.target}</dd></div></dl>
+  if (settings.mode === 'blitz') return onChange
+    ? <Segmented label="Time" value={String(settings.minutes) as '2' | '3' | '5'} options={[{ value: '2', label: '2 min' }, { value: '3', label: '3 min' }, { value: '5', label: '5 min' }]} onChange={value => onChange({ minutes: Number(value) as 2 | 3 | 5 })} />
+    : <dl className="match-rows"><div><dt>Time</dt><dd>{settings.minutes} min</dd></div></dl>
+  if (settings.mode === 'rising') return onChange
+    ? <Segmented label="Pace" value={settings.pace} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={pace => onChange({ pace })} />
+    : <dl className="match-rows"><div><dt>Pace</dt><dd>{settings.pace[0].toUpperCase() + settings.pace.slice(1)}</dd></div></dl>
+  return null
 }

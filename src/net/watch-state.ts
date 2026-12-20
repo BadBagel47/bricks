@@ -1,6 +1,6 @@
-import { battleOutcome } from '../engine/battle.ts'
+import { framedMode, modeOutcome } from '../multiplayer/modes.ts'
 import { OpponentStream } from './protocol.ts'
-import type { BoardMessage, FinishMessage, NetMessage, NetMode, ReadyMessage } from './protocol.ts'
+import type { BoardMessage, FinishMessage, NetMessage, NetSettings, ReadyMessage } from './protocol.ts'
 
 /**
  * F-082: what a viewer knows about one round, from both players' own messages. The same checks
@@ -39,18 +39,16 @@ export class WatchRound {
     return true
   }
 
-  /** The round's result once both games are over (Battle: once both finishes are known). */
-  outcome(hostId: string | null, guestId: string | null, mode: NetMode): WatchOutcome | null {
+  /** The round's result once both games are over (frame-clocked modes: once both finishes are known). */
+  outcome(hostId: string | null, guestId: string | null, settings: Pick<NetSettings, 'mode' | 'target'>): WatchOutcome | null {
     if (!hostId || !guestId) return null
     const host = this.player(hostId), guest = this.player(guestId)
     if (host.quit || guest.quit) return { kind: 'abandoned' }
-    if (mode === 'battle') {
-      const result = battleOutcome(host.finish?.frame ?? null, guest.finish?.frame ?? null)
-      return result === null ? null : result === 'draw' ? { kind: 'draw' } : { kind: 'win', winner: result === 'win' ? hostId : guestId }
-    }
     if (host.board?.status !== 'gameOver' || guest.board?.status !== 'gameOver') return null
-    const difference = host.board.score - guest.board.score
-    return difference === 0 ? { kind: 'draw' } : { kind: 'win', winner: difference > 0 ? hostId : guestId }
+    if (framedMode(settings.mode) && (!host.finish || !guest.finish)) return null
+    const final = (value: WatchedPlayer) => ({ score: value.board!.score, lines: value.board!.lines, frame: value.finish?.frame ?? null })
+    const result = modeOutcome(settings, final(host), final(guest))
+    return result === null ? null : result === 'draw' ? { kind: 'draw' } : { kind: 'win', winner: result === 'win' ? hostId : guestId }
   }
 }
 

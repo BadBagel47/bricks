@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-100 run A — 2026-12-20
+
+Owner: "Kör A rek" after the sketches (https://claude.ai/artifact/4aquuqRT7iTWpE6gMCQH4h). ADR 0015. `src/multiplayer/modes.ts` (labels, Rising schedule, Blitz length, outcomes, per-mode options, feed mapping); `BattleGame` options (no outgoing rows, line target, end frame, rising rows with shared holes and no cancelling) and `end(ending)`; settings gain target/minutes/pace (old rooms get defaults); results accept the new modes (Race keeps its goal); viewer outcome via the same rule; practice room plays them. The opponent-finished check moved from an effect into the game loop (no new lint warning). Checked: unit 186 (new: modes, practice room Race/Rising/Blitz, viewer Race, settings), lint 19 as before, build, browser 45 (new practice test for all three), network 5 (new Race test through a real room); phone screenshots of the lobby and each mode.
+
 ## F-099 — 2026-12-20
 
 Owner: Easy a little too easy, Normal a little too hard; chose A (levels 1–10) and C (self-adjusting, "Evolve"), one step per match, a close match keeps the level, close = within 10 %. `botStyle(level)` interpolates speed and weak-move rate between fixed points (old Easy ≈ 3, Normal ≈ 7, Hard = 10); `src/multiplayer/evolve.ts` decides the next level. Found while building: since B-065 a Battle ends at the first top-out, so survival times are always almost equal; close in Battle is therefore the survivor's stack within the top 10 % of the board (18 of 20 rows), told to the owner. `BattleGame.stop` now also removes the falling piece. Checked: unit 179 (level scale, Evolve in both modes), lint, build, browser 44 (practice at level 10 with Evolve: a clear loss gives "Next: level 9", remembered), network 4 (the Battle test lets the guest place two pieces first); phone screenshot of the setup.

@@ -4,6 +4,7 @@ import { archiveOwner, battleHighscores, duelHighscores, headToHead, OWNER_STORA
 import type { MatchResult } from './results.ts'
 import './results.css'
 import { useChoiceKeys } from '../ui/choice-keys.ts'
+import { MODE_LABEL } from './modes.ts'
 import { PlayerTile } from '../net/NetLobby.tsx'
 import { EmptyScores } from '../ui/EmptyScores.tsx'
 
@@ -51,6 +52,11 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
   const own = result.players.find(player => player.uid === uid)!
   const other = result.players.find(player => player.uid !== uid)!
   const battle = result.mode === 'battle'
+  // F-100: survival decides Battle and Rising, points decide Score Duel and Blitz, Race is decided by reaching the line target.
+  const survival = battle || result.mode === 'rising'
+  const race = result.mode === 'race'
+  const goal = result.goal ?? 40
+  const reached = (p: { lines: number }) => p.lines >= goal
   // F-066: the arrow keys move the yellow highlight between Rematch and Main Menu; Enter or Space chooses
   // (only a new press after a moment, so a held key from the last piece does nothing).
   useChoiceKeys(screen, { guardMs: 700 })
@@ -74,23 +80,28 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     return () => window.removeEventListener(RESULTS_CHANGED, refresh)
   }, [uid])
   const difference = Math.abs(own.score - other.score)
-  const subtitle = battle
-    ? own.outcome === 'draw' ? 'Both boards topped out together' : `${own.outcome === 'win' ? 'You' : other.name} survived ${(Math.abs(own.battle!.frame - other.battle!.frame) / 60).toFixed(1)} s longer`
-    : own.outcome === 'draw' ? 'Equal scores' : `${own.outcome === 'win' ? 'Ahead' : 'Behind'} by ${difference.toLocaleString()} points`
+  const winner = own.outcome === 'win' ? own : other
+  const loser = own.outcome === 'win' ? other : own
+  const who = (p: typeof own) => p === own ? 'You' : p.name
+  const subtitle = survival
+    ? own.outcome === 'draw' ? 'Both boards topped out together' : `${who(winner)} survived ${(Math.abs(own.battle!.frame - other.battle!.frame) / 60).toFixed(1)} s longer`
+    : race
+      ? own.outcome === 'draw' ? 'Both cleared the lines together' : reached(winner) ? `${who(winner)} cleared ${goal} lines first` : `${who(loser)} topped out`
+      : own.outcome === 'draw' ? 'Equal scores' : `${own.outcome === 'win' ? 'Ahead' : 'Behind'} by ${difference.toLocaleString()} points`
   const record = headToHead(archive.some(m => m.id === result.id) ? archive : [...archive, result], result.mode, own.uid, other.uid)
   return createPortal(<main ref={screen} className={`match-results choices outcome-${own.outcome}`} aria-label="Match results">
-    <div className="result-bar"><span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span>{practice ? <span className="match-chip match-room">Practice <b>{practice}</b></span> : <span className="match-chip match-room">Room <b>{result.roomCode}</b></span>}</div>
+    <div className="result-bar"><span className="match-chip">{MODE_LABEL[result.mode]}</span>{practice ? <span className="match-chip match-room">Practice <b>{practice}</b></span> : <span className="match-chip match-room">Room <b>{result.roomCode}</b></span>}</div>
     <header className="result-head">
       <h1 ref={heading} tabIndex={-1}>{own.outcome === 'win' ? 'You win' : own.outcome === 'loss' ? 'You lose' : 'Draw'}</h1>
       <p>{subtitle}</p>
       {practiceNote && <p className="result-evolve" role="status">{practiceNote}</p>}
     </header>
-    <table className="result-players" aria-label="Final scores"><thead className="visually-hidden"><tr><th>Player</th><th>{battle ? 'Survived' : 'Score'}</th><th>{battle ? 'Rows sent and cancelled' : 'Level and lines'}</th><th>Result</th></tr></thead>
+    <table className="result-players" aria-label="Final scores"><thead className="visually-hidden"><tr><th>Player</th><th>{survival ? 'Survived' : race ? 'Time' : 'Score'}</th><th>{battle ? 'Rows sent and cancelled' : 'Level and lines'}</th><th>Result</th></tr></thead>
       {/* F-085: players are listed host first, so each keeps the tile colour of the lobby and the match. */}
       <tbody>{result.players.map((p, index) => <tr key={p.uid} className={p.uid === uid ? 'own' : 'other'}>
         <td className="player"><PlayerTile name={p.name} index={index} className="result-tile" /><span className="pname">{p.name}</span></td>
         {/* F-089: the number that decided the match is the big one: survival in Battle, points in Score Duel. */}
-        <td className="score">{battle && p.battle ? survivalTime(p.battle.frame) : p.score.toLocaleString()}</td>
+        <td className="score">{survival && p.battle ? survivalTime(p.battle.frame) : race && p.battle ? reached(p) ? survivalTime(p.battle.frame) : `${p.lines}/${goal}` : p.score.toLocaleString()}</td>
         <td className="meta">{battle && p.battle ? <>Rows sent <b>{p.battle.sent}</b> · Cancelled <b>{p.battle.cancelled}</b></> : <>Level <b>{String(p.level).padStart(2, '0')}</b> · Lines <b>{p.lines}</b></>}</td>
         <td className={`outcome ${p.outcome}`}>{p.outcome === 'win' ? 'Winner' : OUTCOME_LABEL[p.outcome]}</td>
       </tr>)}</tbody></table>
@@ -103,7 +114,8 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     {actionError && <p role="alert">{actionError}</p>}
     {/* B-055: the buttons follow the match itself; the top 3 comes after them, so no fixed bar covers a row. */}
     <div className="result-actions"><button className="button button-primary" data-choice data-choice-default disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" data-choice disabled={busy} onClick={onMenu}>Main Menu</button></div>
-    {!practice && <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />}
+    {/* F-100: the new modes get their high scores with run B; until then only Battle and Score Duel have a top 3. */}
+    {!practice && (battle || result.mode === 'score-duel') && <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />}
     {connection && <p className="connection-line">{connection}</p>}
   </main>, document.body)
 }
