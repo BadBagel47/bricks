@@ -7,6 +7,10 @@ not publish version numbers yet; entries are grouped by deployment.
 ## [Unreleased]
 
 ### Added (2026-12-20, F-100)
+- 1 Player has three modes, chosen under the 1 Player button: Endless (as before), Blitz (two minutes, most points) and Rising (grey rows rise, survive as long as you can).
+- High Scores has a 1 Player and a 2 Players tab, each with a row for its modes; every mode keeps its own list.
+
+### Added (2026-12-20, F-100)
 - Three new 2 Players modes, also in practice: Race (first to clear 20 or 40 lines), Blitz (most points in 2, 3 or 5 minutes) and Rising (grey rows rise for both, faster over time; last one standing wins).
 - The lobby shows the five modes as small tiles, with the chosen mode's rule and its own setting.
 

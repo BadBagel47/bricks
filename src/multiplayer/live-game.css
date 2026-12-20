@@ -168,11 +168,7 @@
   .side-stats{font-size:clamp(12px,.85vw,16px)}.side-stats dd{font-size:clamp(14px,1vw,20px)}
   .multiplayer-game>.control-hint{font-size:clamp(14px,.9vw,18px)}
 }
-/* F-100: Race's progress under each score card, Blitz's clock, Rising's meter. */
-.race-bar{display:block;height:5px;margin-top:4px;border-radius:3px;background:var(--panel-3);overflow:hidden}
-.race-bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .2s}
-.race-bar.other i{background:#5B9CF6}
+/* F-100: Blitz's clock and Rising's meter (the progress bar itself is in App.css, shared with 1 Player). */
 .score-diff.match-time strong{color:var(--accent)}
 .score-diff.match-time strong.ending{animation:time-ending 1s ease-in-out infinite}
-@keyframes time-ending{50%{opacity:.55}}
 .rising-meter span{background:var(--accent)}

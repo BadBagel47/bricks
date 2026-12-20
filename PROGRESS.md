@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-100 run B — 2026-12-20
+
+Owner: "Kör b". 1 Player modes (persistence `SoloMode`, remembered in the 1 Player settings): Blitz (2 minutes) and Rising (Normal pace) run on a `BattleGame` with the play time as its clock (pauses excluded); Blitz's end adds a game-over event so it sounds and saves as before. High score records carry the mode (old ones are Endless) and Rising's frames; ten per mode, Rising ranked by time. High Scores: tabs 1 Player and 2 Players with a mode row; 2 Players tables for all five modes. Ten rows still fit a 412×855 phone (rows a little tighter on that page). The 1 Player button keeps the name "1 Player" and describes its mode. Checked: unit 187, lint 19, build, browser 46 (new 1 Player modes test; the start screen keys test reads names), network 5; phone screenshots of the menu, Blitz, Rising, game over and both High Scores tabs.
+
 ## F-100 run A — 2026-12-20
 
 Owner: "Kör A rek" after the sketches (https://claude.ai/artifact/4aquuqRT7iTWpE6gMCQH4h). ADR 0015. `src/multiplayer/modes.ts` (labels, Rising schedule, Blitz length, outcomes, per-mode options, feed mapping); `BattleGame` options (no outgoing rows, line target, end frame, rising rows with shared holes and no cancelling) and `end(ending)`; settings gain target/minutes/pace (old rooms get defaults); results accept the new modes (Race keeps its goal); viewer outcome via the same rule; practice room plays them. The opponent-finished check moved from an effect into the game loop (no new lint warning). Checked: unit 186 (new: modes, practice room Race/Rising/Blitz, viewer Race, settings), lint 19 as before, build, browser 45 (new practice test for all three), network 5 (new Race test through a real room); phone screenshots of the lobby and each mode.

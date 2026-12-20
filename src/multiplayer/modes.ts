@@ -70,3 +70,12 @@ export function matchOptions(settings: Pick<NetSettings, 'mode' | 'target' | 'mi
 export function feedMode(mode: NetMode): 'battle' | 'score-duel' {
   return mode === 'score-duel' || mode === 'blitz' ? 'score-duel' : 'battle'
 }
+
+/** F-100 run B: 1 Player's Blitz lasts two minutes and Rising uses the Normal pace, so scores compare. */
+export const SOLO_BLITZ_MINUTES = 2
+export const SOLO_RISING_PACE: RisingPace = 'normal'
+export function soloOptions(mode: 'endless' | 'blitz' | 'rising'): MatchOptions {
+  if (mode === 'blitz') return { outgoing: false, endFrame: blitzFrames(SOLO_BLITZ_MINUTES) }
+  if (mode === 'rising') return { outgoing: false, riseAt: n => risingFrame(n, SOLO_RISING_PACE) }
+  return { outgoing: false }
+}

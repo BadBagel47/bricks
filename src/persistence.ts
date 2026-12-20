@@ -43,11 +43,16 @@ export interface PersonalSettings {
   /** Line clears, landing and level-up effects on the board (F-022). */
 }
 
+/** F-100: 1 Player's modes: Endless (the game as before), Blitz (two minutes) and Rising (grey rows rise). */
+export type SoloMode = 'endless' | 'blitz' | 'rising'
+export const SOLO_MODES: readonly SoloMode[] = ['endless', 'blitz', 'rising']
+
 export interface SinglePlayerSettings {
   readonly version: 1
   readonly startLevel: number
   /** F-046: Classic / Modern / Custom; Hold and the ghost piece are part of the rules (F-055). */
   readonly rules: RulesChoice
+  readonly mode: SoloMode
 }
 
 export interface HighscoreRecord {
@@ -59,6 +64,9 @@ export interface HighscoreRecord {
   readonly achievedAt: string
   /** F-046: the rules the score was played with; scores from before the rules are Classic. */
   readonly rules: RulesPreset
+  /** F-100: the mode (scores from before the modes are Endless), and in Rising the frames survived (60 a second). */
+  readonly mode: SoloMode
+  readonly frames?: number
 }
 
 export interface HighscoreResult {
@@ -74,7 +82,7 @@ export const DEFAULT_PERSONAL_SETTINGS: PersonalSettings = {
   blockColors: 'classic',
   soundSet: 'original',
 }
-export const DEFAULT_SINGLE_PLAYER_SETTINGS: SinglePlayerSettings = { version: 1, startLevel: 0, rules: DEFAULT_RULES_CHOICE }
+export const DEFAULT_SINGLE_PLAYER_SETTINGS: SinglePlayerSettings = { version: 1, startLevel: 0, rules: DEFAULT_RULES_CHOICE, mode: 'endless' }
 
 function parseObject(raw: string | null): Record<string, unknown> | null {
   if (!raw) return null
@@ -119,6 +127,7 @@ export function parseSinglePlayerSettings(raw: string | null): SinglePlayerSetti
     version: 1,
     startLevel: typeof startLevel === 'number' && Number.isInteger(startLevel) && startLevel >= 0 && startLevel <= 19 ? startLevel : 0,
     rules: parseRulesChoice(value?.rules),
+    mode: SOLO_MODES.includes(value?.mode as SoloMode) ? value!.mode as SoloMode : 'endless',
   }
 }
 
@@ -131,31 +140,48 @@ export function parseHighscores(raw: string | null): HighscoreRecord[] {
     if (typeof record.id !== 'string' || !record.id || typeof record.username !== 'string' || !record.username.trim()) return []
     if (![record.score, record.level, record.lines].every((number) => typeof number === 'number' && Number.isSafeInteger(number) && number >= 0)) return []
     if (typeof record.achievedAt !== 'string' || !Number.isFinite(Date.parse(record.achievedAt))) return []
-    return [{ id: record.id, username: record.username, score: record.score as number, level: record.level as number, lines: record.lines as number, achievedAt: new Date(record.achievedAt).toISOString(), rules: record.rules === 'modern' || record.rules === 'custom' ? record.rules : 'classic' }]
+    const mode = SOLO_MODES.includes(record.mode as SoloMode) ? record.mode as SoloMode : 'endless'
+    const frames = record.frames
+    if (mode === 'rising' && !(typeof frames === 'number' && Number.isSafeInteger(frames) && frames > 0)) return []
+    return [{ id: record.id, username: record.username, score: record.score as number, level: record.level as number, lines: record.lines as number, achievedAt: new Date(record.achievedAt).toISOString(), rules: record.rules === 'modern' || record.rules === 'custom' ? record.rules : 'classic', mode, ...(mode === 'rising' ? { frames: frames as number } : {}) }]
   })
   const unique = new Map<string, HighscoreRecord>()
-  // Games that end without points are not highscores (B-007); older saves may still contain them.
-  for (const record of valid) if (record.score > 0 && !unique.has(record.id)) unique.set(record.id, record)
-  return rankRecords([...unique.values()]).slice(0, 10)
+  // Games that end without points are not highscores (B-007); older saves may still contain them. Rising counts time.
+  for (const record of valid) if (counts(record) && !unique.has(record.id)) unique.set(record.id, record)
+  return topPerMode([...unique.values()])
 }
 
 export function serializeHighscores(records: readonly HighscoreRecord[]): string {
-  return JSON.stringify({ version: 1, records: rankRecords(records).slice(0, 10) })
+  return JSON.stringify({ version: 1, records: topPerMode(records) })
+}
+
+/** F-100: the records of one mode, best first. */
+export function modeRecords(records: readonly HighscoreRecord[], mode: SoloMode): HighscoreRecord[] {
+  return rankRecords(records.filter(record => record.mode === mode))
+}
+
+const counts = (record: HighscoreRecord) => record.mode === 'rising' ? (record.frames ?? 0) > 0 : record.score > 0
+/** Ten per mode, each mode ranked on its own. */
+function topPerMode(records: readonly HighscoreRecord[]): HighscoreRecord[] {
+  return SOLO_MODES.flatMap(mode => modeRecords(records, mode).slice(0, 10))
 }
 
 export function addHighscore(records: readonly HighscoreRecord[], next: HighscoreRecord): HighscoreResult {
   const existing = records.find((record) => record.id === next.id)
   if (existing) {
-    const ranked = rankRecords(records).slice(0, 10)
-    return { records: ranked, rank: ranked.findIndex((record) => record.id === next.id) + 1 || null, isNewRecord: false }
+    const ranked = topPerMode(records)
+    return { records: ranked, rank: modeRecords(ranked, existing.mode).findIndex((record) => record.id === next.id) + 1 || null, isNewRecord: false }
   }
-  if (next.score <= 0) return { records: rankRecords(records).slice(0, 10), rank: null, isNewRecord: false }
-  const previousBest = records.reduce((best, record) => Math.max(best, record.score), -1)
-  const ranked = rankRecords([...records, next]).slice(0, 10)
-  const rank = ranked.findIndex((record) => record.id === next.id)
-  return { records: ranked, rank: rank < 0 ? null : rank + 1, isNewRecord: next.score > previousBest && rank === 0 }
+  if (!counts(next)) return { records: topPerMode(records), rank: null, isNewRecord: false }
+  // F-100: the rank and the record are within the run's own mode; Rising by time survived.
+  const value = (record: HighscoreRecord) => record.mode === 'rising' ? record.frames ?? 0 : record.score
+  const previousBest = records.filter(record => record.mode === next.mode).reduce((best, record) => Math.max(best, value(record)), -1)
+  const all = topPerMode([...records, next])
+  const rank = modeRecords(all, next.mode).findIndex((record) => record.id === next.id)
+  return { records: all, rank: rank < 0 ? null : rank + 1, isNewRecord: value(next) > previousBest && rank === 0 }
 }
 
 function rankRecords(records: readonly HighscoreRecord[]): HighscoreRecord[] {
-  return [...records].sort((a, b) => b.score - a.score || Date.parse(a.achievedAt) - Date.parse(b.achievedAt) || a.id.localeCompare(b.id))
+  const value = (record: HighscoreRecord) => record.mode === 'rising' ? record.frames ?? 0 : record.score
+  return [...records].sort((a, b) => value(b) - value(a) || b.score - a.score || Date.parse(a.achievedAt) - Date.parse(b.achievedAt) || a.id.localeCompare(b.id))
 }

@@ -621,6 +621,34 @@ test('F-100: practice Race, Rising and Blitz: the mode tiles, the own setting of
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.practice.v1')).settings.mode), 'blitz', 'the mode is remembered')
 })
 
+test('F-100: 1 Player modes: Blitz shows the time left, Rising counts time survived, and High Scores keeps a list per mode', async () => {
+  const page = await open({ viewport: { width: 412, height: 915 }, mobile: true })
+  const mode = page.getByRole('radiogroup', { name: '1 Player mode' })
+  await mode.getByRole('radio', { name: 'Blitz', exact: true }).click()
+  await page.locator('#solo-mode-name').getByText('Blitz', { exact: true }).waitFor()
+  await page.getByRole('button', { name: '1 Player', exact: true }).click()
+  await page.getByLabel(/^Time left [12]:\d\d$/).waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Paused' }).getByRole('button', { name: 'Main Menu', exact: true }).click()
+  await mode.getByRole('radio', { name: 'Rising', exact: true }).click()
+  await page.getByRole('button', { name: '1 Player', exact: true }).click()
+  await page.getByRole('img', { name: /^Next row in \d+ s$/ }).waitFor()
+  const over = page.getByRole('dialog', { name: 'Game over' })
+  for (let i = 0; i < 80 && !(await over.count()); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(100) }
+  await over.locator('.final-score').getByText('Time survived', { exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bricks.single-player.v1')).mode), 'rising', 'the mode is remembered')
+  await page.waitForTimeout(800)
+  await over.getByRole('button', { name: 'Main Menu', exact: true }).click()
+  await page.getByRole('button', { name: 'High Scores', exact: true }).click()
+  await page.getByRole('radiogroup', { name: '1 Player mode' }).getByRole('radio', { name: 'Rising', exact: true }).click()
+  await page.getByRole('table', { name: '1 Player Rising highscores' }).locator('tr').first().waitFor()
+  assert.match(await page.getByRole('table', { name: '1 Player Rising highscores' }).locator('.value').first().textContent(), /^\d+:\d\d$/)
+  await page.getByRole('radiogroup', { name: '1 Player mode' }).getByRole('radio', { name: 'Blitz', exact: true }).click()
+  await page.getByRole('button', { name: 'Play Blitz', exact: true }).waitFor()
+  await page.getByRole('tab', { name: '2 Players' }).click()
+  assert.equal(await page.getByRole('radiogroup', { name: '2 Players mode' }).getByRole('radio').count(), 5)
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)
@@ -913,7 +941,8 @@ test('F-068: no touch screen: no touch controls in a narrow window, no touch-onl
 // F-066: the arrow keys move the yellow highlight; Enter and Space choose; Resume is last in the pause dialog.
 test('F-066: arrow keys, Enter and Space on the start screen, the pause dialog and Game Over', async () => {
   const page = await open()
-  const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.textContent.trim()))
+  // F-100: the 1 Player button also shows its mode, so its name (aria-label) is what counts here.
+  const selected = () => page.evaluate(() => [...document.querySelectorAll('[data-selected]')].map(e => e.getAttribute('aria-label') ?? e.textContent.trim()))
   await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
   assert.deepEqual(await selected(), ['1 Player'])
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')

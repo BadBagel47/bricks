@@ -388,7 +388,7 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 .settings-card>:first-child{margin-top:0}
 
 /* High Scores tabs (F-012) */
-.score-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel)}
+.score-tabs{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel)}
 .score-tabs button{min-height:44px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted);font:600 15px var(--display);cursor:pointer}
 .score-tabs button.active{background:var(--accent);color:#10131F}
 .score-tabs button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
@@ -928,3 +928,18 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 .loading-tiles .brand-tile{--tile:26px;animation:loading-bounce .9s ease-in-out infinite}
 .loading-tiles .brand-tile:nth-child(2){animation-delay:.15s}.loading-tiles .brand-tile:nth-child(3){animation-delay:.3s}
 @keyframes loading-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+/* F-100: a thin progress bar (Race's lines in 2 Players, Rising's next row), the orange running number of
+   Blitz and Rising in 1 Player, the 1 Player mode row on the start screen and the mode row in High Scores. */
+.race-bar{display:block;height:5px;margin-top:4px;border-radius:3px;background:var(--panel-3);overflow:hidden}
+.race-bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .2s}
+.race-bar.other i{background:#5B9CF6}
+@keyframes time-ending{50%{opacity:.55}}
+.game-stats .solo-hot strong{color:var(--accent)}
+.game-stats strong.ending{animation:time-ending 1s ease-in-out infinite}
+.menu-actions>.segmented{margin:-2px 0 4px}
+.score-list-page #score-panel>.segmented{margin-bottom:10px}
+/* F-100: with the mode row, ten rows still fit a phone (B-059): a little tighter on this page only. */
+.score-list-page .score-tabs{margin-bottom:10px}
+.score-list-page .score-cards tbody{gap:6px}
+.score-list-page .score-cards tr{padding-block:7px}
+.mode-card.single-player .mode-copy small{color:var(--accent-ink);opacity:.8;font-weight:600}

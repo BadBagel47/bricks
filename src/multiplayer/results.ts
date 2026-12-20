@@ -73,15 +73,17 @@ export async function recordResult(result: MatchResult, storage: ResultStorage =
   } else save()
 }
 
-export function duelHighscores(matches: readonly MatchResult[]) {
-  return matches.filter(m => m.mode === 'score-duel').flatMap(m => m.players.map(p => ({ ...p, id: `${m.id}:${p.uid}`, playedAt: m.playedAt })))
+/** Points tables (Score Duel, and since F-100 Blitz): each player's result per match, highest first. */
+export function duelHighscores(matches: readonly MatchResult[], mode: NetMode = 'score-duel') {
+  return matches.filter(m => m.mode === mode).flatMap(m => m.players.map(p => ({ ...p, id: `${m.id}:${p.uid}`, playedAt: m.playedAt })))
     .sort((a, b) => b.score - a.score || Date.parse(a.playedAt) - Date.parse(b.playedAt) || a.id.localeCompare(b.id)).slice(0, 10)
 }
-export function battleHighscores(matches: readonly MatchResult[]) {
+/** Wins tables (Battle, and since F-100 Race and Rising): players by wins, then win rate and points. */
+export function battleHighscores(matches: readonly MatchResult[], mode: NetMode = 'battle') {
   const players = new Map<string, { uid: string; name: string; date: string; wins: number; played: number; draws: number; score: number; lines: number; sent: number }>()
-  for (const match of matches.filter(m => m.mode === 'battle')) for (const p of match.players) {
+  for (const match of matches.filter(m => m.mode === mode)) for (const p of match.players) {
     const entry = players.get(p.uid) ?? { uid: p.uid, name: p.name, date: '', wins: 0, played: 0, draws: 0, score: 0, lines: 0, sent: 0 }
-    entry.wins += Number(p.outcome === 'win'); entry.draws += Number(p.outcome === 'draw'); entry.played++; entry.score += p.score; entry.lines += p.lines; entry.sent += p.battle!.sent
+    entry.wins += Number(p.outcome === 'win'); entry.draws += Number(p.outcome === 'draw'); entry.played++; entry.score += p.score; entry.lines += p.lines; entry.sent += p.battle?.sent ?? 0
     if (!entry.date || Date.parse(match.playedAt) >= Date.parse(entry.date)) { entry.name = p.name; entry.date = match.playedAt }
     players.set(p.uid, entry)
   }

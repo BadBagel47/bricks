@@ -26,6 +26,6 @@ since B-065 ends at the first top-out.
 
 ## Consequences
 
-- Saved results accept the new modes (Race stores its target); their High Scores come with run B.
+- Saved results accept the new modes (Race stores its target); since run B every mode has its High Scores, and 1 Player plays Blitz and Rising on the same clock (its play time).
 - The external-screen feed (format v1) knows only Battle and Score Duel, so Race and Rising are sent as
   Battle and Blitz as Score Duel until the format names them.

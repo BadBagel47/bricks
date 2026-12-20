@@ -34,14 +34,16 @@ export function MultiplayerHighscores({ mode, onPlay, limit = 10, heading = true
     return () => { window.removeEventListener(RESULTS_CHANGED, refresh); window.removeEventListener('storage', storage) }
   }, [])
   const owner = ownUid ?? archiveOwner(matches, rememberedOwner())
-  const duel = duelHighscores(matches).slice(0, limit), battle = battleHighscores(matches).slice(0, limit)
-  const label = mode === 'battle' ? 'Battle highscores' : 'Score Duel highscores'
+  // F-100: points modes list results by score; the others rank players by wins.
+  const points = mode === 'score-duel' || mode === 'blitz'
+  const duel = duelHighscores(matches, mode).slice(0, limit), battle = battleHighscores(matches, mode).slice(0, limit)
+  const label = `${MODE_LABEL[mode]} highscores`
   return <section aria-label={label}>
-    {heading && !onPlay && <h2 className="result-section-title">{mode === 'battle' ? 'Battle' : 'Score Duel'} top {limit}</h2>}
-    {error ? <p role="alert">{error}</p> : (mode === 'battle' ? battle : duel).length === 0 ? <EmptyScores>{onPlay && <button className="button button-primary" onClick={onPlay}>Play 2 Players</button>}</EmptyScores>
-      : mode === 'score-duel'
+    {heading && !onPlay && <h2 className="result-section-title">{MODE_LABEL[mode]} top {limit}</h2>}
+    {error ? <p role="alert">{error}</p> : (points ? duel : battle).length === 0 ? <EmptyScores>{onPlay && <button className="button button-primary" onClick={onPlay}>Play 2 Players</button>}</EmptyScores>
+      : points
         ? <table className="score-cards" aria-label={label}><thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Result</th><th>Score</th></tr></thead><tbody>{duel.map((p, i) => <tr key={p.id} className={p.id === `${currentMatch}:${owner}` ? 'own' : undefined}><td className="rank">{i + 1}</td><td className="name">{p.name}<YouMark own={p.uid === owner} /></td><td className="meta">{OUTCOME_LABEL[p.outcome]} · Level {String(p.level).padStart(2, '0')} · {p.lines} lines</td><td className="value">{p.score.toLocaleString()}</td></tr>)}</tbody></table>
-        : <><table className="score-cards" aria-label={label}><thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Record</th><th>Wins</th></tr></thead><tbody>{battle.map((p, i) => <tr key={p.uid} className={p.uid === owner ? 'own' : undefined}><td className="rank">{i + 1}</td><td className="name">{p.name}<YouMark own={p.uid === owner} /></td><td className="meta">{p.played} played · {Math.round(p.wins / p.played * 100)}% · {p.score.toLocaleString()} pts · {p.sent} rows sent</td><td className="value">{p.wins} {p.wins === 1 ? 'win' : 'wins'}</td></tr>)}</tbody></table>{onPlay && <p className="ranking-note">Ranked by wins, then win rate and points.</p>}</>}
+        : <><table className="score-cards" aria-label={label}><thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>Record</th><th>Wins</th></tr></thead><tbody>{battle.map((p, i) => <tr key={p.uid} className={p.uid === owner ? 'own' : undefined}><td className="rank">{i + 1}</td><td className="name">{p.name}<YouMark own={p.uid === owner} /></td><td className="meta">{p.played} played · {Math.round(p.wins / p.played * 100)}% · {p.score.toLocaleString()} pts{mode === 'battle' ? ` · ${p.sent} rows sent` : ''}</td><td className="value">{p.wins} {p.wins === 1 ? 'win' : 'wins'}</td></tr>)}</tbody></table>{onPlay && <p className="ranking-note">Ranked by wins, then win rate and points.</p>}</>}
   </section>
 }
 
@@ -114,8 +116,7 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     {actionError && <p role="alert">{actionError}</p>}
     {/* B-055: the buttons follow the match itself; the top 3 comes after them, so no fixed bar covers a row. */}
     <div className="result-actions"><button className="button button-primary" data-choice data-choice-default disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" data-choice disabled={busy} onClick={onMenu}>Main Menu</button></div>
-    {/* F-100: the new modes get their high scores with run B; until then only Battle and Score Duel have a top 3. */}
-    {!practice && (battle || result.mode === 'score-duel') && <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />}
+    {!practice && <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />}
     {connection && <p className="connection-line">{connection}</p>}
   </main>, document.body)
 }
