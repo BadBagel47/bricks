@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-097 | Feature | Board contrast at low screen brightness (owner, 2026-12-20: "lite dålig kontrast i bakgrunden när jag har låg skärmstyrka"): today the board's edge (1 px #262C47) and the empty cells (#161B2F on #0A0D18) almost vanish against the page (#0E1120) when the screen is dim. Options compared at normal and simulated low brightness (local image `previews/board-contrast.png`, not in the repository): A a clearer 2 px frame (#4A5380) and slightly lighter empty cells (#1C2340) (rec.); B a lighter board surface; C grid lines instead of cells. Applies to every board (1 Player, 2 Players, layout editor, viewer). Q2: also give the Score, Level, Lines, Next and Hold boxes a slightly clearer edge (rec. yes) | Medium | Proposed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-020 | Task | Prepare Bricks for a possible open-source release (owner, 2026-12-19): choose a licence; check the vendored network-kit copy (its licence and whether it can be published, or how to fetch it instead); remove or generalise docs and config that name private infrastructure (trythis-infra, admin pages, secrets' names, hostnames); check the music and sound assets' rights; decide whether to publish the history or start a fresh repository | Low | Idea | Strong |
@@ -194,6 +195,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-20)
 
+- A: F-097, clearer board frame and slightly lighter empty cells (option A); Q1 option A, B or C (rec. A); Q2 clearer edges on the boxes beside the board too (rec. yes).
 
 Not proposed: F-006 (music studio chat); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 

@@ -11,7 +11,7 @@
 
 ## T-019 — 2026-12-20
 
-Owner: "Kör uppdateringen av Cloudflare-verktyget". `npm install -D wrangler@latest` (4.158 → 4.176) also took the fixed `ws` and `semver`; `npm audit`: 0. `wrangler deploy --dry-run -c wrangler.rooms.jsonc` works. Checked: unit 171, lint, build, network 4 (local room server through the new wrangler), browser 43. The room Worker deploy (only triggered by room-server paths) was run once by hand from main.
+Owner: "Kör uppdateringen av Cloudflare-verktyget". `npm install -D wrangler@latest` (4.158 → 4.176) also took the fixed `ws` and `semver`; `npm audit`: 0. `wrangler deploy --dry-run -c wrangler.rooms.jsonc` works. Checked: unit 171, lint, build, network 4 (local room server through the new wrangler), browser 43. The room Worker deploy (only triggered by room-server paths) was run once by hand from main and succeeded. Infra informed (owner's request) that other repos with wrangler 4.170 or older have the same advisories.
 
 ## B-064 — 2026-12-19
 
