@@ -14,7 +14,7 @@ export function PlayerTile({ name, index, className = '' }: { name: string; inde
 }
 
 export type CardState = 'ready' | 'not-ready' | 'offline'
-export function PlayerCard({ name, role, state, me, index }: { name: string; role: 'Host' | 'Guest'; state: CardState; me: boolean; index: number }) {
+export function PlayerCard({ name, role, state, me, index }: { name: string; role: string; state: CardState; me: boolean; index: number }) {
   return <div className={`lobby-card${me ? ' me' : ''}`}>
     <PlayerTile name={name} index={index} />
     <strong className="lobby-name">{name}{me && <span className="visually-hidden"> (you)</span>}</strong>

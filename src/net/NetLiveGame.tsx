@@ -257,8 +257,9 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       if (current.current.status === 'gameOver' && event.target instanceof HTMLButtonElement && (event.code === 'Space' || event.code === 'Enter')) return
       const action = event.code === 'Escape' ? 'pause' : actionForCode(bindings, event.code)
       if (!action) return
-      if (controlsBlocked.current && action !== 'pause') return
+      // F-098: game keys do nothing else while blocked either (Space must not press a button under the match).
       event.preventDefault()
+      if (controlsBlocked.current && action !== 'pause') return
       if (event.repeat) return
       if (action === 'pause') { held.current.clear(); setConfirm(value => !value); return }
       audio.unlock()

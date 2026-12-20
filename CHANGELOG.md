@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-20, F-098)
+- Practice vs Computer in 2 Players: Battle or Score Duel against an Easy, Normal or Hard computer, also offline. Practice results are shown but not saved.
+
 ### Changed (2026-12-20, F-097)
 - The board has a clearer frame and slightly lighter empty cells, and the boxes beside it a clearer edge, so they stay visible on a dim screen.
 

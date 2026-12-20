@@ -23,6 +23,24 @@ import { readNetCheckpoint } from './checkpoint.ts'
 import type { NetCheckpoint } from './checkpoint.ts'
 import type { NetRound } from './NetLiveGame.tsx'
 import { crossFade } from '../ui/motion.ts'
+import { useOnline } from '../offline/online.ts'
+import { BOT_ID, BotRoom, PLAYER_ID } from './bot-room.ts'
+import type { BotLevel } from '../engine/bot.ts'
+import { DEFAULT_NET_SETTINGS } from './protocol.ts'
+
+/** F-098: the last practice choices on this device. */
+const PRACTICE_KEY = 'bricks.practice.v1'
+const BOT_LEVELS: readonly { value: BotLevel; label: string }[] = [{ value: 'easy', label: 'Easy' }, { value: 'normal', label: 'Normal' }, { value: 'hard', label: 'Hard' }]
+interface PracticeSetup { readonly level: BotLevel; readonly settings: NetSettings }
+function readPractice(): PracticeSetup {
+  try {
+    const value = JSON.parse(localStorage.getItem(PRACTICE_KEY) ?? 'null') as PracticeSetup | null
+    const settings = parseRoomData({ v: 1, settings: value?.settings, approved: 0 }).settings
+    return { level: BOT_LEVELS.some(level => level.value === value?.level) ? value!.level : 'normal', settings }
+  } catch { return { level: 'normal', settings: DEFAULT_NET_SETTINGS } }
+}
+/** Practice starts after the same three-second countdown as a match. */
+const PRACTICE_COUNTDOWN_MS = 3000
 
 export const LAST_ROOM_KEY = 'bricks.net-last-room.v1'
 const ROUND_KEY = 'bricks.net-round.v1'
@@ -59,6 +77,11 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [inLobby, setInLobby] = useState(true)
+  // F-098: practice against the computer: the setup screen, then a match with a local stand-in room.
+  const online = useOnline()
+  const [practiceSetup, setPracticeSetup] = useState<PracticeSetup | null>(null)
+  const [practice, setPractice] = useState<{ room: BotRoom; round: NetRound; level: BotLevel } | null>(null)
+  const practiceRound = useRef(0)
   const alive = useRef(true)
   const heading = useRef<HTMLHeadingElement>(null)
   const roomRef = useRef<KitRoom | null>(null)
@@ -67,21 +90,25 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   const lobbyRef = useRef<{ round: number; revision: number; ready: boolean } | null>(null)
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; roomRef.current?.disconnect() } }, [])
+  const practiceRef = useRef(practice)
+  practiceRef.current = practice
+  useEffect(() => () => practiceRef.current?.room.stop(), [])
   // F-088: the room heading can sit below the fold, so focusing it must not scroll the page.
   useLayoutEffect(() => { heading.current?.focus({ preventScroll: true }) }, [room?.code])
   // The admin page's notices for 2 Players (network-kit F-066).
   useEffect(() => {
+    if (!online) return
     const watcher = watchNotices(ROOMS_SERVER, { mode: 'duo' })
     return () => { if (typeof watcher === 'function') watcher(); else watcher?.stop?.() }
-  }, [])
+  }, [online])
   // Rejoin last room (replaces Reopen Previous Room): only while network-kit still keeps it.
   useEffect(() => {
     const saved = store.get(LAST_ROOM_KEY)
-    if (!saved || room) return
+    if (!saved || room || !online) return
     let current = true
     void NetworkRoom.info(ROOMS_SERVER, saved).then(info => { if (current && info && !info.closed) setLastRoom(saved) }).catch(() => {})
     return () => { current = false }
-  }, [room])
+  }, [room, online])
 
   const connect = useCallback(async (open: () => Promise<KitRoom>) => {
     setBusy(true); setError(''); setNotice(''); setCopyFallback(null)
@@ -194,6 +221,38 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
     void recordResult(result).catch(() => { if (alive.current) setSaveError('Results could not be saved on this device.') }).finally(() => { if (alive.current) setSaving(false) })
   }, [])
   const options = { preferences, audio, onPlaying: setPlaying, completedId: completed?.result.id ?? null, lastCompletedId: null, onCompleted }
+  // F-098 Q3: a practice result is shown, not saved.
+  const onPracticeCompleted = useCallback((result: MatchResult, uid: string) => { crossFade(() => setCompleted({ result, uid })); setSaving(false); setSaveError('') }, [])
+  const practiceOptions = { ...options, onCompleted: onPracticeCompleted }
+
+  function changePractice(next: Partial<PracticeSetup>) {
+    setPracticeSetup(value => {
+      const updated = { ...(value ?? readPractice()), ...next }
+      try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(updated)) } catch { /* Only a convenience. */ }
+      return updated
+    })
+  }
+  function startPractice() {
+    const setup = practiceSetup ?? readPractice()
+    practice?.room.stop()
+    // The button that started it keeps focus under the match; a Space for the first piece must not press it again.
+    ;(document.activeElement as HTMLElement | null)?.blur?.()
+    const round = ++practiceRound.current
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0]
+    const startsAt = Date.now() + PRACTICE_COUNTDOWN_MS
+    const settings = { ...setup.settings, revision: 0, requireApproval: false }
+    const room = new BotRoom({ round, seed, startsAt, settings }, setup.level)
+    const level = BOT_LEVELS.find(entry => entry.value === setup.level)!.label
+    // A game starts instantly (as 1 Player does), so the countdown is not held up by a cross-fade.
+    crossFade(() => {
+      setCompleted(null)
+      setPractice({ room, level: setup.level, round: { code: room.code, round, seed, startsAt, settings, ownId: PLAYER_ID, otherId: BOT_ID, host: true, ownName: username, otherName: `Computer`, ownUid: `nk:${player}`, otherUid: `bot:${level.toLowerCase()}` } })
+    }, true)
+  }
+  function leavePracticeMatch() {
+    practice?.room.stop()
+    crossFade(() => { setPractice(null); setCompleted(null) })
+  }
 
   function toLobby() {
     crossFade(() => { setLive(null); setCompleted(null); setInLobby(true) })
@@ -209,6 +268,8 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   useLayoutEffect(() => {
     if (!backRef) return
     backRef.current = () => {
+      if (practice) { if (completed) leavePracticeMatch(); else return liveBack.current?.() ?? true; return true }
+      if (practiceSetup) { crossFade(() => setPracticeSetup(null)); return true }
       if (completed) { toLobby(); return true }
       if (live) return liveBack.current?.() ?? true
       if (room) { leaveRoom(); return true }
@@ -240,8 +301,8 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
   const inviteLink = room ? shareLink(`${location.origin}${location.pathname}`, room.code, room.inviteKeys?.player?.k) : ''
   const slots = 6
 
-  return <><main className="shell" inert={playing || completed !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
-    <SubpageBar title="2 Players" heading={!room} headingRef={room ? undefined : heading} disabled={busy} onBack={back} aside={room ? undefined : <>Playing as <b>{username}</b></>} />
+  return <><main className="shell" inert={playing || completed !== null || practice !== null} onPointerDownCapture={() => audio.unlock()} onKeyDownCapture={() => audio.unlock()}>
+    <SubpageBar title="2 Players" heading={!room} headingRef={room ? undefined : heading} disabled={busy} onBack={practiceSetup && !room ? () => crossFade(() => setPracticeSetup(null)) : back} aside={room ? undefined : <>Playing as <b>{username}</b></>} />
     <section className={`settings-card multiplayer-card${room ? '' : ' mp-start'}`} aria-busy={busy}>
       {room && <section className="lobby-versus" aria-label="Players">
         {host ? <PlayerCard name={host.name} role="Host" state={cardState(host.id, host.status === 'online')} me={host.id === me} index={0} /> : <WaitingCard />}
@@ -262,7 +323,28 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
       {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
       {copyFallback && <label className="invite-field">Copy text<input readOnly autoFocus value={copyFallback} onFocus={event => event.currentTarget.select()} /></label>}
       {busy && <p role="status">Connecting…</p>}
-      {room ? <>
+      {!room && practiceSetup ? <>
+        <section className="lobby-versus" aria-label="Players">
+          <PlayerCard name={username} role="You" state="ready" me index={0} />
+          <span className="lobby-vs" aria-hidden="true">VS</span>
+          <PlayerCard name="Computer" role={BOT_LEVELS.find(level => level.value === practiceSetup.level)!.label} state="ready" me={false} index={1} />
+        </section>
+        <section className="match-settings" aria-label="Practice settings">
+          <ModeCards value={practiceSetup.settings.mode} onChange={mode => changePractice({ settings: { ...practiceSetup.settings, mode } })} />
+          <span className="setting-label">Computer</span>
+          <Segmented label="Computer" value={practiceSetup.level} options={BOT_LEVELS} onChange={level => changePractice({ level })} />
+          <span className="setting-label">Rules</span><div className="setting-group">
+            <Segmented label="Rules" value={practiceSetup.settings.rules} options={[{ value: 'modern', label: 'Modern' }, { value: 'classic', label: 'Classic' }]} onChange={rules => changePractice({ settings: { ...practiceSetup.settings, rules } })} />
+            <Stepper label="Starting level" value={practiceSetup.settings.startLevel} min={0} max={19} lowerLabel="Lower starting level" raiseLabel="Raise starting level" onChange={startLevel => changePractice({ settings: { ...practiceSetup.settings, startLevel } })} />
+          </div>
+        </section>
+        <div className="lobby-actions">
+          <button className="button button-primary lobby-big" onClick={startPractice}>Start Practice</button>
+        </div>
+        <div className="room-actions">
+          <button className="back-button" onClick={() => crossFade(() => setPracticeSetup(null))}>Leave Practice</button>
+        </div>
+      </> : room ? <>
         {other && otherUid && <Rivalry ownUid={`nk:${player}`} otherUid={otherUid} ownName={username} otherName={other.name} />}
         {/* F-088: three blocks: the players (above), the match settings, then the actions. */}
         <section className="match-settings" aria-label="Match settings">
@@ -303,8 +385,9 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
       </> : <>
         {/* F-088: no card around a single button; the host button stands on its own. */}
         <section className="mp-host-plain" aria-label="Host a game">
-          <button className="button button-primary" disabled={busy} onClick={() => void connect(() => createRoom(username))}>Host Game</button>
-          {lastRoom && <button className="secondary-card" disabled={busy} onClick={() => void connect(() => joinRoom(username, lastRoom))}>Rejoin Last Room</button>}
+          <button className="button button-primary" disabled={busy || !online} onClick={() => void connect(() => createRoom(username))}>Host Game</button>
+          {lastRoom && <button className="secondary-card" disabled={busy || !online} onClick={() => void connect(() => joinRoom(username, lastRoom))}>Rejoin Last Room</button>}
+          {!online && <p className="field-hint" role="status">Hosting and joining need a connection.</p>}
         </section>
         <form className="mp-choice mp-join" aria-labelledby="join-heading" onSubmit={event => { event.preventDefault(); void connect(() => joinRoom(username, code)) }}>
           <div className="mp-choice-head"><span className="brand-tile" aria-hidden="true"><HashIcon /></span><h2 id="join-heading">Join a game</h2></div>
@@ -313,13 +396,17 @@ export default function NetMultiplayer({ username, onBack, onWatch, preferences,
             <input autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" id="join-room-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
             {Array.from({ length: slots }, (_, index) => <span aria-hidden="true" key={index} className={index < code.length ? 'brand-tile filled' : index === code.length ? 'code-slot next' : 'code-slot'}>{code[index] ?? ''}</span>)}
           </div>
-          <button className={code.length === 6 ? 'button button-primary' : 'secondary-card join-idle'} disabled={busy || code.length !== 6} type="submit">Join Game</button>
-          {onWatch && <button type="button" className="secondary-card join-watch" disabled={busy || code.length !== 6} onClick={() => { roomRef.current?.leave(); onWatch(code) }}>Watch Game</button>}
+          <button className={code.length === 6 ? 'button button-primary' : 'secondary-card join-idle'} disabled={busy || !online || code.length !== 6} type="submit">Join Game</button>
+          {onWatch && <button type="button" className="secondary-card join-watch" disabled={busy || !online || code.length !== 6} onClick={() => { roomRef.current?.leave(); onWatch(code) }}>Watch Game</button>}
         </form>
+        {/* F-098 Q1: practice against the computer; it runs on this device, also offline. */}
+        <button className="secondary-card mp-practice" disabled={busy} onClick={() => crossFade(() => setPracticeSetup(readPractice()))}>Practice vs Computer</button>
       </>}
     </section>
   </main>
     {room && live && <NetLiveGame key={`${live.code}:${live.round}`} backRef={liveBack} watchers={watchers} room={room} round={live} options={options} paused={Boolean(state?.paused)} onExit={toLobby} onConnection={setConnection} restored={restored} otherUid={hellos[live.otherId] ? `nk:${hellos[live.otherId]}` : undefined} />}
-    {completed && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError="" busy={false} connection={connection ? summaryLine(connection) : undefined} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={toLobby} onMenu={back} />}
+    {practice && <NetLiveGame key={`practice:${practice.round.round}`} backRef={liveBack} room={practice.room} round={practice.round} options={practiceOptions} paused={false} onExit={leavePracticeMatch} onConnection={() => {}} />}
+    {completed && practice && <MatchResults result={completed.result} uid={completed.uid} saving={false} saveError="" actionError="" busy={false} practice={BOT_LEVELS.find(entry => entry.value === practice.level)!.label} onRetrySave={() => {}} onLobby={startPractice} onMenu={() => { practice.room.stop(); setPractice(null); back() }} />}
+    {completed && !practice && <MatchResults result={completed.result} uid={completed.uid} saving={saving} saveError={saveError} actionError="" busy={false} connection={connection ? summaryLine(connection) : undefined} onRetrySave={() => onCompleted(completed.result, completed.uid)} onLobby={toLobby} onMenu={back} />}
   </>
 }

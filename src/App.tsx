@@ -771,8 +771,8 @@ function App() {
       <div className="hero-copy" ref={heroCopy}><Brand hero /><h1 tabIndex={-1}>Make room for one more</h1><ScreenPairing /></div>
       <div className="menu-actions" aria-label="Main menu">
         <button className="mode-card single-player" data-choice="1" data-choice-default onClick={beginGame}><span className="mode-copy"><strong>1 Player</strong></span></button>
-        {/* F-075: offline the button is dimmed and inactive (owner Q2); 1 Player works offline. */}
-        <button className="mode-card" data-choice="2" disabled={!online} onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong>{!online && <small>Needs a connection</small>}</span></button>
+        {/* F-075: offline 2 Players cannot host or join; since F-098 (Q1) it opens for practice against the computer. */}
+        <button className="mode-card" data-choice="2" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong>{!online && <small>Practice only offline</small>}</span></button>
         <button className="secondary-card menu-secondary" data-choice="3" onClick={() => setView('highScores')}>High Scores</button>
         {notice && <p className="notice menu-notice" role="status">{notice}</p>}
       </div>

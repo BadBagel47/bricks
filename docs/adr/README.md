@@ -19,3 +19,4 @@ for each new decision; never rewrite an accepted record — supersede it instead
 | [0011](0011-retire-firebase-and-the-admin-worker.md) | Retire Firebase 2 Players and Bricks' own admin Worker | Accepted |
 | [0012](0012-viewers-in-2-players-rooms.md) | Viewers in 2 Players rooms | Accepted |
 | [0013](0013-external-screen-feed.md) | An external-screen feed, with the device-specific part outside Bricks | Accepted |
+| [0014](0014-practice-against-the-computer.md) | Practice against the computer runs on the device, behind the room interface | Accepted |

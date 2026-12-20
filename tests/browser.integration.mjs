@@ -376,7 +376,7 @@ test('real touch events: held D-pad, pause releases repeats, and swipe movement'
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-fits')), true, 'the start screen does not scroll when it fits')
 })
 
-test('F-075: after one online visit 1 Player opens and plays offline; 2 Players is dimmed until the connection is back', async () => {
+test('F-075, F-098: after one online visit 1 Player opens and plays offline; 2 Players offers only practice until the connection is back', async () => {
   const page = await open({ viewport: { width: 390, height: 844 } })
   // The worker stores the whole game during the first visit.
   const stored = await page.evaluate(async () => {
@@ -394,8 +394,21 @@ test('F-075: after one online visit 1 Player opens and plays offline; 2 Players 
   await page.reload()
   await page.getByRole('button', { name: '1 Player', exact: true }).waitFor()
   const duo = page.getByRole('button', { name: /^2 Players/ })
-  assert.equal(await duo.isDisabled(), true, '2 Players is inactive offline')
-  assert.match(await duo.textContent(), /Needs a connection/)
+  // F-098 Q1: offline 2 Players opens for practice against the computer; hosting and joining wait for a connection.
+  assert.equal(await duo.isDisabled(), false)
+  assert.match(await duo.textContent(), /Practice only offline/)
+  await duo.click()
+  assert.equal(await page.getByRole('button', { name: 'Host Game', exact: true }).isDisabled(), true)
+  await page.getByText('Hosting and joining need a connection.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
+  await page.locator('.opponent-board').waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Leave match?' }).getByRole('button', { name: 'Return to Lobby', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Leave Practice', exact: true }).click()
+  await page.getByRole('button', { name: 'Back to menu', exact: true }).click()
+  await page.getByRole('button', { name: '1 Player', exact: true }).waitFor()
   await start(page)
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('Escape')
@@ -526,6 +539,31 @@ test('B-064: a short drop in window height (Android bars during a back swipe) mo
   assert.equal((await measure()).board, before.board, 'held at first')
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--app-dip') === '', null, { timeout: 7000 })
   assert.ok((await measure()).board < before.board, 'then the board fits the shorter window')
+})
+
+test('F-098: practice against the computer: Battle against the hard bot, the result is shown but not saved, Rematch starts again', async () => {
+  const page = await open({ viewport: { width: 1280, height: 800 } })
+  // The 2 Players screen asks the room server for notices; practice itself needs no server.
+  await page.context().route(/\/rooms\/status/, route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
+  await page.getByRole('radio', { name: 'Hard', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
+  await page.locator('.opponent-board').waitFor()
+  await page.locator('.start-countdown').waitFor({ state: 'detached', timeout: 6000 })
+  const opponentCells = () => page.locator('.opponent-board .board-cell.filled').count()
+  await page.waitForFunction(() => document.querySelectorAll('.opponent-board .board-cell.filled').length > 4, null, { timeout: 8000 })
+  assert.ok(await opponentCells() > 4, 'the computer plays')
+  // Drop pieces until the own board is full (later presses would choose Rematch on the result screen).
+  const lost = page.getByRole('heading', { name: 'You lose', exact: true })
+  for (let i = 0; i < 60 && !(await lost.count()); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(120) }
+  await page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 10000 })
+  await page.getByText('Practice', { exact: false }).first().waitFor()
+  assert.equal(await page.getByRole('region', { name: 'Head to head' }).count(), 0)
+  assert.equal(await page.evaluate(() => (localStorage.getItem('bricks.multiplayer-results.v1') ?? '').includes('bot:')), false, 'not saved')
+  await page.getByRole('button', { name: 'Rematch', exact: true }).click()
+  await page.locator('.opponent-board').waitFor()
+  await page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ state: 'detached' })
 })
 
 test('a new game clears keys held during the previous Game Over', async () => {

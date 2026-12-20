@@ -44,7 +44,7 @@ export function MultiplayerHighscores({ mode, onPlay, limit = 10, heading = true
   </section>
 }
 
-export function MatchResults({ result, uid, saving, saveError, actionError, busy, onRetrySave, onLobby, onMenu, connection }: { result: MatchResult; uid: string; saving: boolean; saveError: string; actionError: string; busy: boolean; onRetrySave: () => void; onLobby: () => void; onMenu: () => void; connection?: string }) {
+export function MatchResults({ result, uid, saving, saveError, actionError, busy, onRetrySave, onLobby, onMenu, connection, practice }: { result: MatchResult; uid: string; saving: boolean; saveError: string; actionError: string; busy: boolean; onRetrySave: () => void; onLobby: () => void; onMenu: () => void; connection?: string; /** F-098: a practice match against the computer, e.g. "Normal"; not saved, no head to head or top 3. */ practice?: string }) {
   const screen = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [archive, setArchive] = useState<MatchResult[]>([])
@@ -79,7 +79,7 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
     : own.outcome === 'draw' ? 'Equal scores' : `${own.outcome === 'win' ? 'Ahead' : 'Behind'} by ${difference.toLocaleString()} points`
   const record = headToHead(archive.some(m => m.id === result.id) ? archive : [...archive, result], result.mode, own.uid, other.uid)
   return createPortal(<main ref={screen} className={`match-results choices outcome-${own.outcome}`} aria-label="Match results">
-    <div className="result-bar"><span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span><span className="match-chip match-room">Room <b>{result.roomCode}</b></span></div>
+    <div className="result-bar"><span className="match-chip">{battle ? 'Battle' : 'Score Duel'}</span>{practice ? <span className="match-chip match-room">Practice <b>{practice}</b></span> : <span className="match-chip match-room">Room <b>{result.roomCode}</b></span>}</div>
     <header className="result-head">
       <h1 ref={heading} tabIndex={-1}>{own.outcome === 'win' ? 'You win' : own.outcome === 'loss' ? 'You lose' : 'Draw'}</h1>
       <p>{subtitle}</p>
@@ -93,16 +93,16 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
         <td className="meta">{battle && p.battle ? <>Rows sent <b>{p.battle.sent}</b> · Cancelled <b>{p.battle.cancelled}</b></> : <>Level <b>{String(p.level).padStart(2, '0')}</b> · Lines <b>{p.lines}</b></>}</td>
         <td className={`outcome ${p.outcome}`}>{p.outcome === 'win' ? 'Winner' : OUTCOME_LABEL[p.outcome]}</td>
       </tr>)}</tbody></table>
-    <section className="result-card-box" aria-label="Head to head">
+    {!practice && <section className="result-card-box" aria-label="Head to head">
       <div className="row"><strong>Head to head</strong><b className="record">{record.wins}–{record.losses}{record.draws ? `–${record.draws}` : ''}</b></div>
       <div className="row"><span className="pills">{record.recent.map((outcome, i) => <span key={i} className={`pill ${outcome}`} aria-label={OUTCOME_LABEL[outcome]}>{outcome === 'win' ? 'W' : outcome === 'loss' ? 'L' : 'D'}</span>)}</span><span className="muted">Last {record.recent.length} {record.recent.length === 1 ? 'match' : 'matches'}</span></div>
-    </section>
+    </section>}
     {saving && <p role="status">Saving results…</p>}
     {saveError && <div role="alert" className="result-alert"><p>{saveError}</p><button className="secondary-card" onClick={onRetrySave}>Retry Saving</button></div>}
     {actionError && <p role="alert">{actionError}</p>}
     {/* B-055: the buttons follow the match itself; the top 3 comes after them, so no fixed bar covers a row. */}
     <div className="result-actions"><button className="button button-primary" data-choice data-choice-default disabled={busy} onClick={onLobby}>Rematch</button><button className="secondary-card" data-choice disabled={busy} onClick={onMenu}>Main Menu</button></div>
-    <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />
+    {!practice && <MultiplayerHighscores mode={result.mode} limit={3} ownUid={uid} currentMatch={result.id} />}
     {connection && <p className="connection-line">{connection}</p>}
   </main>, document.body)
 }

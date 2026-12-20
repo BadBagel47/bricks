@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-098 — 2026-12-20
+
+Owner: "Alla rek" (Q1 Practice on the 2 Players start screen, offline too; Q2 Easy/Normal/Hard; Q3 results shown, not saved). ADR 0014. `src/engine/bot.ts` ranks placements with the engine's own `dispatch` (all rotations, columns and Hold) and a classic board score; `src/net/bot-room.ts` stands in for the network-kit room (same messages, checked by `parseMessage`); room types moved to `src/net/kit-types.ts`. The match screen now prevents the default of game keys while blocked (a Space during the countdown pressed the start button underneath). Offline the 2 Players screen skips the notice and last-room requests. Checked: unit 175 (four new: the hard bot clears over 150 lines in 400 Modern pieces and over 100 in 300 Classic pieces without losing; ranking; Battle and Score Duel stand-in room), lint, build, browser 44 (new practice test; the offline test now opens practice), network 4; phone screenshots of the start and practice screens. Owner question about Battle not ending recorded as B-065.
+
 ## F-097 — 2026-12-20
 
 Owner: low contrast on a dim screen. Compared today, A (2 px frame, lighter empty cells), B (lighter board) and C (grid lines) at normal and simulated low brightness (local `previews/board-contrast.png`). Owner: "Kör a rek" (A, Q2 yes). New tokens `--frame` #4A5380 and `--edge` #343C62; empty cells #161B2F → #1C2340. Checked: unit 171, lint, build, browser 43, network 4; screenshot of 1 Player on a 412×855 phone.
