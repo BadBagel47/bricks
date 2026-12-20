@@ -10,7 +10,7 @@
 
 .match-bar{width:100%;display:flex;align-items:center;gap:8px;min-height:44px}
 .match-leave{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--soft);cursor:pointer}
-.match-chip{height:32px;padding:0 12px;border-radius:16px;background:var(--panel);border:1px solid var(--panel-3);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
+.match-chip{height:32px;padding:0 12px;border-radius:16px;background:var(--panel);border:1px solid var(--edge);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
 .match-chip i{width:8px;height:8px;border-radius:4px;background:var(--muted)}
 .match-chip.link-ok{color:var(--soft);font-weight:500}.match-chip.link-ok i{background:var(--ok)}
 /* F-092: the connection dot also differs in shape: a filled dot when connected, a ring while waiting, a square when finished. */
@@ -20,7 +20,7 @@
 .match-room b{color:var(--text);font-weight:600;letter-spacing:.04em}
 
 .score-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
-.score-card{min-width:0;display:flex;flex-direction:column;padding:6px 12px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--panel-3)}
+.score-card{min-width:0;display:flex;flex-direction:column;padding:6px 12px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--edge)}
 .score-card+.score-diff+.score-card{align-items:flex-end}
 .score-card.own{border-color:var(--accent)}
 .score-card span{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -47,15 +47,15 @@
 .board-status{margin:0;font-size:var(--text-sm);font-weight:600;color:var(--bad)}
 
 .match-side{flex:0 0 var(--side);width:var(--side);align-self:stretch;display:flex;flex-direction:column;gap:8px}
-.side-stats{margin:auto 0 0;display:grid;gap:6px;font-size:12px;padding:8px 10px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--panel-3)}
+.side-stats{margin:auto 0 0;display:grid;gap:6px;font-size:12px;padding:8px 10px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--edge)}
 .side-stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .side-stats dt{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:12px}
 .side-stats dd{margin:0;font:700 14px var(--display);font-variant-numeric:tabular-nums}
 .opponent-board h2{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.opponent-board .playfield{width:100%;padding:3px;gap:1px;border-radius:8px;--ring:1px;box-shadow:none}
+.opponent-board .playfield{width:100%;padding:3px;gap:1px;border-radius:8px;border-width:1px;--ring:1px;box-shadow:none}
 .live-previews{display:flex;flex-direction:column;gap:8px}
 .live-previews>div{min-width:0}
-.preview-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line-soft)}
+.preview-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--edge)}
 .live-previews .piece-preview{width:min(48px,100%)}
 .live-previews .hold-box{width:100%;padding:8px 6px;gap:6px;border-radius:var(--r-md)}
 .live-previews .empty-hold{width:min(40px,100%)}

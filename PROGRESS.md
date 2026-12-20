@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-097 — 2026-12-20
+
+Owner: low contrast on a dim screen. Compared today, A (2 px frame, lighter empty cells), B (lighter board) and C (grid lines) at normal and simulated low brightness (local `previews/board-contrast.png`). Owner: "Kör a rek" (A, Q2 yes). New tokens `--frame` #4A5380 and `--edge` #343C62; empty cells #161B2F → #1C2340. Checked: unit 171, lint, build, browser 43, network 4; screenshot of 1 Player on a 412×855 phone.
+
 ## T-019 — 2026-12-20
 
 Owner: "Kör uppdateringen av Cloudflare-verktyget". `npm install -D wrangler@latest` (4.158 → 4.176) also took the fixed `ws` and `semver`; `npm audit`: 0. `wrangler deploy --dry-run -c wrangler.rooms.jsonc` works. Checked: unit 171, lint, build, network 4 (local room server through the new wrangler), browser 43. The room Worker deploy (only triggered by room-server paths) was run once by hand from main and succeeded. Infra informed (owner's request) that other repos with wrangler 4.170 or older have the same advisories.

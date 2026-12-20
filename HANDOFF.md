@@ -114,6 +114,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-20: F-097 clearer board frame, lighter empty cells and clearer box edges for dim screens.
   - 2026-12-20: T-019 wrangler 4.176; `npm audit` clean.
   - 2026-12-19: B-064 a cancelled back swipe on Android no longer shrinks the board or moves the buttons (a short drop in window height is held for up to 5 s; owner confirmed on the Pixel).
   - 2026-12-19: F-096 Android home-screen icon shows the whole tilted tile (option A).

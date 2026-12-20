@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-20, F-097)
+- The board has a clearer frame and slightly lighter empty cells, and the boxes beside it a clearer edge, so they stay visible on a dim screen.
+
 ### Security (2026-12-20, T-019)
 - The deploy and test tool for the 2 Players room server is updated; its development-only security advisories are gone.
 
