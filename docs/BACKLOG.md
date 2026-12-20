@@ -2,7 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
-| F-100 | Feature | A 2 Players mode where speed gives the edge (owner, 2026-12-20: "Finns det något spelläge ... som gör att man behöver spela snabbt för att ha överläge?"). Options: A Race, first to clear 40 lines wins, the same pieces for both, the match ends at once (rec.; also works against the computer in practice); B Blitz, a fixed time (e.g. 2 minutes), most points wins; C Rising floor, a grey row rises for both every few seconds, faster and cleaner clearing survives longer. Q1 which (rec. A), Q2 line target (rec. 40, with 20 as a shorter choice) | Medium | Proposed | Standard |
+| F-100 | Feature | A 2 Players mode where speed gives the edge (owner, 2026-12-20: "Finns det något spelläge ... som gör att man behöver spela snabbt för att ha överläge?"). Options: A Race, first to clear 40 lines wins, the same pieces for both, the match ends at once (rec.; also works against the computer in practice); B Blitz, a fixed time (e.g. 2 minutes), most points wins; C Rising floor, a grey row rises for both every few seconds, faster and cleaner clearing survives longer. Q1 which (rec. A), Q2 line target (rec. 40, with 20 as a shorter choice). Owner (same day): likes all three and asked how the interface stays clean. Proposal: the lobby's two large mode cards become five compact tiles (icon and name, three per row), the chosen mode's one-line description below them, and only that mode's own setting under it (Race: 20 or 40 lines; Blitz: 2, 3 or 5 minutes; Rising: how often a row rises); in the match one goal line in the top bar (Race: lines left for both; Blitz: time left; Rising: time to the next row). Sketches first (proposed) | Medium | Proposed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-020 | Task | Prepare Bricks for a possible open-source release (owner, 2026-12-19): choose a licence; check the vendored network-kit copy (its licence and whether it can be published, or how to fetch it instead); remove or generalise docs and config that name private infrastructure (trythis-infra, admin pages, secrets' names, hostnames); check the music and sound assets' rights; decide whether to publish the history or start a fresh repository | Low | Idea | Strong |
@@ -199,7 +199,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-20)
 
-- A: F-100, Race as a third 2 Players mode: first to clear 40 lines wins (Q1 A, Q2 40 with a 20-line choice).
+- A: F-100, sketches of the five-mode lobby and the three new modes in a match (before building).
 
 Not proposed: F-006 (music studio chat); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
