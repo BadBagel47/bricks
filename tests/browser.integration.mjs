@@ -581,6 +581,11 @@ test('F-100: practice Race, Rising and Blitz: the mode tiles, the own setting of
   const modes = page.getByRole('radiogroup', { name: 'Mode' })
   await modes.getByRole('radio').first().waitFor()
   assert.equal(await modes.getByRole('radio').count(), 5)
+  // B-066: 2 Players loads after a loading view that fits; the longer screen that replaces it must scroll.
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('page-fits')), false, 'the long setup is not locked')
+  await page.mouse.wheel(0, 400); await page.waitForTimeout(200)
+  assert.ok(await page.evaluate(() => scrollY) > 0, 'and scrolls')
+  await page.evaluate(() => scrollTo(0, 0))
   const lose = async (mode) => {
     await page.locator('.start-countdown').waitFor({ state: 'detached', timeout: 6000 })
     await page.locator('.match-bar .match-chip').getByText(mode, { exact: true }).waitFor()

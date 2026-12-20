@@ -65,13 +65,18 @@ export function useFitLock(active: boolean, screen: () => HTMLElement | null, ke
       if (fits && win.scrollY) win.scrollTo(0, 0)
     }
     const later = () => { win.cancelAnimationFrame(frame); frame = win.requestAnimationFrame(check) }
-    check()
-    const element = screen()
+    // B-066: a screen that loads later (2 Players, the viewer) first shows the loading view, which fits; the
+    // screen is looked up again on every change, so the real one is measured and watched once it appears.
     const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later)
+    const observeChildren = () => {
+      const element = screen()
+      if (!sizes || !element) return
+      sizes.disconnect(); sizes.observe(element); for (const child of element.children) sizes.observe(child)
+    }
     const changes = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => { observeChildren(); later() })
-    const observeChildren = () => { if (sizes && element) { sizes.disconnect(); sizes.observe(element); for (const child of element.children) sizes.observe(child) } }
+    check()
     observeChildren()
-    if (element) changes?.observe(element, { childList: true, subtree: true })
+    changes?.observe(win.document.body, { childList: true, subtree: true })
     win.addEventListener('resize', later)
     return () => { win.cancelAnimationFrame(frame); sizes?.disconnect(); changes?.disconnect(); win.removeEventListener('resize', later); html.classList.remove('page-fits') }
   }, [active, screen, key, win])

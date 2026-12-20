@@ -119,6 +119,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-20: B-066 the 2 Players screen scrolls again (the fit lock watched the loading view). F-101 proposed.
   - 2026-12-20: F-100 run B, Blitz and Rising in 1 Player, High Scores per mode for 1 and 2 Players.
   - 2026-12-20: F-100 run A, Race, Blitz and Rising in 2 Players and practice (ADR 0015).
   - 2026-12-20: F-099 practice levels 1–10 and Evolve.

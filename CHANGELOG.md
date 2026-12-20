@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-20, B-066)
+- The 2 Players screen scrolls again when its settings are taller than the screen.
+
 ### Added (2026-12-20, F-100)
 - 1 Player has three modes, chosen under the 1 Player button: Endless (as before), Blitz (two minutes, most points) and Rising (grey rows rise, survive as long as you can).
 - High Scores has a 1 Player and a 2 Players tab, each with a row for its modes; every mode keeps its own list.
