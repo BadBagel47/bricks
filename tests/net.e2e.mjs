@@ -246,7 +246,9 @@ test('T-014: Battle garbage rows reach the other player and rise at their next l
   let plan = null, previousSeed = null
   for (let round = 0; round < 6 && !plan; round++) {
     if (round > 0) {
-      await topOut(host.page); await topOut(guest.page)
+      // B-065: the guest's game ends with the host's, so only the host plays out (extra Space presses on the
+      // guest's result screen could choose Rematch early and then toggle Ready in the lobby).
+      await topOut(host.page)
       for (const p of [host.page, guest.page]) await p.getByRole('button', { name: 'Rematch', exact: true }).waitFor({ timeout: 20000 })
       await host.page.getByRole('button', { name: 'Rematch', exact: true }).click()
       await guest.page.getByRole('button', { name: 'Rematch', exact: true }).click()
