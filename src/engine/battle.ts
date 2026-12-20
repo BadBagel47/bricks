@@ -42,6 +42,8 @@ export class BattleGame {
   frame = 0
   endedFrame: number | null = null
   opponentEnded = false
+  /** B-065: stopped because the opponent was out first. */
+  won = false
 
   constructor(game: GameState, seed: number, opponentRole: 'host' | 'guest') {
     this.game = game; this.seed = seed; this.opponentRole = opponentRole
@@ -73,6 +75,19 @@ export class BattleGame {
     return { state: this.game, events }
   }
   action(action: GameAction): Transition { return this.accept(dispatch(this.game, action)) }
+  /**
+   * B-065: the opponent is out, so this player has outlasted them and won; the game stops here, at a
+   * frame after the opponent's (the shared clock already is; the +1 guards against a late message).
+   */
+  stop(opponentFrame: number): Transition {
+    if (!Number.isSafeInteger(opponentFrame) || opponentFrame < 0) throw new RangeError('Invalid match frame')
+    if (this.game.status !== 'playing') return { state: this.game, events: [] }
+    this.frame = Math.max(this.frame, opponentFrame + 1)
+    this.game = { ...this.game, status: 'gameOver' }
+    this.endedFrame = this.frame
+    this.won = true
+    return { state: this.game, events: [] }
+  }
   advanceTo(target: number): Transition {
     if (!Number.isSafeInteger(target) || target < 0) throw new RangeError('Invalid match frame')
     const events: GameEvent[] = []

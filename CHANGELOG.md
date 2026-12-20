@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-20, B-065)
+- Battle ends for both as soon as one player is out; the other wins at once instead of playing on. Score Duel is unchanged.
+
 ### Added (2026-12-20, F-098)
 - Practice vs Computer in 2 Players: Battle or Score Duel against an Easy, Normal or Hard computer, also offline. Practice results are shown but not saved.
 

@@ -166,7 +166,7 @@ test('Score Duel through a network-kit room: invite link, countdown, play, share
   await host.context.close(); await guest.context.close()
 }, { timeout: 120000 })
 
-test('Battle settles by survival; a lost connection pauses both games; leaving ends the match without a result; a viewer watches', async () => {
+test('Battle settles by survival and ends when the first player is out; a lost connection pauses both games; leaving ends the match without a result; a viewer watches', async () => {
   const { host, guest, code } = await lobby()
   await host.page.getByRole('radio', { name: /^Battle/ }).click()
   // F-082: a viewer joins from the watch link and sees the lobby; the players see one watching.
@@ -183,7 +183,8 @@ test('Battle settles by survival; a lost connection pauses both games; leaving e
   await watch.page.locator('.watch-bar').getByText('Paused', { exact: true }).waitFor({ timeout: 10000 })
   await guest.context.setOffline(false)
   await host.page.getByText('Match paused. Waiting for reconnection…').waitFor({ state: 'hidden', timeout: 40000 })
-  await topOut(host.page); await topOut(guest.page)
+  // B-065: the host tops out; the guest's game stops at once and the guest wins without topping out.
+  await topOut(host.page)
   await host.page.getByRole('heading', { name: 'You lose', exact: true }).waitFor({ timeout: 20000 })
   await guest.page.getByRole('heading', { name: 'You win', exact: true }).waitFor({ timeout: 20000 })
   await watch.page.getByRole('heading', { name: 'Guest Two wins', exact: true }).waitFor({ timeout: 20000 })

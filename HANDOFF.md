@@ -18,6 +18,7 @@ guides. Owner instructions and the specification take precedence.
 
 ## Decisions
 
+- **Battle ends at the first top-out (2026-12-20, B-065):** the survivor's game stops and wins at once; Score Duel keeps going until both are out (owner: "Rätta endast Battle, och låt score duel vara som det är").
 - **Practice against the computer (2026-12-20, F-098, ADR 0014):** on the 2 Players start screen, runs on the device, also offline and while 2 Players takes no new players (it is not networked play); results are shown, not saved.
 - **Web basics (2026-12-19, T-021):** Bricks follows WEB.md. It keeps its own design (spec 5.0) and uses no shared base design or theme (WEB 3, WEB 9). Resetting keyboard or controller keys asks first ("Reset keyboard controls?", Reset and Cancel, Cancel focused; owner Q1 yes). Bricks has no dropdown menus, so WEB 2 has nothing to apply to.
 - **Design branch (2026-12-09):** the owner asked for upcoming design changes in their own branch: they went to `design-review` (not `main`, so not live) until the owner said to merge (published 2026-12-18). From 2026-12-18 new work goes straight to `main` again (owner: "Gör nya ändringar direkt på main som tidigare"). New players start with the Vivid block colours (owner, same day).
@@ -115,7 +116,8 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
-  - 2026-12-20: F-098 Practice vs Computer in 2 Players (on the device, also offline; results not saved). B-065 proposed (Battle should end when the first player is out).
+  - 2026-12-20: B-065 Battle ends for both when the first player is out (Score Duel unchanged, owner).
+  - 2026-12-20: F-098 Practice vs Computer in 2 Players (on the device, also offline; results not saved).
   - 2026-12-20: F-097 clearer board frame, lighter empty cells and clearer box edges for dim screens.
   - 2026-12-20: T-019 wrangler 4.176; `npm audit` clean.
   - 2026-12-19: B-064 a cancelled back swipe on Android no longer shrinks the board or moves the buttons (a short drop in window height is held for up to 5 s; owner confirmed on the Pixel).

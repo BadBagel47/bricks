@@ -217,6 +217,16 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     return () => clearInterval(timer)
   }, [room, round, battleGame, clock])
 
+  // B-065 (owner: only Battle): when the opponent is out, the match is decided, so this game stops at once
+  // and the result follows; Score Duel keeps going, as points decide there.
+  useEffect(() => {
+    if (!battleGame || !otherFinish || current.current.status !== 'playing') return
+    const stopped = battleGame.stop(otherFinish.frame)
+    current.current = stopped.state
+    held.current.clear()
+    setGame(stopped.state)
+  }, [battleGame, otherFinish])
+
   // F-038: when the opponent comes back (a reload or a new connection), send the current state again.
   const ownFinishRef = useRef(ownFinish)
   ownFinishRef.current = ownFinish
@@ -355,7 +365,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   if (completed) return null
   const difference = game.score - (opponent?.score ?? 0)
   const pending = battleGame?.pending ?? 0
-  const status = finished ? 'Waiting for opponent to finish.' : opponent?.status === 'gameOver' ? 'Opponent finished. Keep playing.' : ''
+  const status = finished ? (battleGame?.won ? '' : 'Waiting for opponent to finish.') : !battle && opponent?.status === 'gameOver' ? 'Opponent finished. Keep playing.' : ''
   // B-030: the round only starts with both players in the room, and the opponent's first board can
   // arrive after the countdown (it changes only once pieces fall), so the countdown reads Connected.
   const link = paused ? { text: 'Paused', kind: 'wait' } : opponent ? opponent.status === 'gameOver' ? { text: 'Finished', kind: 'done' } : { text: 'Connected', kind: 'ok' } : countdown > 0 ? { text: 'Connected', kind: 'ok' } : { text: 'Synchronizing…', kind: 'wait' }
@@ -381,7 +391,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
           <h2 className="visually-hidden">{round.ownName}</h2>
           <Playfield game={game} ghost={round.settings.rules === 'modern' && !finished} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode={!finished} onSwipe={apply} swipeArea={screen} />
           <dl className="live-stats visually-hidden"><div><dt>Score</dt><dd>{game.score.toLocaleString()}</dd></div><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
-          <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? 'Game over' : 'Playing'}</p>
+          <p role="status" className={finished ? 'board-status' : 'visually-hidden'}>{finished ? (battleGame?.won ? 'Winner' : 'Game over') : 'Playing'}</p>
         </section>
         <aside className="match-side">
           <section className="opponent-board" aria-label="Opponent game">
