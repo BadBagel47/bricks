@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Security (2026-12-20, T-019)
+- The deploy and test tool for the 2 Players room server is updated; its development-only security advisories are gone.
+
 ### Fixed (2026-12-19, B-064)
 - On Android, a back swipe that is let go no longer shrinks the board or moves the buttons while the system bars show.
 

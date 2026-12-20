@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## T-019 — 2026-12-20
+
+Owner: "Kör uppdateringen av Cloudflare-verktyget". `npm install -D wrangler@latest` (4.158 → 4.176) also took the fixed `ws` and `semver`; `npm audit`: 0. `wrangler deploy --dry-run -c wrangler.rooms.jsonc` works. Checked: unit 171, lint, build, network 4 (local room server through the new wrangler), browser 43. The room Worker deploy (only triggered by room-server paths) was run once by hand from main.
+
 ## B-064 — 2026-12-19
 
 Owner photos from the layout editor: after a cancelled edge swipe the status and navigation bars show, the board is smaller and the buttons sit higher with an empty strip below; owner Q1: the size comes back about half a second before the bars hide. Android reports the bars as taking space although they are drawn over the page. New `src/ui/viewport-dip.ts`: `ViewportDip` holds a drop of at most 100 px (same width) for up to 5 s, measured on a `100svh` probe so the browser's address bar does not count; `--app-dip` is added to every `100svh` in App.css and live-game.css, to the viewer's `100dvh`, to the custom layout's `top` and subtracted from the fixed touch controls' `bottom` and the 2 Players screen's bottom edge; `usePageLock` and `useFitLock` count it. Checked: unit 171 (two new), lint, build, browser 43 (new: 412×855 → 831 keeps the board and the buttons, 780 for over 5 s is followed), network 4; layout editor checked the same way. Owner confirmed on the Pixel: "Nu funkar det, spelplanen krymper inte längre".
