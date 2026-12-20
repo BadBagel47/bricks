@@ -2,6 +2,7 @@
 
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
+| F-098 | Feature | A computer opponent in 2 Players, to practise Battle and Score Duel alone (owner, 2026-12-20: "Finns det möjlighet att bygga en datorstyrd motspelare i 2 Player så att man kan öva utan någon mänsklig spelare?"). Plan: a bot module beside the engine (no React) that for each piece tries every rotation and column and picks the placement with the best score (lines, holes, height, bumpiness), then moves it in steps at a chosen speed; a local stand-in for the network room (same `KitRoom` interface) so the existing match screen, Battle garbage, results and rematch are reused; runs on the device, needs no server and costs nothing. Questions: Q1 where it starts (rec. a Practice button on the 2 Players start screen that works offline and while 2 Players takes no new players); Q2 levels (rec. Easy, Normal, Hard: speed and how often it picks a weaker move); Q3 results (rec. shown after the match but not saved in High Scores) | Medium | Proposed | Strong |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-020 | Task | Prepare Bricks for a possible open-source release (owner, 2026-12-19): choose a licence; check the vendored network-kit copy (its licence and whether it can be published, or how to fetch it instead); remove or generalise docs and config that name private infrastructure (trythis-infra, admin pages, secrets' names, hostnames); check the music and sound assets' rights; decide whether to publish the history or start a fresh repository | Low | Idea | Strong |
@@ -195,6 +196,7 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-20)
 
+- A: F-098, computer opponent for practice in 2 Players (Battle and Score Duel), with Q1–Q3 as recommended. A larger run: bot logic with unit tests, the local room, the Practice entry, and a browser test that plays a short match against the bot.
 
 Not proposed: F-006 (music studio chat); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
