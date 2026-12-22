@@ -665,6 +665,43 @@ test('F-100: 1 Player modes: Blitz shows the time left, Rising counts time survi
   assert.equal(await page.getByRole('radiogroup', { name: '2 Players mode' }).getByRole('radio').count(), 5)
 })
 
+test('F-104: screen changes only cross-fade: nothing on the new screen moves while it appears', async () => {
+  const page = await open({ viewport: { width: 412, height: 855 }, mobile: true })
+  await page.context().route(/\/rooms\/status/, route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
+  await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  // Records where each watched element is on every frame for 700 ms after the action.
+  async function still(label, action, selectors) {
+    await page.evaluate((watched) => {
+      window.__track = Object.fromEntries(watched.map(selector => [selector, []]))
+      const t0 = performance.now()
+      const step = () => {
+        for (const selector of watched) {
+          const element = document.querySelector(selector)
+          if (element) { const r = element.getBoundingClientRect(); window.__track[selector].push(`${Math.round(r.left)},${Math.round(r.top)}`) }
+        }
+        if (performance.now() - t0 < 700) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    }, selectors)
+    await action()
+    await page.waitForTimeout(800)
+    const track = await page.evaluate(() => window.__track)
+    for (const selector of selectors) {
+      assert.ok(track[selector].length > 5, `${label}: ${selector} appeared`)
+      assert.deepEqual([...new Set(track[selector])], [track[selector][0]], `${label}: ${selector} stays put`)
+    }
+  }
+  await still('to Settings', () => page.getByRole('button', { name: 'Open personal settings' }).click(), ['.subpage-bar', '.settings-card'])
+  await still('back to the start screen', () => page.getByRole('button', { name: 'Back to menu', exact: true }).click(), ['.menu-shell h1', '.mode-card.single-player', '.menu-secondary'])
+  await page.evaluate(() => { localStorage.setItem('bricks.highscores.v1', JSON.stringify({ version: 1, records: [{ id: 'a', username: 'Kim', score: 500, level: 1, lines: 5, achievedAt: '2026-12-20T10:00:00.000Z', rules: 'modern' }] })) })
+  await page.reload(); await page.getByRole('heading', { name: 'Make room for one more' }).waitFor()
+  await still('to High Scores', () => page.getByRole('button', { name: 'High Scores', exact: true }).click(), ['.score-tabs', '.score-cards tbody tr'])
+  await still('back again', () => page.getByRole('button', { name: 'Back to menu', exact: true }).click(), ['.mode-card.single-player'])
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).waitFor()
+  await still('to practice', () => page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click(), ['.lobby-versus', '.lobby-modes'])
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

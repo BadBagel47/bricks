@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-104 — 2026-12-22
+
+Owner: content moves when going to Settings and back. Measured frame by frame: the view transition slid both screens (old up 6 px, new up from 10 px) and the start screen buttons then rose 8 px one by one; High Scores rows the same. Owner: "Kör A rek". View transitions are opacity only (160 ms); `row-in` is a fade; the menu buttons and score rows have no entrance; the lobby tile and invite chip fade. New browser test tracks positions on every frame for Settings, back, High Scores, back and practice; it fails against the previous styles (the 1 Player button moved). Checked: unit 188, lint 19, build, browser 47, network 5.
+
 ## F-102, F-103 — 2026-12-22
 
 Owner: "Kör B och C rek". F-102: `SinglePlayerSettings` gains `blitzMinutes` and `risingPace`; high score records an `option` (old ones "2" and "normal"), ten per list; `SoloModeRow` (radio group; the chosen Blitz or Rising cycles on a second tap, with a turning cycle symbol) and `SwapText` (old value slides out, new slides in; reduced motion fades) on the start screen; a pulse on the 1 Player button; High Scores has a time or pace row under Blitz and Rising. F-103: the unused `countdownTick` and `countdownGo` now play for the 2 Players start; new `countdownTickHigh` and `risingTick`; Blitz's last ten seconds and Rising's due rows tick in 1 and 2 Players. Checked: unit 188, lint 19, build, browser 46 (cycling, remembered choice, the list per time), network 5; screenshots of the start screen during and after a change. The owner's question about movement between screens is next.

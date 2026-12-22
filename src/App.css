@@ -308,7 +308,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 8px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);text-align:center}
 .lobby-card.me{border-color:var(--accent)}
 .lobby-card.waiting{border-style:dashed;background:#12172A}
-.lobby-tile{width:60px;height:60px;display:grid;place-items:center;border-radius:var(--r-md);color:#10131F;font:700 32px/1 var(--display);transform:rotate(var(--tilt,0deg));box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.25);animation:tile-in .35s cubic-bezier(.2,.9,.3,1.3)}
+.lobby-tile{width:60px;height:60px;display:grid;place-items:center;border-radius:var(--r-md);color:#10131F;font:700 32px/1 var(--display);transform:rotate(var(--tilt,0deg));box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.25);animation:row-in .3s ease both}
 .lobby-card.waiting .lobby-tile{border:2px dashed var(--line);color:var(--muted);box-shadow:none;animation:waiting-pulse 1.6s ease-in-out infinite}
 @keyframes tile-in{from{transform:translateY(-14px) rotate(var(--tilt,0deg));opacity:0}}
 @keyframes waiting-pulse{0%,100%{opacity:.45}50%{opacity:.95}}
@@ -331,7 +331,7 @@ html.page-locked .game-shell,html.page-locked .multiplayer-game{touch-action:non
 .lobby-recent span{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;font-size:12px;font-weight:700}
 .lobby-recent .win{background:#143524;color:var(--ok)}.lobby-recent .loss{background:#3A1B22;color:var(--bad)}.lobby-recent .draw{background:var(--panel-3);color:var(--soft)}
 .lobby-versus+.room-code-card{margin-top:12px}
-.invite-chip{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 6px 4px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel);animation:chip-in .3s ease-out}
+.invite-chip{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 6px 4px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--panel);animation:row-in .3s ease-out}
 @keyframes chip-in{from{transform:scale(.96);opacity:0}}
 .invite-chip-label{font-size:14px;color:var(--muted)}
 .multiplayer-card .invite-chip h1{flex:1;margin:0;font:700 16px var(--display);letter-spacing:.08em}
@@ -487,10 +487,11 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 @media (prefers-reduced-motion:reduce){.clear-overlay .clearing{animation:none;opacity:0}.game-stats .level-up{animation:none}}
 
 /* F-021: interface animations. Off when the system asks for reduced motion (F-049). */
-::view-transition-old(root){animation:view-out 140ms ease-in both}
-::view-transition-new(root){animation:view-in 220ms cubic-bezier(.2,.8,.2,1) both}
-@keyframes view-out{to{opacity:0;transform:translateY(-6px)}}
-@keyframes view-in{from{opacity:0;transform:translateY(10px)}}
+/* F-104 (owner, 2026-12-22): a screen change is a calm cross-fade; nothing slides. */
+::view-transition-old(root){animation:view-out 160ms ease both}
+::view-transition-new(root){animation:view-in 160ms ease both}
+@keyframes view-out{to{opacity:0}}
+@keyframes view-in{from{opacity:0}}
 .segmented,.score-tabs{position:relative;isolation:isolate}
 .seg-thumb{position:absolute;z-index:-1;top:4px;bottom:4px;--w:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));width:var(--w);left:calc(4px + var(--i) * (var(--w) + 4px));border-radius:var(--r-sm);background:var(--accent);transition:left 240ms cubic-bezier(.3,.9,.3,1)}
 .segmented button[aria-checked=true],.score-tabs button.active{background:transparent;transition:color 200ms}
@@ -504,11 +505,8 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 @keyframes card-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
 .button,.mode-card,.secondary-card,.icon-back,.match-leave,.settings-button{transition:transform 120ms,background 150ms,border-color 150ms}
 .button:active,.mode-card:active,.secondary-card:active,.icon-back:active{transform:scale(.98)}
-.score-cards tbody tr{animation:row-in 260ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--row, 0) * 35ms)}
-.score-cards tbody tr:nth-child(2){--row:1}.score-cards tbody tr:nth-child(3){--row:2}.score-cards tbody tr:nth-child(4){--row:3}.score-cards tbody tr:nth-child(5){--row:4}.score-cards tbody tr:nth-child(n+6){--row:5}
-@keyframes row-in{from{opacity:0;transform:translateY(8px)}}
-.menu-actions>*{animation:row-in 300ms cubic-bezier(.2,.8,.2,1) both}
-.menu-actions>*:nth-child(2){animation-delay:50ms}.menu-actions>*:nth-child(3){animation-delay:100ms}
+/* F-104: the menu buttons and list rows are simply there on every visit; what appears inside a screen fades in. */
+@keyframes row-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}.clear-overlay .clearing{opacity:0}}
 
 /* F-023: second rotate button, split layout and Settings preview. */
