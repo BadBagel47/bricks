@@ -46,6 +46,16 @@ export interface PersonalSettings {
 /** F-100: 1 Player's modes: Endless (the game as before), Blitz (two minutes) and Rising (grey rows rise). */
 export type SoloMode = 'endless' | 'blitz' | 'rising'
 export const SOLO_MODES: readonly SoloMode[] = ['endless', 'blitz', 'rising']
+/** F-102: Blitz's minutes and Rising's pace, chosen on the start screen; each has its own High Scores list. */
+export const BLITZ_MINUTES = [2, 3, 5] as const
+export type BlitzMinutes = (typeof BLITZ_MINUTES)[number]
+export const RISING_PACES = ['slow', 'normal', 'fast'] as const
+export type RisingPaceChoice = (typeof RISING_PACES)[number]
+/** The list a run belongs to: Endless has one; Blitz one per time ("2", "3", "5"); Rising one per pace. */
+export function soloOption(mode: SoloMode, settings: Pick<SinglePlayerSettings, 'blitzMinutes' | 'risingPace'>): string {
+  return mode === 'blitz' ? String(settings.blitzMinutes) : mode === 'rising' ? settings.risingPace : ''
+}
+const DEFAULT_OPTION: Record<SoloMode, string> = { endless: '', blitz: '2', rising: 'normal' }
 
 export interface SinglePlayerSettings {
   readonly version: 1
@@ -53,6 +63,8 @@ export interface SinglePlayerSettings {
   /** F-046: Classic / Modern / Custom; Hold and the ghost piece are part of the rules (F-055). */
   readonly rules: RulesChoice
   readonly mode: SoloMode
+  readonly blitzMinutes: BlitzMinutes
+  readonly risingPace: RisingPaceChoice
 }
 
 export interface HighscoreRecord {
@@ -67,6 +79,8 @@ export interface HighscoreRecord {
   /** F-100: the mode (scores from before the modes are Endless), and in Rising the frames survived (60 a second). */
   readonly mode: SoloMode
   readonly frames?: number
+  /** F-102: Blitz's minutes or Rising's pace (scores from before the choice are 2 minutes and Normal). */
+  readonly option: string
 }
 
 export interface HighscoreResult {
@@ -82,7 +96,7 @@ export const DEFAULT_PERSONAL_SETTINGS: PersonalSettings = {
   blockColors: 'classic',
   soundSet: 'original',
 }
-export const DEFAULT_SINGLE_PLAYER_SETTINGS: SinglePlayerSettings = { version: 1, startLevel: 0, rules: DEFAULT_RULES_CHOICE, mode: 'endless' }
+export const DEFAULT_SINGLE_PLAYER_SETTINGS: SinglePlayerSettings = { version: 1, startLevel: 0, rules: DEFAULT_RULES_CHOICE, mode: 'endless', blitzMinutes: 2, risingPace: 'normal' }
 
 function parseObject(raw: string | null): Record<string, unknown> | null {
   if (!raw) return null
@@ -128,6 +142,8 @@ export function parseSinglePlayerSettings(raw: string | null): SinglePlayerSetti
     startLevel: typeof startLevel === 'number' && Number.isInteger(startLevel) && startLevel >= 0 && startLevel <= 19 ? startLevel : 0,
     rules: parseRulesChoice(value?.rules),
     mode: SOLO_MODES.includes(value?.mode as SoloMode) ? value!.mode as SoloMode : 'endless',
+    blitzMinutes: BLITZ_MINUTES.includes(value?.blitzMinutes as BlitzMinutes) ? value!.blitzMinutes as BlitzMinutes : 2,
+    risingPace: RISING_PACES.includes(value?.risingPace as RisingPaceChoice) ? value!.risingPace as RisingPaceChoice : 'normal',
   }
 }
 
@@ -143,7 +159,7 @@ export function parseHighscores(raw: string | null): HighscoreRecord[] {
     const mode = SOLO_MODES.includes(record.mode as SoloMode) ? record.mode as SoloMode : 'endless'
     const frames = record.frames
     if (mode === 'rising' && !(typeof frames === 'number' && Number.isSafeInteger(frames) && frames > 0)) return []
-    return [{ id: record.id, username: record.username, score: record.score as number, level: record.level as number, lines: record.lines as number, achievedAt: new Date(record.achievedAt).toISOString(), rules: record.rules === 'modern' || record.rules === 'custom' ? record.rules : 'classic', mode, ...(mode === 'rising' ? { frames: frames as number } : {}) }]
+    return [{ id: record.id, username: record.username, score: record.score as number, level: record.level as number, lines: record.lines as number, achievedAt: new Date(record.achievedAt).toISOString(), rules: record.rules === 'modern' || record.rules === 'custom' ? record.rules : 'classic', mode, ...(mode === 'rising' ? { frames: frames as number } : {}), option: validOption(mode, record.option) }]
   })
   const unique = new Map<string, HighscoreRecord>()
   // Games that end without points are not highscores (B-007); older saves may still contain them. Rising counts time.
@@ -155,29 +171,35 @@ export function serializeHighscores(records: readonly HighscoreRecord[]): string
   return JSON.stringify({ version: 1, records: topPerMode(records) })
 }
 
-/** F-100: the records of one mode, best first. */
-export function modeRecords(records: readonly HighscoreRecord[], mode: SoloMode): HighscoreRecord[] {
-  return rankRecords(records.filter(record => record.mode === mode))
+function validOption(mode: SoloMode, option: unknown): string {
+  const allowed: readonly string[] = mode === 'blitz' ? BLITZ_MINUTES.map(String) : mode === 'rising' ? RISING_PACES : ['']
+  return typeof option === 'string' && allowed.includes(option) ? option : DEFAULT_OPTION[mode]
+}
+
+/** F-100, F-102: the records of one list (a mode, and for Blitz and Rising one choice), best first. */
+export function modeRecords(records: readonly HighscoreRecord[], mode: SoloMode, option = DEFAULT_OPTION[mode]): HighscoreRecord[] {
+  return rankRecords(records.filter(record => record.mode === mode && record.option === option))
 }
 
 const counts = (record: HighscoreRecord) => record.mode === 'rising' ? (record.frames ?? 0) > 0 : record.score > 0
-/** Ten per mode, each mode ranked on its own. */
+/** Ten per list, each list ranked on its own. */
 function topPerMode(records: readonly HighscoreRecord[]): HighscoreRecord[] {
-  return SOLO_MODES.flatMap(mode => modeRecords(records, mode).slice(0, 10))
+  const lists = SOLO_MODES.flatMap(mode => (mode === 'blitz' ? BLITZ_MINUTES.map(String) : mode === 'rising' ? [...RISING_PACES] : ['']).map(option => [mode, option] as const))
+  return lists.flatMap(([mode, option]) => modeRecords(records, mode, option).slice(0, 10))
 }
 
 export function addHighscore(records: readonly HighscoreRecord[], next: HighscoreRecord): HighscoreResult {
   const existing = records.find((record) => record.id === next.id)
   if (existing) {
     const ranked = topPerMode(records)
-    return { records: ranked, rank: modeRecords(ranked, existing.mode).findIndex((record) => record.id === next.id) + 1 || null, isNewRecord: false }
+    return { records: ranked, rank: modeRecords(ranked, existing.mode, existing.option).findIndex((record) => record.id === next.id) + 1 || null, isNewRecord: false }
   }
   if (!counts(next)) return { records: topPerMode(records), rank: null, isNewRecord: false }
   // F-100: the rank and the record are within the run's own mode; Rising by time survived.
   const value = (record: HighscoreRecord) => record.mode === 'rising' ? record.frames ?? 0 : record.score
-  const previousBest = records.filter(record => record.mode === next.mode).reduce((best, record) => Math.max(best, value(record)), -1)
+  const previousBest = records.filter(record => record.mode === next.mode && record.option === next.option).reduce((best, record) => Math.max(best, value(record)), -1)
   const all = topPerMode([...records, next])
-  const rank = modeRecords(all, next.mode).findIndex((record) => record.id === next.id)
+  const rank = modeRecords(all, next.mode, next.option).findIndex((record) => record.id === next.id)
   return { records: all, rank: rank < 0 ? null : rank + 1, isNewRecord: value(next) > previousBest && rank === 0 }
 }
 

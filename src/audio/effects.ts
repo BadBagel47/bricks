@@ -3,7 +3,7 @@ import type { Voices } from './voices.ts'
 
 export const EFFECT_NAMES = [
   'move', 'rotate', 'lock', 'hardDrop', 'hold', 'clear1', 'clear2', 'clear3', 'four', 'levelUp',
-  'menuMove', 'menuSelect', 'menuBack', 'pause', 'countdownTick', 'countdownGo',
+  'menuMove', 'menuSelect', 'menuBack', 'pause', 'countdownTick', 'countdownTickHigh', 'countdownGo', 'risingTick',
   'garbageSent', 'garbageIncoming', 'garbageRise', 'gameOver', 'victory', 'defeat',
 ] as const
 export type EffectName = (typeof EFFECT_NAMES)[number]
@@ -111,6 +111,9 @@ const EFFECTS: Record<EffectName, (v: Voices, t: number) => void> = {
     v.tone({ t: t + 0.07, dur: 0.12, f: 523, wave: 'p50', vol: 0.08 })
   },
   countdownTick: (v, t) => v.tone({ t, dur: 0.12, f: 880, wave: 'p50', vol: 0.11 }),
+  // F-103: the last three seconds of Blitz, a fifth higher; Rising's row is due, softer and lower.
+  countdownTickHigh: (v, t) => v.tone({ t, dur: 0.12, f: 1319, wave: 'p50', vol: 0.11 }),
+  risingTick: (v, t) => v.tone({ t, dur: 0.08, f: 587, wave: 'tri', vol: 0.09, a: 0.002 }),
   countdownGo(v, t) {
     v.tone({ t, dur: 0.35, f: 1760, wave: 'p25', vol: 0.11, dec: 0.1, sus: 0.6 })
     v.tone({ t, dur: 0.35, f: 880, wave: 'p12', vol: 0.06 })

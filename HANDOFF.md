@@ -18,7 +18,7 @@ guides. Owner instructions and the specification take precedence.
 
 ## Decisions
 
-- **1 Player modes and High Scores (2026-12-20, F-100 run B):** Endless, Blitz (2 minutes) and Rising (Normal pace) under the 1 Player button; High Scores has 1 Player and 2 Players tabs with a mode row each (one tab per mode does not fit a phone).
+- **1 Player modes and High Scores (2026-12-20, F-100 run B; F-102 2026-12-22):** Endless, Blitz and Rising under the 1 Player button; Blitz's time and Rising's pace change by tapping the chosen mode again (owner), each with its own list; High Scores has 1 Player and 2 Players tabs with a mode row each (one tab per mode does not fit a phone).
 - **Next queue look (2026-12-20, owner "Rek på alla"):** Hold and the first Next keep the board's shaded cells; Next 2 and 3 stay flat with a thin ring (F-092), so they read clearly when small.
 - **Practice levels and Evolve (2026-12-20, F-099):** levels 1–10; Evolve moves one step per match, not after a close one (within 10 %: points in Score Duel, the survivor's stack height in Battle, since Battle ends at the first top-out).
 - **Battle ends at the first top-out (2026-12-20, B-065):** the survivor's game stops and wins at once; Score Duel keeps going until both are out (owner: "Rätta endast Battle, och låt score duel vara som det är").
@@ -119,6 +119,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-22: F-102 Blitz time and Rising pace by tapping the mode again; F-103 countdown sounds.
   - 2026-12-20: B-066 the 2 Players screen scrolls again (the fit lock watched the loading view). F-101 proposed.
   - 2026-12-20: F-100 run B, Blitz and Rising in 1 Player, High Scores per mode for 1 and 2 Players.
   - 2026-12-20: F-100 run A, Race, Blitz and Rising in 2 Players and practice (ADR 0015).

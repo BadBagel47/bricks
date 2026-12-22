@@ -943,3 +943,22 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 .score-list-page .score-cards tbody{gap:6px}
 .score-list-page .score-cards tr{padding-block:7px}
 .mode-card.single-player .mode-copy small{color:var(--accent-ink);opacity:.8;font-weight:600}
+/* F-102: the chosen Blitz or Rising shows a cycle symbol (the name stays centred); it turns a quarter per step.
+   The 1 Player button's text slides to the new choice and the button pulses softly once. */
+.solo-modes button{position:relative}
+.solo-modes .cycle-icon{position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transform:rotate(calc(var(--turns, 0) * 90deg));transition:transform 260ms cubic-bezier(.3,.9,.3,1.2)}
+.swap-text{position:relative;display:inline-grid;overflow:hidden;vertical-align:bottom}
+.swap-text>span{grid-area:1/1}
+.swap-new{animation:swap-in 260ms cubic-bezier(.2,.8,.2,1) both}
+.swap-old{animation:swap-out 260ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes swap-in{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes swap-out{from{transform:none;opacity:1}to{transform:translateY(-100%);opacity:0}}
+.mode-card.single-player{position:relative}
+.mode-pulse{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 0 #FFB54799;animation:mode-pulse 420ms ease-out both}
+@keyframes mode-pulse{from{box-shadow:0 0 0 0 #FFB547AA}to{box-shadow:0 0 0 10px #FFB54700}}
+/* With reduced motion nothing slides or turns; the new text flashes once instead (a change of light, not of place). */
+@media (prefers-reduced-motion:reduce){
+  .swap-old{display:none}
+  .swap-new{animation:swap-flash 500ms ease-out both!important;animation-duration:500ms!important}
+  @keyframes swap-flash{0%{opacity:.25}100%{opacity:1}}
+}

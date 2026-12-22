@@ -6,6 +6,10 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-22, F-102, F-103)
+- 1 Player: tap Blitz or Rising again on the start screen to change its time (2, 3 or 5 minutes) or pace (Slow, Normal, Fast); each choice has its own High Scores list.
+- Countdown sounds: the 2 Players start ticks 3, 2, 1, Blitz ticks its last ten seconds, and Rising ticks softly when a row is due.
+
 ### Fixed (2026-12-20, B-066)
 - The 2 Players screen scrolls again when its settings are taller than the screen.
 

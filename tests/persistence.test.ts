@@ -4,7 +4,7 @@ import { addHighscore, DEFAULT_PERSONAL_SETTINGS, DEFAULT_SINGLE_PLAYER_SETTINGS
 import type { HighscoreRecord } from '../src/persistence.ts'
 
 function score(id: string, points: number, username = 'Player'): HighscoreRecord {
-  return { id, username, score: points, level: 2, lines: 10, achievedAt: '2026-10-17T12:00:00.000Z', rules: 'classic', mode: 'endless' }
+  return { id, username, score: points, level: 2, lines: 10, achievedAt: '2026-10-17T12:00:00.000Z', rules: 'classic', mode: 'endless', option: '' }
 }
 
 test('personal and single-player settings load safe defaults and validate saved values', () => {
@@ -87,14 +87,29 @@ test('F-100: 1 Player modes: the mode is remembered, each mode keeps its own ten
   const old = parseHighscores(JSON.stringify({ version: 1, records: [{ id: 'a', username: 'Kim', score: 10, level: 0, lines: 1, achievedAt: '2026-10-17T12:00:00.000Z' }] }))
   assert.equal(old[0].mode, 'endless', 'scores from before the modes are Endless')
   let records: HighscoreRecord[] = Array.from({ length: 10 }, (_, i) => score(`e${i}`, 1000 + i))
-  const blitz = addHighscore(records, { ...score('b1', 5), mode: 'blitz' })
+  const blitz = addHighscore(records, { ...score('b1', 5), mode: 'blitz', option: '2' })
   assert.equal(blitz.rank, 1, 'a small Blitz score leads its own list')
   assert.equal(blitz.isNewRecord, true)
   records = [...blitz.records]
   assert.equal(modeRecords(records, 'endless').length, 10, 'Endless keeps its ten')
-  const slow = { ...score('r1', 9000), mode: 'rising' as const, frames: 3000 }, long = { ...score('r2', 10), mode: 'rising' as const, frames: 9000 }
+  const slow = { ...score('r1', 9000), mode: 'rising' as const, frames: 3000, option: 'normal' }, long = { ...score('r2', 10), mode: 'rising' as const, frames: 9000, option: 'normal' }
   records = [...addHighscore(addHighscore(records, slow).records, long).records]
   assert.deepEqual(modeRecords(records, 'rising').map(record => record.id), ['r2', 'r1'], 'Rising: time survived first, not points')
   assert.deepEqual(parseHighscores(serializeHighscores(records)).length, 13)
   assert.equal(parseHighscores(JSON.stringify({ version: 1, records: [{ ...score('x', 5), mode: 'rising' }] })).length, 0, 'a Rising score needs its time')
+})
+
+test('F-102: Blitz time and Rising pace: remembered, old scores are 2 minutes and Normal, and each choice keeps its own list', () => {
+  assert.deepEqual([parseSinglePlayerSettings('{"blitzMinutes":5,"risingPace":"fast"}').blitzMinutes, parseSinglePlayerSettings('{"blitzMinutes":5,"risingPace":"fast"}').risingPace], [5, 'fast'])
+  assert.deepEqual([parseSinglePlayerSettings('{"blitzMinutes":4,"risingPace":"quick"}').blitzMinutes, parseSinglePlayerSettings('{"blitzMinutes":4,"risingPace":"quick"}').risingPace], [2, 'normal'])
+  const old = parseHighscores(JSON.stringify({ version: 1, records: [{ ...score('b', 50), mode: 'blitz', option: undefined }, { ...score('r', 5), mode: 'rising', frames: 600, option: undefined }] }))
+  assert.deepEqual(old.map(record => record.option), ['2', 'normal'])
+  let records: HighscoreRecord[] = [...old]
+  const three = addHighscore(records, { ...score('b3', 10), mode: 'blitz', option: '3' })
+  assert.equal(three.rank, 1, 'the 3-minute list starts with this run')
+  assert.equal(three.isNewRecord, true, 'a record for its own list, though a 2-minute score is higher')
+  records = [...three.records]
+  assert.deepEqual(modeRecords(records, 'blitz', '2').map(record => record.id), ['b'])
+  assert.deepEqual(modeRecords(records, 'blitz', '3').map(record => record.id), ['b3'])
+  assert.equal(parseHighscores(serializeHighscores(records)).length, 3)
 })

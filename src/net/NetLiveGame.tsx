@@ -169,6 +169,16 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     return () => clearInterval(timer)
   }, [mode, battleGame])
 
+  // F-103: the start countdown ticks on every second (3, 2, 1) and the start sounds when the first piece drops.
+  const heardCount = useRef<number | null>(null)
+  useEffect(() => {
+    if (heardCount.current === countdown || abandoned) return
+    const first = heardCount.current === null
+    heardCount.current = countdown
+    if (countdown > 0) audio.cue('countdownTick')
+    else if (!first) audio.cue('countdownGo')
+  }, [countdown, audio, abandoned])
+
   // Countdown display until the shared start.
   useEffect(() => {
     if (countdown <= 0) return
@@ -377,6 +387,21 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
 
   // F-083: the external screen, if one is paired, follows the match (own board and the opponent's).
   const ownOutcome = result?.players.find(p => p.uid === round.ownUid)?.outcome
+  // F-103: Blitz's last ten seconds tick (higher in the last three); in Rising a soft tick says a row is due.
+  const tickSecond = mode === 'blitz' && game.status === 'playing' && countdown === 0 ? Math.ceil((blitzFrames(round.settings.minutes) - Math.max(clockFrame, battleGame?.frame ?? 0)) / 60) : null
+  const heardSecond = useRef<number | null>(null)
+  useEffect(() => {
+    if (tickSecond === null || tickSecond === heardSecond.current) return
+    heardSecond.current = tickSecond
+    if (tickSecond >= 1 && tickSecond <= 10) audio.cue(tickSecond <= 3 ? 'countdownTickHigh' : 'countdownTick')
+  }, [tickSecond, audio])
+  const risenNow = mode === 'rising' ? battleGame?.received ?? 0 : 0
+  const heardRise = useRef(risenNow)
+  useEffect(() => {
+    if (risenNow > heardRise.current && game.status === 'playing') audio.cue('risingTick')
+    heardRise.current = risenNow
+  }, [risenNow, audio, game.status])
+
   useScreenFeed(matchSummary(feedMode(mode), abandoned ? 'left' : result ? 'over' : paused ? 'paused' : countdown > 0 ? 'countdown' : 'playing', [
     { name: round.ownName, score: game.score, height: stackHeight(game.board), out: game.status === 'gameOver', me: true, color: tileColor(round.ownName, round.host ? 0 : 1) },
     { name: round.otherName, score: opponent?.score ?? 0, height: opponent ? stackHeight(decodeBoard(opponent.board)) : 0, out: opponent?.status === 'gameOver', me: false, color: tileColor(round.otherName, round.host ? 1 : 0) },

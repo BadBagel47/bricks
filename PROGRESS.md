@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-102, F-103 — 2026-12-22
+
+Owner: "Kör B och C rek". F-102: `SinglePlayerSettings` gains `blitzMinutes` and `risingPace`; high score records an `option` (old ones "2" and "normal"), ten per list; `SoloModeRow` (radio group; the chosen Blitz or Rising cycles on a second tap, with a turning cycle symbol) and `SwapText` (old value slides out, new slides in; reduced motion fades) on the start screen; a pulse on the 1 Player button; High Scores has a time or pace row under Blitz and Rising. F-103: the unused `countdownTick` and `countdownGo` now play for the 2 Players start; new `countdownTickHigh` and `risingTick`; Blitz's last ten seconds and Rising's due rows tick in 1 and 2 Players. Checked: unit 188, lint 19, build, browser 46 (cycling, remembered choice, the list per time), network 5; screenshots of the start screen during and after a change. The owner's question about movement between screens is next.
+
 ## B-066 — 2026-12-20
 
 Owner photo: the 2 Players lobby could not scroll. Reproduced with the practice setup at 412×855 (page 1110 px, `page-fits` on). Cause: `useFitLock` looked up the screen once; 2 Players first shows the loading view (it fits), and the observers stayed on that detached element, so the real screen was never measured. Now the screen is looked up on each change and the MutationObserver watches the whole body. Checked: unit 187, lint 19, browser 46 (the practice test checks that the long setup scrolls), network 5. Owner's Rising question answered; F-101 proposed (clearer counters).
