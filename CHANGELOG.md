@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-22, F-105)
+- Rising is gentler: grey rows come in runs of six with the hole in the same column, clearing two or more lines at once holds waiting rows back, and the rows come more slowly (Slow from every 12 s, never faster than every 4 s).
+
 ### Changed (2026-12-22, F-104)
 - Moving between screens is a calm cross-fade; buttons and list rows no longer slide in on each visit.
 

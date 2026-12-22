@@ -11,21 +11,27 @@ import { createBoard } from '../src/engine/index.ts'
 
 const settings = (over: Partial<typeof DEFAULT_NET_SETTINGS>) => ({ ...DEFAULT_NET_SETTINGS, ...over })
 
-test('F-100 Rising: rows rise on a shared schedule that speeds up, the same rows for both, and clears do not cancel them', () => {
+test('F-100, F-105 Rising: rows rise on a shared, calm schedule, in runs of six sharing a hole, and clears hold them back', () => {
   assert.equal(risingFrame(0, 'normal'), 0)
-  assert.equal(risingFrame(1, 'normal'), 300, 'first row after 5 s')
-  assert.ok(risingFrame(2, 'normal') - risingFrame(1, 'normal') < 300, 'the next comes a little sooner')
-  assert.ok(risingFrame(1, 'fast') < risingFrame(1, 'normal') && risingFrame(1, 'normal') < risingFrame(1, 'slow'))
-  const gap = (n: number) => risingFrame(n + 1, 'fast') - risingFrame(n, 'fast')
-  assert.equal(gap(200), 90, 'never faster than one row per 1.5 s')
+  assert.equal(risingFrame(1, 'normal'), 480, 'first row after 8 s')
+  assert.equal(risingFrame(1, 'slow'), 720, 'Slow: 12 s')
+  assert.ok(risingFrame(2, 'normal') - risingFrame(1, 'normal') < 480, 'the next comes a little sooner')
+  const gap = (n: number, pace: 'slow' | 'normal' | 'fast') => risingFrame(n + 1, pace) - risingFrame(n, pace)
+  assert.deepEqual([gap(300, 'slow'), gap(300, 'normal'), gap(300, 'fast')], [240, 150, 90], 'floors: 4, 2.5 and 1.5 s')
   const host = new BattleGame(createGame({ seed: 5 }), 5, 'guest', matchOptions(settings({ mode: 'rising' })))
   const guest = new BattleGame(createGame({ seed: 5 }), 5, 'host', matchOptions(settings({ mode: 'rising' })))
-  host.advanceTo(301); guest.advanceTo(301)
+  host.advanceTo(481); guest.advanceTo(481)
   assert.equal(host.received, 1); assert.equal(host.pending, 1, 'waiting for the next lock')
   host.action('hardDrop'); guest.action('hardDrop')
   assert.equal(host.applied, 1)
   assert.deepEqual(host.game.board.at(-1), guest.game.board.at(-1), 'both players get the same row and hole')
   assert.equal(host.produced, 0, 'nothing is sent to the other player')
+  // Six rows in a run share their hole column.
+  const many = new BattleGame(createGame({ seed: 9 }), 9, 'guest', matchOptions(settings({ mode: 'rising', pace: 'fast' })))
+  many.advanceTo(risingFrame(6, 'fast') + 1)
+  many.action('hardDrop')
+  const holes = many.game.board.filter(row => row.some(cell => cell === 'G')).map(row => row.indexOf(null))
+  assert.ok(holes.length >= 6 && new Set(holes.slice(-6)).size === 1, `the first six rows share one hole (${holes})`)
 })
 
 test('F-100 Race and Blitz: the game ends at the line target or at the time, without game-over events', () => {
@@ -64,4 +70,15 @@ test('F-100: saved results of the new modes are checked like the old ones', () =
   const { goal: _goal, ...rising } = race
   assert.equal(validResult({ ...rising, mode: 'rising', players: [player('h1', 0, 3000, 'loss'), player('g1', 0, 3001, 'win')] }), true)
   assert.equal(validResult({ ...rising, mode: 'rising', goal: 20 }), false, 'only Race has a goal')
+})
+
+test('F-105 Rising: clearing two or more lines at once removes waiting rows before they rise', () => {
+  const board = createBoard().map(row => [...row])
+  for (let y = 18; y < 20; y++) board[y] = Array.from({ length: 10 }, (_, x) => x === 5 ? null : 'J' as const)
+  const game = new BattleGame(createScenario({ seed: 47, board, active: { type: 'I', rotation: 1, x: 3, y: 0 }, next: 'T' }), 47, 'guest', matchOptions(settings({ mode: 'rising', pace: 'fast' })))
+  game.advanceTo(risingFrame(2, 'fast') + 1)
+  assert.equal(game.pending, 2)
+  game.action('hardDrop')
+  assert.equal(game.cancelled, 1, 'two lines hold back one row')
+  assert.equal(game.applied, 1, 'the other rises')
 })

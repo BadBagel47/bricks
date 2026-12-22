@@ -41,6 +41,8 @@ export interface MatchOptions {
   readonly targetLines?: number
   /** Blitz: the game ends at this frame. */
   readonly endFrame?: number
+  /** F-105 Rising: rows come in runs of this many with the hole in the same column. */
+  readonly holeRun?: number
 }
 /** Why a game ended: topped out, outlasted the opponent (B-065), reached the Race target, Blitz time, or beaten to the Race target. */
 export type MatchEnding = 'out' | 'outlasted' | 'target' | 'time' | 'beaten'
@@ -76,8 +78,8 @@ export class BattleGame {
     if (events.some(event => event.type === 'locked')) {
       const cleared = events.find(event => event.type === 'linesCleared')
       const outgoing = penaltyRows(cleared?.type === 'linesCleared' ? cleared.count : 0)
-      // Rising's rows rise whatever is cleared; in Battle clears first cancel waiting rows.
-      const cancelled = this.options.riseAt ? 0 : Math.min(outgoing, this.pending)
+      // Clears first cancel waiting rows (Battle; since F-105 also Rising's rows, before they rise).
+      const cancelled = Math.min(outgoing, this.pending)
       this.cancelled += cancelled
       if (!this.opponentEnded && this.options.outgoing !== false) this.produced += outgoing - cancelled
       const pending = this.pending
@@ -85,7 +87,8 @@ export class BattleGame {
         const first = this.applied + this.cancelled + 1
         // Rising's rows are the same for both players, so they share one sender for the holes.
         const sender = this.options.riseAt ? 'host' : this.opponentRole
-        const raised = addGarbage(this.game, pending, i => garbageHole(this.seed, sender, first + i))
+        const run = this.options.holeRun ?? 1
+        const raised = addGarbage(this.game, pending, i => garbageHole(this.seed, sender, Math.floor((first + i - 1) / run) + 1))
         this.game = raised.state
         this.applied += pending
         events.push(...raised.events)

@@ -13,8 +13,8 @@ since B-065 ends at the first top-out.
 
 - All modes except Score Duel run on the frame clock, with the Battle game class given per-mode options:
   Race a line target (the game finishes at the lock that reaches it), Blitz an end frame, Rising a row
-  schedule (the same rows and holes for both players, applied at the next lock, never cancelled by
-  clears). Only Battle sends rows to the opponent.
+  schedule (the same rows and holes for both players, applied at the next lock; since F-105 in runs of six
+  sharing a hole, and clears of 2+ lines cancel waiting rows). Only Battle sends rows to the opponent.
 - Each player's own device decides its own ending and sends its final board and finish frame, as in Battle;
   no new messages. The room settings gain three keys (Race lines 20/40, Blitz 2/3/5 minutes, Rising pace);
   rooms without them get the defaults.

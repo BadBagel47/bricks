@@ -17,15 +17,20 @@ export function framedMode(mode: NetMode): boolean { return mode !== 'score-duel
 /** Modes where the first player out ends the match for both (B-065). */
 export function survivalMode(mode: NetMode): boolean { return mode === 'battle' || mode === 'rising' }
 
-/** Seconds between Rising's first rows; later rows come a little sooner each time, down to 1.5 s. */
-export const RISING_START: Record<RisingPace, number> = { slow: 8, normal: 5, fast: 3 }
-const RISING_MIN_SECONDS = 1.5
-const RISING_SPEEDUP = 0.98
+/**
+ * Seconds before Rising's first row; later rows come a little sooner each time, down to the pace's floor.
+ * F-105 (owner: too hard even on Slow): calmer than at first (8/5/3 s, all down to 1.5 s, 2 % sooner each),
+ * rows come in runs of six sharing their hole, and clears of 2+ lines cancel waiting rows.
+ */
+export const RISING_START: Record<RisingPace, number> = { slow: 12, normal: 8, fast: 5 }
+const RISING_FLOOR: Record<RisingPace, number> = { slow: 4, normal: 2.5, fast: 1.5 }
+const RISING_SPEEDUP = 0.985
+export const RISING_HOLE_RUN = 6
 
 /** Frames from the start until row `n` (1-based) rises in Rising. */
 export function risingFrame(n: number, pace: RisingPace): number {
   let seconds = 0
-  for (let i = 0; i < n; i++) seconds += Math.max(RISING_MIN_SECONDS, RISING_START[pace] * RISING_SPEEDUP ** i)
+  for (let i = 0; i < n; i++) seconds += Math.max(RISING_FLOOR[pace], RISING_START[pace] * RISING_SPEEDUP ** i)
   return Math.round(seconds * FRAMES_PER_SECOND)
 }
 
@@ -61,7 +66,7 @@ export function matchOptions(settings: Pick<NetSettings, 'mode' | 'target' | 'mi
   switch (settings.mode) {
     case 'race': return { outgoing: false, targetLines: settings.target }
     case 'blitz': return { outgoing: false, endFrame: blitzFrames(settings.minutes) }
-    case 'rising': return { outgoing: false, riseAt: n => risingFrame(n, settings.pace) }
+    case 'rising': return { outgoing: false, riseAt: n => risingFrame(n, settings.pace), holeRun: RISING_HOLE_RUN }
     default: return {}
   }
 }
@@ -74,6 +79,6 @@ export function feedMode(mode: NetMode): 'battle' | 'score-duel' {
 /** F-100 run B, F-102: 1 Player's Blitz time and Rising pace are chosen on the start screen (2 minutes and Normal by default). */
 export function soloOptions(mode: 'endless' | 'blitz' | 'rising', choice: { blitzMinutes: 2 | 3 | 5; risingPace: RisingPace } = { blitzMinutes: 2, risingPace: 'normal' }): MatchOptions {
   if (mode === 'blitz') return { outgoing: false, endFrame: blitzFrames(choice.blitzMinutes) }
-  if (mode === 'rising') return { outgoing: false, riseAt: n => risingFrame(n, choice.risingPace) }
+  if (mode === 'rising') return { outgoing: false, riseAt: n => risingFrame(n, choice.risingPace), holeRun: RISING_HOLE_RUN }
   return { outgoing: false }
 }

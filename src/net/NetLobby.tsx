@@ -103,7 +103,7 @@ const MODES: readonly { value: NetMode; label: string; rule: string; picture: Re
   },
   // F-100: grey rows with one hole each, and an arrow up.
   {
-    value: 'rising', label: 'Rising', rule: 'Grey rows rise for both, faster over time. Last one standing wins.',
+    value: 'rising', label: 'Rising', rule: 'Grey rows rise for both, faster over time; clearing 2+ lines holds them back. Last one standing wins.',
     picture: <svg viewBox="0 0 56 36" aria-hidden="true">
       <rect x="6" y="26" width="30" height="7" rx="2" fill="#4A5170" /><rect x="6" y="17" width="30" height="7" rx="2" fill="#4A5170" /><rect x="22" y="17" width="6" height="7" fill="#0E1120" /><rect x="12" y="26" width="6" height="7" fill="#0E1120" />
       <path d="M46 30V6M40 12l6-6 6 6" stroke="#FFB547" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />

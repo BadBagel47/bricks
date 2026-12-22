@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-105 — 2026-12-22
+
+Owner: Rising very hard even on Slow. Simulated with the practice bot (levels 3, 5, 7, three seeds, each pace); chose runs of six sharing a hole (`MatchOptions.holeRun`), clears cancelling waiting Rising rows (as in Battle) and a calmer schedule (12/8/5 s, floors 4/2.5/1.5 s, 1.5 % sooner per row). Level 5 on Slow went from about 130 s to about 265 s in the simulation. Owner: "Kör A rek" (old Rising High Scores kept). Checked: unit 189 (new: shared holes, clears hold rows back, new timings), lint 19, build, browser 47, network 5.
+
 ## F-104 — 2026-12-22
 
 Owner: content moves when going to Settings and back. Measured frame by frame: the view transition slid both screens (old up 6 px, new up from 10 px) and the start screen buttons then rose 8 px one by one; High Scores rows the same. Owner: "Kör A rek". View transitions are opacity only (160 ms); `row-in` is a fade; the menu buttons and score rows have no entrance; the lobby tile and invite chip fade. New browser test tracks positions on every frame for Settings, back, High Scores, back and practice; it fails against the previous styles (the 1 Player button moved). Checked: unit 188, lint 19, build, browser 47, network 5.

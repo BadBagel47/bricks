@@ -118,8 +118,9 @@ test('F-100: in Race the bot is beaten when the player reaches the target first,
 
 test('F-100: in Rising rows rise on the board of the bot too, and in Blitz it stops at the time', () => {
   const rising = practice('rising', { pace: 'fast' })
-  rising.run(3000 + 10000)
-  assert.ok(rising.room.state.board.flat().some(cell => cell === 'G'), 'grey rows rose')
+  rising.run(3000 + 30000)
+  const risen = (rising.room as unknown as { battle: { received: number } }).battle
+  assert.ok(risen.received >= 4, `rows came for the bot too (${risen.received})`)
   rising.room.stop()
   const blitz = practice('blitz', { minutes: 2 })
   blitz.run(3000 + 121000)
