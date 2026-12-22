@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | T-022 | Task | External-screen feed: format v1 names only Battle and Score Duel, so Race and Rising are sent as Battle and Blitz as Score Duel (F-100). If Prylen should show the real mode, the format needs an optional mode name, agreed with the Prylen session first | Low | Idea | Standard |
 | F-101 | Feature | Rising easier to read (owner, 2026-12-20: "Hur är reglerna för rising? Hur läser man räkningen på spelskärmen?"). Proposal: under the meter beside the board the seconds to the next row ("Next row 3 s"), the middle of the score row says "Risen" instead of "Rows", and the badge "+2 rising" becomes "+2 next landing"; the rule line in the lobby names the pace (first row after 5 s, then a little faster) | Low | Proposed | Standard |
+| F-104 | Feature | Calm screen changes (owner, 2026-12-22: "Övergångar mellan olika skärmar verkar ofta resultera i att saker rör på sig ... Hur gör vi allt smooth i appen?"). Measured frame by frame (412×855 and 1280×800), Settings and back: every screen change slides the old screen 6 px up while it fades and the new one in from 10 px below, and on the start screen the three buttons then each rise 8 px one after the other (until about 220 ms); High Scores rows rise the same way. Proposal A: a plain cross-fade of about 160 ms for every screen change, nothing slides; buttons and list rows no longer rise on each visit; dialogs, the result card, the countdown and the game's own effects stay; a browser test that follows every screen change frame by frame and fails if anything moves after the fade. Q1: keep the slow float of the logo tiles on the start screen (rec. yes) | Medium | Proposed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-020 | Task | Prepare Bricks for a possible open-source release (owner, 2026-12-19): choose a licence; check the vendored network-kit copy (its licence and whether it can be published, or how to fetch it instead); remove or generalise docs and config that name private infrastructure (trythis-infra, admin pages, secrets' names, hostnames); check the music and sound assets' rights; decide whether to publish the history or start a fresh repository | Low | Idea | Strong |
@@ -202,9 +203,10 @@ The approved High items come from the owner's request of 2026-11-10: use the
 sketch's layout **and behavior**, not only its look. Design reference:
 "Bricks – visuell skiss" (Claude design canvas, artboards 1–5 and A1–A3).
 
-## Proposed runs (2026-12-20)
+## Proposed runs (2026-12-22)
 
-- A: F-101, clearer Rising counters (seconds to the next row under the meter, "Risen", "+2 next landing").
+- A: F-104, calm screen changes (a plain cross-fade, no sliding or rising rows; a frame-by-frame test).
+- B: F-101, clearer Rising counters (seconds to the next row under the meter, "Risen", "+2 next landing").
 
 Not proposed: F-006 (music studio chat); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
