@@ -609,6 +609,9 @@ test('F-100: practice Race, Rising and Blitz: the mode tiles, the own setting of
   await page.getByRole('radio', { name: 'Fast', exact: true }).click()
   await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
   await page.getByRole('img', { name: /^Next row in \d+ s$/ }).waitFor()
+  // F-101: the card beside the board: seconds to the next row and the rows that keep the hole.
+  await page.locator('.rising-card').getByText('Next row', { exact: true }).waitFor()
+  await page.getByRole('img', { name: /^(Same hole for \d+ more rows?|New hole with the next row)$/ }).first().waitFor()
   await lose('Rising')
   await page.getByRole('button', { name: 'Main Menu', exact: true }).click()
   // Blitz: the time runs down in the score row; leaving ends the practice without a result.

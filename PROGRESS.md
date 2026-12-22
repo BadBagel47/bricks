@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-101 — 2026-12-22
+
+Owner asked when the hole moves (after every sixth row, held-back rows counted), then: "Lägg till markeringen och kör tydligare räkning i Rising". New `RisingCard` (next row in seconds, five pips for the rows still sharing the hole, rows waiting for the next landing) beside the board in 1 Player and 2 Players; "Risen" instead of "Rows"; the lobby explains the pace. Zen mode recorded as an idea (F-106). Checked: unit 189, lint 19, build, browser 47 (the practice test reads the card), network 5; phone screenshots of 1 Player and practice.
+
 ## F-105 — 2026-12-22
 
 Owner: Rising very hard even on Slow. Simulated with the practice bot (levels 3, 5, 7, three seeds, each pace); chose runs of six sharing a hole (`MatchOptions.holeRun`), clears cancelling waiting Rising rows (as in Battle) and a calmer schedule (12/8/5 s, floors 4/2.5/1.5 s, 1.5 % sooner per row). Level 5 on Slow went from about 130 s to about 265 s in the simulation. Owner: "Kör A rek" (old Rising High Scores kept). Checked: unit 189 (new: shared holes, clears hold rows back, new timings), lint 19, build, browser 47, network 5.

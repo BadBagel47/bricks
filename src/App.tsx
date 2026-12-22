@@ -11,7 +11,8 @@ import type { CSSProperties, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from './engine/index.ts'
 import { BattleGame } from './engine/battle.ts'
-import { blitzFrames, clockText, MODE_LABEL, risingFrame, soloOptions } from './multiplayer/modes.ts'
+import { blitzFrames, clockText, MODE_LABEL, RISING_HOLE_RUN, risingFrame, soloOptions } from './multiplayer/modes.ts'
+import { RisingCard } from './ui/RisingCard.tsx'
 import { SoloModeRow, SwapText } from './ui/SoloModeRow.tsx'
 import { BLITZ_MINUTES, RISING_PACES, SOLO_MODES, soloOption } from './persistence.ts'
 import type { NetMode } from './net/protocol.ts'
@@ -815,7 +816,7 @@ function App() {
         {soloMode === 'rising' ? <>
           {/* F-100 Rising: the time survived is the main number; the rows box shows the way to the next row. */}
           <div className="solo-hot"><span>Time</span><strong>{clockText(Math.max(soloFrame, soloRef.current?.frame ?? 0) - 59)}</strong></div>
-          <div><span>Rows</span><strong>{risen}</strong><span className="race-bar" role="img" aria-label={`Next row in ${Math.max(0, Math.ceil((nextRise - soloFrame) / 60))} s`}><i style={{ width: `${Math.min(100, Math.max(0, (soloFrame - lastRise) / Math.max(1, nextRise - lastRise) * 100))}%` }} /></span></div>
+          <div><span>Risen</span><strong>{risen}</strong><span className="race-bar" role="img" aria-label={`Next row in ${Math.max(0, Math.ceil((nextRise - soloFrame) / 60))} s`}><i style={{ width: `${Math.min(100, Math.max(0, (soloFrame - lastRise) / Math.max(1, nextRise - lastRise) * 100))}%` }} /></span></div>
         </> : <>
           <div><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
           {soloMode === 'blitz'
@@ -825,7 +826,7 @@ function App() {
         <div><span>Lines</span><strong>{game.lines}</strong></div>
       </aside>
       <Playfield game={game} ghost={gameRules.ghost} colors={personal.blockColors} clear={clearFx} thump={thump} swipeMode onSwipe={apply} swipeArea={gameScreen} />
-      <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}</aside>
+      <aside className="game-side next-panel"><div className="next-box"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>{game.holdEnabled && <HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={game.status === 'playing' && !game.holdUsed} onHold={() => apply('hold')} />}{soloMode === 'rising' && <RisingCard seconds={Math.max(0, Math.ceil((nextRise - soloFrame) / 60))} risen={risen} run={RISING_HOLE_RUN} waiting={soloRef.current?.pending ?? 0} />}</aside>
     </section>
     {(!personal.hideTouchControlsWhenController || !controllerStatus.startsWith('Gamepad connected')) && <TouchControls method={personal.mobileControlMethod} buttonSize={72} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} custom={personal.customLayout} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={game.status === 'playing'} apply={apply} />}
     {/* F-092: under the board only when a controller is connected; Settings shows the full status. */}

@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from '../engine/index.ts'
 import type { GameAction, GameState, Transition } from '../engine/index.ts'
 import { BattleGame } from '../engine/battle.ts'
-import { blitzFrames, clockText, feedMode, framedMode, matchOptions, MODE_LABEL, modeOutcome, risingFrame } from '../multiplayer/modes.ts'
+import { blitzFrames, clockText, feedMode, framedMode, matchOptions, MODE_LABEL, modeOutcome, RISING_HOLE_RUN, risingFrame } from '../multiplayer/modes.ts'
+import { RisingCard } from '../ui/RisingCard.tsx'
 import { actionForCode } from '../input/keyboard.ts'
 import { gamepadActions } from '../input/gamepad.ts'
 import type { InputAction } from '../input/keyboard.ts'
@@ -440,7 +441,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
           {mode === 'race' ? <><strong aria-label={`${round.ownName}: ${raceLeft(game.lines)} lines left`}>{raceLeft(game.lines)} left</strong><span className="race-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, game.lines / target * 100)}%` }} /></span></> : <strong>{game.score.toLocaleString()}</strong>}</div>
         {mode === 'race' ? <div className="score-diff"><span>Lines</span><strong>{target}</strong></div>
           : mode === 'blitz' ? <div className="score-diff match-time"><span>Time</span><strong aria-label={`Time left ${clockText(blitzLeft)}`} className={blitzLeft <= 600 ? 'ending' : undefined}>{clockText(blitzLeft)}</strong></div>
-          : mode === 'rising' ? <div className="score-diff"><span>Rows</span><strong aria-label={`Rows risen ${risen}`}>{risen}</strong></div>
+          : mode === 'rising' ? <div className="score-diff"><span>Risen</span><strong aria-label={`Rows risen ${risen}`}>{risen}</strong></div>
           : <div className="score-diff"><span>Diff</span><strong aria-label="Score difference" className={difference > 0 ? 'ahead' : difference < 0 ? 'behind' : undefined}>{difference > 0 ? '+' : ''}{difference.toLocaleString()}</strong></div>}
         <div className="score-card"><span className="score-name"><PlayerTile name={round.otherName} index={round.host ? 1 : 0} className="score-tile" />{round.otherName}</span>
           {mode === 'race' ? <><strong aria-label={`${round.otherName}: ${raceLeft(opponent?.lines ?? 0)} lines left`}>{raceLeft(opponent?.lines ?? 0)} left</strong><span className="race-bar other" aria-hidden="true"><i style={{ width: `${Math.min(100, (opponent?.lines ?? 0) / target * 100)}%` }} /></span></> : <strong>{opponent?.score.toLocaleString() ?? '0'}</strong>}</div>
@@ -463,7 +464,8 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
           <div className="live-previews">
             <div className="preview-card"><span>Next</span><PiecePreview type={game.next} level={game.level} colors={personal.blockColors} /><NextQueue queue={game.queue} level={game.level} colors={personal.blockColors} /></div>
             {game.holdEnabled && <div><HoldBox type={game.held} level={game.level} colors={personal.blockColors} enabled={!finished && !abandoned && !confirm && !paused && !game.holdUsed && countdown === 0} onHold={() => apply('hold')} /></div>}
-            {(battle || mode === 'rising') && pending > 0 && <div className="incoming-badge" aria-hidden="true"><strong>+{pending}</strong><span>{battle ? 'incoming' : 'rising'}</span></div>}
+            {battle && pending > 0 && <div className="incoming-badge" aria-hidden="true"><strong>+{pending}</strong><span>incoming</span></div>}
+            {mode === 'rising' && <RisingCard seconds={nextRiseSeconds} risen={risen} run={RISING_HOLE_RUN} waiting={pending} />}
           </div>
           <dl className="side-stats" aria-hidden="true"><div><dt>Level</dt><dd>{pad(game.level)}</dd></div><div><dt>Lines</dt><dd>{game.lines}</dd></div></dl>
         </aside>

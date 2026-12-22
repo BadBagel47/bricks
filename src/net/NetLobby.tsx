@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { headToHead, readResults, RESULTS_CHANGED } from '../multiplayer/results.ts'
 import type { NetMode, NetSettings } from './protocol.ts'
 import { Segmented } from '../ui/SettingsControls.tsx'
+import { RISING_START } from '../multiplayer/modes.ts'
 import { tileColor } from './tile-color.ts'
 
 /** F-073: the pieces of the 2 Players lobby (sketch "Bricks – ny lobby", 2026-11-23). */
@@ -143,7 +144,9 @@ export function ModeOptions({ settings, onChange }: { settings: NetSettings; onC
     ? <Segmented label="Time" value={String(settings.minutes) as '2' | '3' | '5'} options={[{ value: '2', label: '2 min' }, { value: '3', label: '3 min' }, { value: '5', label: '5 min' }]} onChange={value => onChange({ minutes: Number(value) as 2 | 3 | 5 })} />
     : <dl className="match-rows"><div><dt>Time</dt><dd>{settings.minutes} min</dd></div></dl>
   if (settings.mode === 'rising') return onChange
-    ? <Segmented label="Pace" value={settings.pace} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={pace => onChange({ pace })} />
+    ? <><Segmented label="Pace" value={settings.pace} options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} onChange={pace => onChange({ pace })} />
+      {/* F-101: what the pace means. */}
+      <p className="field-hint">First row after {RISING_START[settings.pace]}{'\u00a0'}s, then a little sooner each time.</p></>
     : <dl className="match-rows"><div><dt>Pace</dt><dd>{settings.pace[0].toUpperCase() + settings.pace.slice(1)}</dd></div></dl>
   return null
 }

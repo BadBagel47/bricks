@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-22, F-101)
+- Rising shows a card beside the board: seconds to the next row, how many more rows keep the hole in place, and rows waiting for your next landing.
+
 ### Changed (2026-12-22, F-105)
 - Rising is gentler: grey rows come in runs of six with the hole in the same column, clearing two or more lines at once holds waiting rows back, and the rows come more slowly (Slow from every 12 s, never faster than every 4 s).
 
