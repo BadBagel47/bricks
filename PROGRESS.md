@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-106 — 2026-12-23
+
+Owner: Zen with a normal game over, no High Scores, zen music; "Kör A, ja på Q1". Engine option `steadySpeed` (gravity from the starting level); `SoloMode` 'zen' (listed modes exclude it, records never count); App: Zen in the mode row, no `setDanger`, game over with Played time and no list. The cycle symbol moved to the top right corner of its segment (it covered "Rising" on a 360 px phone with four modes). The music studio is a separate chat not reachable from here: request written to `docs/music/REQUESTS.md`, owner given a text to paste. Checked: unit 191 (steady speed, Zen saves nothing), lint 19, build, browser 48 (Zen flow), network 5.
+
 ## F-101 — 2026-12-22
 
 Owner asked when the hole moves (after every sixth row, held-back rows counted), then: "Lägg till markeringen och kör tydligare räkning i Rising". New `RisingCard` (next row in seconds, five pips for the rows still sharing the hole, rows waiting for the next landing) beside the board in 1 Player and 2 Players; "Risen" instead of "Rows"; the lobby explains the pace. Zen mode recorded as an idea (F-106). Checked: unit 189, lint 19, build, browser 47 (the practice test reads the card), network 5; phone screenshots of 1 Player and practice.

@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Added (2026-12-23, F-106)
+- Zen in 1 Player: a calm mode where the pieces keep the starting speed; the game ends as usual and shows your score, lines and time played, without High Scores.
+
 ### Changed (2026-12-22, F-101)
 - Rising shows a card beside the board: seconds to the next row, how many more rows keep the hole in place, and rows waiting for your next landing.
 

@@ -944,7 +944,7 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 /* F-102: the chosen Blitz or Rising shows a cycle symbol (the name stays centred); it turns a quarter per step.
    The 1 Player button's text slides to the new choice and the button pulses softly once. */
 .solo-modes button{position:relative}
-.solo-modes .cycle-icon{position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transform:rotate(calc(var(--turns, 0) * 90deg));transition:transform 260ms cubic-bezier(.3,.9,.3,1.2)}
+.solo-modes .cycle-icon{position:absolute;right:4px;top:4px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transform:rotate(calc(var(--turns, 0) * 90deg));transition:transform 260ms cubic-bezier(.3,.9,.3,1.2)}
 .swap-text{position:relative;display:inline-grid;overflow:hidden;vertical-align:bottom}
 .swap-text>span{grid-area:1/1}
 .swap-new{animation:swap-in 260ms cubic-bezier(.2,.8,.2,1) both}

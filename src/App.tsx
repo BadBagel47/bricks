@@ -14,7 +14,7 @@ import { BattleGame } from './engine/battle.ts'
 import { blitzFrames, clockText, MODE_LABEL, RISING_HOLE_RUN, risingFrame, soloOptions } from './multiplayer/modes.ts'
 import { RisingCard } from './ui/RisingCard.tsx'
 import { SoloModeRow, SwapText } from './ui/SoloModeRow.tsx'
-import { BLITZ_MINUTES, RISING_PACES, SOLO_MODES, soloOption } from './persistence.ts'
+import { BLITZ_MINUTES, LISTED_SOLO_MODES, RISING_PACES, SOLO_MODES, soloOption } from './persistence.ts'
 import type { NetMode } from './net/protocol.ts'
 import { NET_MODES } from './net/protocol.ts'
 import type { GameAction, GameEvent, GameState } from './engine/index.ts'
@@ -313,8 +313,9 @@ function App() {
     const rules = playRules(singlePlayer.rules)
     gameRulesRef.current = rules
     setGameRules(rules)
-    const fresh = createGame({ startLevel: singlePlayer.startLevel, hardDropEnabled: personal.hardDropEnabled, holdEnabled: rules.hold, rules: engineRules(rules) })
     const mode = typeof chosen === 'string' ? chosen : singlePlayer.mode
+    // F-106 Zen: the speed stays at the starting level.
+    const fresh = createGame({ startLevel: singlePlayer.startLevel, hardDropEnabled: personal.hardDropEnabled, holdEnabled: rules.hold, rules: engineRules(rules), steadySpeed: mode === 'zen' })
     soloModeRef.current = mode
     setSoloMode(mode)
     playMsRef.current = 0
@@ -322,9 +323,10 @@ function App() {
     const choice = { blitzMinutes: settings.blitzMinutes, risingPace: settings.risingPace }
     soloChoiceRef.current = choice
     setSoloChoice(choice)
-    soloRef.current = mode === 'endless' ? null : new BattleGame(fresh, fresh.randomizer.seed, 'guest', soloOptions(mode, choice))
+    soloRef.current = mode === 'endless' || mode === 'zen' ? null : new BattleGame(fresh, fresh.randomizer.seed, 'guest', soloOptions(mode, choice))
     audio.beginGame(personal)
-    audio.setDanger(fresh.board)
+    // F-106: Zen's music stays calm (no danger build-up) until it has its own track.
+    if (mode !== 'zen') audio.setDanger(fresh.board)
     runIdRef.current = makeRunId()
     setGameSession((session) => session + 1)
     setResultRank(null)
@@ -356,8 +358,12 @@ function App() {
       return []
     })
     if (announcements.length) setGameAnnouncement(announcements.join(' '))
-    if (events.some((event) => event.type === 'locked' || event.type === 'linesCleared')) audioRef.current?.setDanger(next.board)
-    if (previous.status !== 'gameOver' && next.status === 'gameOver') {
+    if (soloModeRef.current !== 'zen' && events.some((event) => event.type === 'locked' || event.type === 'linesCleared')) audioRef.current?.setDanger(next.board)
+    if (previous.status !== 'gameOver' && next.status === 'gameOver' && soloModeRef.current === 'zen') {
+      // F-106: Zen keeps no High Scores.
+      gameOverAtRef.current = performance.now()
+      setResultRank(null); setIsNewRecord(false)
+    } else if (previous.status !== 'gameOver' && next.status === 'gameOver') {
       gameOverAtRef.current = performance.now()
       const result = addHighscore(highscoresRef.current, {
         id: runIdRef.current,
@@ -572,8 +578,8 @@ function App() {
       if (previous && gameRef.current.status === 'playing') {
         const solo = soloRef.current
         let transition
+        playMsRef.current += now - previous
         if (solo) {
-          playMsRef.current += now - previous
           transition = solo.advanceTo(Math.floor(playMsRef.current * 60 / 1000))
           // Blitz ends at its time without a top-out; it still sounds and saves like a game over.
           if (solo.ending === 'time' && gameRef.current.status === 'playing') transition = { ...transition, events: [...transition.events, { type: 'gameOver' as const }] }
@@ -789,7 +795,7 @@ function App() {
       </div>
       <div id="score-panel" role="tabpanel" aria-labelledby={`score-tab-${scoreTab}`}>
         {scoreTab === 'single'
-          ? <Segmented label="1 Player mode" value={scoreSoloMode} options={SOLO_MODES.map(mode => ({ value: mode, label: SOLO_LABEL[mode] }))} onChange={setScoreSoloMode} />
+          ? <Segmented label="1 Player mode" value={scoreSoloMode} options={LISTED_SOLO_MODES.map(mode => ({ value: mode, label: SOLO_LABEL[mode] }))} onChange={setScoreSoloMode} />
           : <Segmented label="2 Players mode" value={scoreDuoMode} options={DUO_MODES.map(mode => ({ value: mode, label: MODE_LABEL[mode] }))} onChange={setScoreDuoMode} />}
         {/* F-102: Blitz and Rising have a list per time or pace; it opens on the one you play. */}
         {scoreTab === 'single' && scoreSoloMode === 'blitz' && <Segmented label="Blitz time" value={String(listBlitz) as '2' | '3' | '5'} options={BLITZ_MINUTES.map(minutes => ({ value: String(minutes) as '2' | '3' | '5', label: `${minutes} min` }))} onChange={value => setScoreBlitz(Number(value) as BlitzMinutes)} />}
@@ -847,11 +853,14 @@ function App() {
     {game.status === 'gameOver' && createPortal(<div className="game-overlay"><section className="overlay-card result-card choices" role="dialog" aria-modal="true" aria-labelledby="overlay-title" ref={gameOverChoices}>
       <header className="result-card-head"><h1 id="overlay-title" tabIndex={-1}>{soloRef.current?.ending === 'time' ? "Time's up" : 'Game over'}</h1>{isNewRecord ? <p className="record-badge">New record</p> : resultRank ? <p className="record-badge rank">#{resultRank} on your list</p> : null}</header>
       {notice && <p className="notice" role="status" key={notice}>{notice}</p>}
-      {soloMode === 'rising'
+      {soloMode === 'zen'
+        ? <div className="final-score"><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
+        : soloMode === 'rising'
         ? <div className="final-score"><span>Time survived · {PACE_LABEL[soloChoice.risingPace]}</span><strong>{clockText(soloRef.current?.endedFrame ?? 0)}</strong></div>
         : <div className="final-score"><span>{soloMode === 'blitz' ? `Score in ${soloChoice.blitzMinutes} minutes` : 'Final score'}</span><strong>{game.score.toLocaleString()}</strong></div>}
+      {soloMode === 'zen' ? <div className="result-stats"><div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div><div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Played</span><strong>{clockText(Math.floor(playMsRef.current * 60 / 1000))}</strong></div></div> : <>
       <div className="result-stats">{soloMode === 'rising' ? <div><span>Score</span><strong>{game.score.toLocaleString()}</strong></div> : <div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>}<div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Best</span><strong>{bestScore === null ? '—' : soloMode === 'rising' ? clockText(bestScore.frames ?? 0) : bestScore.score.toLocaleString()}</strong></div></div>
-      <HighscoreTable records={modeList.slice(0, 5)} compact highlight={runIdRef.current} mode={soloMode} />
+      <HighscoreTable records={modeList.slice(0, 5)} compact highlight={runIdRef.current} mode={soloMode} /></>}
       <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
   </>
 
@@ -884,11 +893,11 @@ function focusableControls(scope: HTMLElement): HTMLElement[] {
 /** F-100: 2 Players' modes in High Scores, Battle first as in the lobby. */
 const DUO_MODES = NET_MODES
 /** F-100: 1 Player's modes as the menu and High Scores name them. */
-const SOLO_LABEL: Record<SoloMode, string> = { endless: 'Endless', blitz: 'Blitz', rising: 'Rising' }
+const SOLO_LABEL: Record<SoloMode, string> = { endless: 'Endless', blitz: 'Blitz', rising: 'Rising', zen: 'Zen' }
 const PACE_LABEL: Record<RisingPaceChoice, string> = { slow: 'Slow', normal: 'Normal', fast: 'Fast' }
 /** F-102: what the 1 Player button starts, e.g. "Blitz · 3 min". */
 function soloTitle(settings: SinglePlayerSettings): string {
-  return settings.mode === 'blitz' ? `Blitz · ${settings.blitzMinutes} min` : settings.mode === 'rising' ? `Rising · ${PACE_LABEL[settings.risingPace]}` : 'Endless'
+  return settings.mode === 'blitz' ? `Blitz · ${settings.blitzMinutes} min` : settings.mode === 'rising' ? `Rising · ${PACE_LABEL[settings.risingPace]}` : SOLO_LABEL[settings.mode]
 }
 
 function HighscoreTable({ records, compact = false, highlight, mode = 'endless' }: { records: readonly HighscoreRecord[]; compact?: boolean; highlight?: string; mode?: SoloMode }) {

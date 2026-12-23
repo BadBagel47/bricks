@@ -534,3 +534,12 @@ test('dropPosition finds the landing spot used by Hard Drop and the ghost piece'
   const locked = dropped.state.board.flatMap((row, y) => row.flatMap((cell, x) => cell ? [[x, y]] : []))
   assert.deepEqual(locked.sort(), pieceCells(landed).map(([x, y]) => [x, y]).sort())
 })
+
+test('F-106 Zen: with steady speed the pieces keep the starting level speed when the level rises', async () => {
+  const { createGame, advanceFrames } = await import('../src/engine/index.ts')
+  const steady = { ...createGame({ seed: 4, startLevel: 0, steadySpeed: true }), level: 15 }
+  const normal = { ...createGame({ seed: 4, startLevel: 0 }), level: 15 }
+  const fell = (game: typeof steady) => advanceFrames(game, 48).state.active!.y - game.active!.y
+  assert.equal(fell(steady), 1, 'level 0 speed: one row in 48 frames')
+  assert.ok(fell(normal) > 1, 'without it level 15 falls faster')
+})

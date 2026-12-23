@@ -52,6 +52,8 @@ export interface GameOptions {
   readonly hardDropEnabled?: boolean
   /** Default: Classic. */
   readonly rules?: GameRules
+  /** F-106 Zen: pieces keep falling at the starting level's speed while the level still counts up. */
+  readonly steadySpeed?: boolean
 }
 
 export interface GameState {
@@ -77,6 +79,8 @@ export interface GameState {
   /** Upcoming pieces after `next` (preview − 1 of them). */
   readonly queue: readonly PieceType[]
   /** Lock delay: frames the active piece has rested, restarts used, and the lowest row it reached. */
+  /** F-106 Zen: the speed stays at the starting level (only present when true). */
+  readonly steadySpeed?: boolean
   readonly lockFrames: number
   readonly lockResets: number
   readonly lowestY: number

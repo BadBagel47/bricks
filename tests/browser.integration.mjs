@@ -705,6 +705,23 @@ test('F-104: screen changes only cross-fade: nothing on the new screen moves whi
   await still('to practice', () => page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click(), ['.lobby-versus', '.lobby-modes'])
 })
 
+test('F-106: Zen: chosen on the start screen, ends as usual, shows time played and keeps no High Scores', async () => {
+  const page = await open({ viewport: { width: 412, height: 915 }, mobile: true })
+  await page.getByRole('radiogroup', { name: '1 Player mode' }).getByRole('radio', { name: 'Zen', exact: true }).click()
+  await page.locator('#solo-mode-name').getByText('Zen', { exact: true }).waitFor()
+  await page.getByRole('button', { name: '1 Player', exact: true }).click()
+  const over = page.getByRole('dialog', { name: 'Game over' })
+  for (let i = 0; i < 80 && !(await over.count()); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(100) }
+  await over.getByText('Played', { exact: true }).waitFor()
+  assert.equal(await over.getByRole('table').count(), 0, 'no High Scores list')
+  assert.equal(await page.evaluate(() => (localStorage.getItem('bricks.highscores.v1') ?? '').includes('zen')), false, 'nothing saved')
+  await page.waitForTimeout(800)
+  await over.getByRole('button', { name: 'Main Menu', exact: true }).click()
+  await page.getByRole('button', { name: 'High Scores', exact: true }).click()
+  await page.getByRole('tablist', { name: 'High Scores' }).waitFor()
+  assert.equal(await page.getByRole('radiogroup', { name: '1 Player mode' }).getByRole('radio', { name: 'Zen' }).count(), 0, 'Zen has no list')
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

@@ -44,8 +44,10 @@ export interface PersonalSettings {
 }
 
 /** F-100: 1 Player's modes: Endless (the game as before), Blitz (two minutes) and Rising (grey rows rise). */
-export type SoloMode = 'endless' | 'blitz' | 'rising'
-export const SOLO_MODES: readonly SoloMode[] = ['endless', 'blitz', 'rising']
+export type SoloMode = 'endless' | 'blitz' | 'rising' | 'zen'
+/** F-106: Zen is a calm fourth mode without High Scores. */
+export const SOLO_MODES: readonly SoloMode[] = ['endless', 'blitz', 'rising', 'zen']
+export const LISTED_SOLO_MODES: readonly SoloMode[] = ['endless', 'blitz', 'rising']
 /** F-102: Blitz's minutes and Rising's pace, chosen on the start screen; each has its own High Scores list. */
 export const BLITZ_MINUTES = [2, 3, 5] as const
 export type BlitzMinutes = (typeof BLITZ_MINUTES)[number]
@@ -55,7 +57,7 @@ export type RisingPaceChoice = (typeof RISING_PACES)[number]
 export function soloOption(mode: SoloMode, settings: Pick<SinglePlayerSettings, 'blitzMinutes' | 'risingPace'>): string {
   return mode === 'blitz' ? String(settings.blitzMinutes) : mode === 'rising' ? settings.risingPace : ''
 }
-const DEFAULT_OPTION: Record<SoloMode, string> = { endless: '', blitz: '2', rising: 'normal' }
+const DEFAULT_OPTION: Record<SoloMode, string> = { endless: '', blitz: '2', rising: 'normal', zen: '' }
 
 export interface SinglePlayerSettings {
   readonly version: 1
@@ -181,10 +183,10 @@ export function modeRecords(records: readonly HighscoreRecord[], mode: SoloMode,
   return rankRecords(records.filter(record => record.mode === mode && record.option === option))
 }
 
-const counts = (record: HighscoreRecord) => record.mode === 'rising' ? (record.frames ?? 0) > 0 : record.score > 0
+const counts = (record: HighscoreRecord) => record.mode === 'zen' ? false : record.mode === 'rising' ? (record.frames ?? 0) > 0 : record.score > 0
 /** Ten per list, each list ranked on its own. */
 function topPerMode(records: readonly HighscoreRecord[]): HighscoreRecord[] {
-  const lists = SOLO_MODES.flatMap(mode => (mode === 'blitz' ? BLITZ_MINUTES.map(String) : mode === 'rising' ? [...RISING_PACES] : ['']).map(option => [mode, option] as const))
+  const lists = LISTED_SOLO_MODES.flatMap(mode => (mode === 'blitz' ? BLITZ_MINUTES.map(String) : mode === 'rising' ? [...RISING_PACES] : ['']).map(option => [mode, option] as const))
   return lists.flatMap(([mode, option]) => modeRecords(records, mode, option).slice(0, 10))
 }
 
