@@ -4,7 +4,7 @@ import { archiveOwner, battleHighscores, duelHighscores, headToHead, OWNER_STORA
 import type { MatchResult } from './results.ts'
 import './results.css'
 import { useChoiceKeys } from '../ui/choice-keys.ts'
-import { MODE_LABEL } from './modes.ts'
+import { MODE_LABEL, survivalGap, survivalTime } from './modes.ts'
 import { PlayerTile } from '../net/NetLobby.tsx'
 import { EmptyScores } from '../ui/EmptyScores.tsx'
 
@@ -12,12 +12,6 @@ const OUTCOME_LABEL = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const
 
 function rememberedOwner(): string | null {
   try { return localStorage.getItem(OWNER_STORAGE_KEY) } catch { return null }
-}
-
-/** Survival time as m:ss.s from 60 Hz frames. */
-export function survivalTime(frame: number): string {
-  const seconds = frame / 60
-  return `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`
 }
 
 function YouMark({ own }: { own: boolean }) {
@@ -86,9 +80,9 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
   const loser = own.outcome === 'win' ? other : own
   const who = (p: typeof own) => p === own ? 'You' : p.name
   const subtitle = survival
-    ? own.outcome === 'draw' ? 'Both boards topped out together' : `${who(winner)} survived ${(Math.abs(own.battle!.frame - other.battle!.frame) / 60).toFixed(1)} s longer`
+    ? own.outcome === 'draw' ? 'Both boards topped out together' : `${who(winner)} survived ${survivalGap(own.battle!.frame, other.battle!.frame)} longer`
     : race
-      ? own.outcome === 'draw' ? 'Both cleared the lines together' : reached(winner) ? `${who(winner)} cleared ${goal} lines first` : `${who(loser)} topped out`
+      ? own.outcome === 'draw' ? reached(own) ? 'Both cleared the lines together' : 'Both boards topped out together' : reached(winner) ? `${who(winner)} cleared ${goal} lines first` : `${who(loser)} topped out`
       : own.outcome === 'draw' ? 'Equal scores' : `${own.outcome === 'win' ? 'Ahead' : 'Behind'} by ${difference.toLocaleString()} points`
   const record = headToHead(archive.some(m => m.id === result.id) ? archive : [...archive, result], result.mode, own.uid, other.uid)
   return createPortal(<main ref={screen} className={`match-results choices outcome-${own.outcome}`} aria-label="Match results">
@@ -104,7 +98,7 @@ export function MatchResults({ result, uid, saving, saveError, actionError, busy
         <td className="player"><PlayerTile name={p.name} index={index} className="result-tile" /><span className="pname">{p.name}</span></td>
         {/* F-089: the number that decided the match is the big one: survival in Battle, points in Score Duel. */}
         <td className="score">{survival && p.battle ? survivalTime(p.battle.frame) : race && p.battle ? reached(p) ? survivalTime(p.battle.frame) : `${p.lines}/${goal}` : p.score.toLocaleString()}</td>
-        <td className="meta">{battle && p.battle ? <>Rows sent <b>{p.battle.sent}</b> · Cancelled <b>{p.battle.cancelled}</b></> : <>Level <b>{String(p.level).padStart(2, '0')}</b> · Lines <b>{p.lines}</b></>}</td>
+        <td className="meta">{battle && p.battle ? <><span>Rows sent <b>{p.battle.sent}</b></span><span className="meta-sep"> · </span><span>Cancelled <b>{p.battle.cancelled}</b></span></> : <><span>Level <b>{String(p.level).padStart(2, '0')}</b></span><span className="meta-sep"> · </span><span>Lines <b>{p.lines}</b></span></>}</td>
         <td className={`outcome ${p.outcome}`}>{p.outcome === 'win' ? 'Winner' : OUTCOME_LABEL[p.outcome]}</td>
       </tr>)}</tbody></table>
     {!practice && <section className="result-card-box" aria-label="Head to head">

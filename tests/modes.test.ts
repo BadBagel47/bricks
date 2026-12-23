@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createGame, MODERN_RULES } from '../src/engine/index.ts'
 import { BattleGame } from '../src/engine/battle.ts'
-import { blitzFrames, clockText, matchOptions, modeOutcome, risingFrame } from '../src/multiplayer/modes.ts'
+import { blitzFrames, clockText, elapsedText, matchOptions, modeOutcome, risingFrame, survivalGap, survivalTime } from '../src/multiplayer/modes.ts'
 import { validResult } from '../src/multiplayer/results.ts'
 import type { MatchResult } from '../src/multiplayer/results.ts'
 import { DEFAULT_NET_SETTINGS } from '../src/net/protocol.ts'
@@ -95,4 +95,16 @@ test('B-067: Blitz time-up without engine events still reports a game over, once
   assert.equal(shown.events.filter(event => event.type === 'gameOver').length, 1)
   assert.equal(withTimeUp(timed, last.state, timed.advanceTo(200)).events.length, 0, 'not again afterwards')
   assert.equal(withTimeUp(null, before, last), last, 'Score Duel is untouched')
+})
+
+test('B-071, B-072: survival times show whole tenths reached, the gap matches them, and time played counts whole seconds', () => {
+  assert.equal(survivalTime(3598), '0:59.9')
+  assert.equal(survivalTime(3600), '1:00.0')
+  assert.equal(survivalTime(216), '0:03.6')
+  assert.equal(survivalGap(216, 220), 'less than 0.1\u00a0s')
+  assert.equal(survivalGap(216, 222), '0.1\u00a0s')
+  assert.equal(survivalGap(600, 300), '5.0\u00a0s')
+  assert.equal(elapsedText(119), '0:01')
+  assert.equal(elapsedText(120), '0:02')
+  assert.equal(elapsedText(0), '0:00')
 })

@@ -1012,3 +1012,20 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
   .menu-actions{gap:10px}
   .menu-actions .mode-card,.menu-actions .menu-secondary{min-height:54px}
 }
+
+/* B-071: on wider screens the five mode tiles stand in one row. */
+@media(min-width:600px){.lobby-modes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* B-071: on computer screens up to about 860 px tall the player cards are a little smaller, so Start
+   Practice and Start Match are on screen without scrolling. */
+@media(min-width:600px) and (max-height:860px){
+  .lobby-card{padding:12px 8px 10px;gap:5px}
+  .lobby-tile{width:48px;height:48px;font-size:26px}
+}
+/* B-071: a seven-digit best score fits its box instead of widening it. */
+.result-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.result-stats strong.long{font-size:16px}
+@media(max-width:400px){.result-stats strong.long{font-size:13px}}
+/* B-071: page titles stay on one line; the player's name beside them gives way with "…". */
+.subpage-title{white-space:nowrap}
+/* B-071: on narrow phones a High Scores row puts its rules on a second line instead of cutting them off. */
+@media(max-width:400px){.score-cards .meta>.meta-sep{display:none}.score-cards .meta>.rules-tag{display:block}}

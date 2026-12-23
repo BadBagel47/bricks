@@ -11,7 +11,7 @@ import type { CSSProperties, FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from './engine/index.ts'
 import { BattleGame } from './engine/battle.ts'
-import { blitzFrames, clockText, MODE_LABEL, RISING_HOLE_RUN, risingFrame, soloOptions } from './multiplayer/modes.ts'
+import { blitzFrames, clockText, elapsedText, MODE_LABEL, RISING_HOLE_RUN, risingFrame, soloOptions } from './multiplayer/modes.ts'
 import { RisingCard } from './ui/RisingCard.tsx'
 import { SoloModeRow, SwapText } from './ui/SoloModeRow.tsx'
 import { BLITZ_MINUTES, LISTED_SOLO_MODES, RISING_PACES, SOLO_MODES, soloOption } from './persistence.ts'
@@ -354,7 +354,7 @@ function App() {
       if (event.type === 'levelChanged') return [`Level ${event.to}.`]
       if (event.type === 'paused') return ['Game paused.']
       if (event.type === 'resumed') return ['Game resumed.']
-      if (event.type === 'gameOver') return [soloRef.current?.ending === 'time' ? `Time's up. Final score ${next.score.toLocaleString()}.` : soloModeRef.current === 'rising' ? `Game over. Survived ${clockText(soloRef.current?.endedFrame ?? 0)}.` : `Game over. Final score ${next.score.toLocaleString()}.`]
+      if (event.type === 'gameOver') return [soloRef.current?.ending === 'time' ? `Time's up. Final score ${next.score.toLocaleString()}.` : soloModeRef.current === 'rising' ? `Game over. Survived ${elapsedText(soloRef.current?.endedFrame ?? 0)}.` : `Game over. Final score ${next.score.toLocaleString()}.`]
       return []
     })
     if (announcements.length) setGameAnnouncement(announcements.join(' '))
@@ -821,8 +821,8 @@ function App() {
       <aside className="game-side game-stats">
         {soloMode === 'rising' ? <>
           {/* F-100 Rising: the time survived is the main number; the rows box shows the way to the next row. */}
-          <div className="solo-hot"><span>Time</span><strong>{clockText(Math.max(soloFrame, soloRef.current?.frame ?? 0) - 59)}</strong></div>
-          <div><span>Risen</span><strong>{risen}</strong><span className="race-bar" role="img" aria-label={`Next row in ${Math.max(0, Math.ceil((nextRise - soloFrame) / 60))} s`}><i style={{ width: `${Math.min(100, Math.max(0, (soloFrame - lastRise) / Math.max(1, nextRise - lastRise) * 100))}%` }} /></span></div>
+          <div className="solo-hot"><span>Time</span><strong>{elapsedText(Math.max(soloFrame, soloRef.current?.frame ?? 0))}</strong></div>
+          <div><span>Risen</span><strong>{soloRef.current?.applied ?? 0}</strong><span className="race-bar" role="img" aria-label={`Next row in ${Math.max(0, Math.ceil((nextRise - soloFrame) / 60))} s`}><i style={{ width: `${Math.min(100, Math.max(0, (soloFrame - lastRise) / Math.max(1, nextRise - lastRise) * 100))}%` }} /></span></div>
         </> : <>
           <div><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
           {soloMode === 'blitz'
@@ -856,10 +856,10 @@ function App() {
       {soloMode === 'zen'
         ? <div className="final-score"><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
         : soloMode === 'rising'
-        ? <div className="final-score"><span>Time survived · {PACE_LABEL[soloChoice.risingPace]}</span><strong>{clockText(soloRef.current?.endedFrame ?? 0)}</strong></div>
+        ? <div className="final-score"><span>Time survived · {PACE_LABEL[soloChoice.risingPace]}</span><strong>{elapsedText(soloRef.current?.endedFrame ?? 0)}</strong></div>
         : <div className="final-score"><span>{soloMode === 'blitz' ? `Score in ${soloChoice.blitzMinutes} minutes` : 'Final score'}</span><strong>{game.score.toLocaleString()}</strong></div>}
-      {soloMode === 'zen' ? <div className="result-stats"><div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div><div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Played</span><strong>{clockText(Math.floor(playMsRef.current * 60 / 1000))}</strong></div></div> : <>
-      <div className="result-stats">{soloMode === 'rising' ? <div><span>Score</span><strong>{game.score.toLocaleString()}</strong></div> : <div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>}<div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Best</span><strong>{bestScore === null ? '—' : soloMode === 'rising' ? clockText(bestScore.frames ?? 0) : bestScore.score.toLocaleString()}</strong></div></div>
+      {soloMode === 'zen' ? <div className="result-stats"><div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div><div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Played</span><strong>{elapsedText(Math.floor(playMsRef.current * 60 / 1000))}</strong></div></div> : <>
+      <div className="result-stats">{soloMode === 'rising' ? <div><span>Score</span><strong>{game.score.toLocaleString()}</strong></div> : <div><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>}<div><span>Lines</span><strong>{game.lines}</strong></div><div><span>Best</span><strong className={bestScore && soloMode !== 'rising' && bestScore.score >= 1_000_000 ? 'long' : undefined}>{bestScore === null ? '—' : soloMode === 'rising' ? elapsedText(bestScore.frames ?? 0) : bestScore.score.toLocaleString()}</strong></div></div>
       <HighscoreTable records={modeList.slice(0, 5)} compact highlight={runIdRef.current} mode={soloMode} /></>}
       <button className="button button-primary" data-choice data-choice-default onClick={playAgain}>Play Again</button><button className="secondary-card" data-choice onClick={() => { audioRef.current?.leaveGame(); setCapture(null); setGamepadCapture(null); setView('menu') }}>Main Menu</button></section></div>, document.body)}
   </>
@@ -877,7 +877,7 @@ function App() {
           onCycle={(mode) => { saveSinglePlayer(mode === 'blitz' ? { ...singlePlayer, blitzMinutes: BLITZ_MINUTES[(BLITZ_MINUTES.indexOf(singlePlayer.blitzMinutes) + 1) % BLITZ_MINUTES.length] } : { ...singlePlayer, risingPace: RISING_PACES[(RISING_PACES.indexOf(singlePlayer.risingPace) + 1) % RISING_PACES.length] }); setModePulse(value => value + 1) }} />
         {/* F-075: offline 2 Players cannot host or join; since F-098 (Q1) it opens for practice against the computer. */}
         <button className="mode-card" data-choice="2" onClick={() => setView('multiplayer')}><span className="mode-copy"><strong>2 Players</strong>{!online && <small>Practice only offline</small>}</span></button>
-        <button className="secondary-card menu-secondary" data-choice="3" onClick={() => setView('highScores')}>High Scores</button>
+        <button className="secondary-card menu-secondary" data-choice="3" onClick={() => { setScoreBlitz(null); setScoreRising(null); setScoreSoloMode(singlePlayer.mode === 'zen' ? 'endless' : singlePlayer.mode); setView('highScores') }}>High Scores</button>
         {notice && <p className="notice menu-notice" role="status">{notice}</p>}
       </div>
     </section>
@@ -904,7 +904,7 @@ function HighscoreTable({ records, compact = false, highlight, mode = 'endless' 
   const rising = mode === 'rising'
   return <table className={`score-cards${compact ? ' compact' : ''}`} aria-label={`1 Player ${SOLO_LABEL[mode]} highscores`}>
     <thead className="visually-hidden"><tr><th>#</th><th>Player</th><th>{rising ? 'Score, lines and rules' : 'Level, lines and rules'}</th><th>{rising ? 'Time survived' : 'Score'}</th></tr></thead>
-    <tbody>{records.map((record, index) => <tr key={record.id} className={record.id === highlight ? 'own' : undefined}><td className="rank">{index + 1}</td><td className="name">{record.username}</td><td className="meta">{rising ? `${record.score.toLocaleString()}\u00a0pts` : `Level\u00a0${String(record.level).padStart(2, '0')}`} · {record.lines} lines · <span className={`rules-tag ${record.rules}`}>{record.rules === 'modern' ? 'Modern' : record.rules === 'custom' ? 'Custom' : 'Classic'}</span></td><td className="value">{rising ? clockText(record.frames ?? 0) : record.score.toLocaleString()}</td></tr>)}</tbody>
+    <tbody>{records.map((record, index) => <tr key={record.id} className={record.id === highlight ? 'own' : undefined}><td className="rank">{index + 1}</td><td className="name">{record.username}</td><td className="meta">{rising ? `${record.score.toLocaleString()}\u00a0pts` : `Level\u00a0${String(record.level).padStart(2, '0')}`} · {record.lines} lines<span className="meta-sep"> · </span><span className={`rules-tag ${record.rules}`}>{record.rules === 'modern' ? 'Modern' : record.rules === 'custom' ? 'Custom' : 'Classic'}</span></td><td className="value">{rising ? elapsedText(record.frames ?? 0) : record.score.toLocaleString()}</td></tr>)}</tbody>
   </table>
 }
 

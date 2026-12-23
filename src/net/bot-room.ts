@@ -55,7 +55,9 @@ export class BotRoom implements KitRoom {
   playerBoard: string | null = null
   private readonly clock: () => number
 
+  readonly practiceLevel: number
   constructor(round: BotRound, level: number, options: { now?: () => number; autoRun?: boolean } = {}) {
+    this.practiceLevel = level
     this.round = round
     this.style = botStyle(level)
     this.random = botRandom(round.seed ^ 0x5bd1e995)

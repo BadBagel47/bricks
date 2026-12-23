@@ -6,6 +6,12 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-23, B-071, B-072)
+- Long names end with "…" in the match bar; titles stay on one line; High Scores rows keep the rules readable on narrow phones; a seven-digit best score fits its box.
+- Survival times and "survived … longer" agree (under a tenth says "less than 0.1 s"); Rising and Zen times count whole seconds reached on screen, in the result and in High Scores.
+- Practice shows the computer's level instead of a connection and room chip, and the board keeps its size when the game ends.
+- High Scores opens on the mode you last played; Risen counts the rows that came up; a reload during a finished match keeps "Winner" or "Time's up".
+
 ### Fixed (2026-12-23, B-069, B-070)
 - The match screen fits computers and small phones: the side column ends with the board and the meter is as tall as the board.
 - Landscape phones: the 1 Player board is taller and the boxes beside it stay clear of the buttons; dialogs and the match result keep their buttons on screen; the start screen fits.

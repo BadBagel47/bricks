@@ -26,6 +26,8 @@
 .score-card span{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 /* F-085: the player's own tile beside the name. */
 .score-card .score-name{display:flex;align-items:center;gap:7px}
+/* B-071: the name itself shrinks with "…" (the flex row kept the ellipsis from showing). */
+.score-card .score-name>.name-text{min-width:0;flex:0 1 auto}
 .score-card .score-tile{flex:none;width:20px;height:20px;border-radius:5px;font-size:12px;animation:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.25);overflow:visible}
 .score-card strong{font:700 22px/1.2 var(--display);font-variant-numeric:tabular-nums}
 .score-card.own strong{color:var(--accent)}
@@ -80,7 +82,8 @@
   .multiplayer-game .control-hint{display:none}
   .multiplayer-game .touch-controls{--touch-size:min(var(--preferred-touch-size),calc((100vw - 28px - var(--touch-group-gap, 0px) - (var(--touch-count, 5) - 1) * 8px) / var(--touch-count, 5)),60px)}
   .multiplayer-game .touch-split{--touch-size:min(var(--preferred-touch-size),calc((100vw - 68px) / 6.2),60px)}
-  .multiplayer-game:has(.touch-split){--chrome:calc(280px + var(--touch-size, 56px) * 0.6)}
+  /* B-071: by the chosen controls, not by the buttons shown, so the board keeps its size when they go at the end. */
+  .multiplayer-game.controls-split{--chrome:calc(280px + var(--touch-size, 56px) * 0.6)}
 }
 @media(max-width:360px){
   .match-chip{padding:0 9px;font-size:13px}
@@ -148,7 +151,7 @@
 
 /* B-039: on wide touch screens Row and Swipe sit below the boards, so the boards make room. */
 @media(min-width:901px) and (min-height:501px) and (hover:none) and (pointer:coarse){
-  .multiplayer-game:has(.touch-controls:not(.touch-split)){--chrome:314px}
+  .multiplayer-game.controls-row{--chrome:314px}
 }
 
 /* F-087 (run B): the match on computers and tvs: the own board fills the height, the opponent's board

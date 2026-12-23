@@ -26,6 +26,8 @@ export interface KitRoom {
   readonly status: string
   readonly inviteKeys: Record<string, { k: string }> | null
   readonly lobby?: { role: string; ends: number | null }
+  /** B-071: the computer's level when this is a practice match (BotRoom); absent for network rooms. */
+  readonly practiceLevel?: number
   serverNow(): number
   on(type: 'room', fn: (room: KitRoomState) => void): () => void
   on(type: 'message', fn: (message: KitMessage) => void): () => void

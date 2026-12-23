@@ -19,7 +19,10 @@
 .result-players tr.own .pname::after{content:' (you)';color:var(--muted);font-weight:500}
 .result-players .score{font:700 28px var(--display);font-variant-numeric:tabular-nums}
 .result-players tr.own .score{color:var(--accent)}
-.result-players .meta{color:var(--muted);font-size:13px}.result-players .meta b{color:var(--text);font-family:var(--display)}
+.result-players .meta{color:var(--muted);font-size:13px}
+/* B-071: on phones Rows sent and Cancelled stand on two lines instead of breaking after the dot. */
+.result-players .meta>span:not(.meta-sep){white-space:nowrap}
+@media(max-width:480px){.result-players .meta>span:not(.meta-sep){display:block}.result-players .meta>.meta-sep{display:none}}.result-players .meta b{color:var(--text);font-family:var(--display)}
 .result-players .outcome{position:absolute;top:-13px;left:50%;transform:translateX(-50%);height:26px;padding:0 10px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .result-players .outcome.win{background:#173326;color:var(--ok)}
 .result-players .outcome.loss,.result-players .outcome.draw{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}

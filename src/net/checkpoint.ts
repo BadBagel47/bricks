@@ -1,5 +1,5 @@
 import { BattleGame } from '../engine/battle.ts'
-import type { MatchOptions } from '../engine/battle.ts'
+import type { MatchEnding, MatchOptions } from '../engine/battle.ts'
 import type { GameState } from '../engine/types.ts'
 import { validateCheckpoint } from '../multiplayer/checkpoint.ts'
 import { parseMessage } from './protocol.ts'
@@ -14,7 +14,8 @@ import type { BoardMessage, FinishMessage } from './protocol.ts'
  */
 export const NET_CHECKPOINT_KEY = 'bricks.net-match.v1'
 
-export interface BattleCounters { readonly received: number; readonly applied: number; readonly cancelled: number; readonly produced: number; readonly frame: number; readonly endedFrame: number | null; readonly opponentEnded: boolean }
+export interface BattleCounters { readonly received: number; readonly applied: number; readonly cancelled: number; readonly produced: number; readonly frame: number; readonly endedFrame: number | null; readonly opponentEnded: boolean; /** B-072: how the game ended (missing in checkpoints from before). */ readonly ending?: MatchEnding | null }
+const ENDINGS: readonly MatchEnding[] = ['out', 'outlasted', 'target', 'time', 'beaten']
 type Stats = Pick<FinishMessage, 'frame' | 'sent' | 'received' | 'applied' | 'cancelled'>
 
 export interface NetCheckpoint {
@@ -58,7 +59,7 @@ export function readNetCheckpoint(expected: { code: string; round: number; seed:
     if (expected.battle !== (c.battle !== null)) return null
     if (c.battle) {
       const b = c.battle
-      if (![b.received, b.applied, b.cancelled, b.produced].every(n => count(n, 100_000)) || !count(b.frame) || (b.endedFrame !== null && !count(b.endedFrame)) || typeof b.opponentEnded !== 'boolean' || b.applied + b.cancelled > b.received) return null
+      if (![b.received, b.applied, b.cancelled, b.produced].every(n => count(n, 100_000)) || !count(b.frame) || (b.endedFrame !== null && !count(b.endedFrame)) || typeof b.opponentEnded !== 'boolean' || b.applied + b.cancelled > b.received || (b.ending != null && !ENDINGS.includes(b.ending))) return null
     }
     const opponent = c.opponent === null ? null : parseMessage(c.opponent)
     const otherFinish = c.otherFinish === null ? null : parseMessage(c.otherFinish)
@@ -73,6 +74,7 @@ export function restoreBattle(checkpoint: NetCheckpoint, opponentRole: 'host' | 
   const b = checkpoint.battle
   battle.received = b.received; battle.applied = b.applied; battle.cancelled = b.cancelled
   battle.produced = b.produced; battle.frame = b.frame; battle.endedFrame = b.endedFrame; battle.opponentEnded = b.opponentEnded
+  if (b.ending) { battle.ending = b.ending; battle.won = b.ending === 'outlasted' }
   return battle
 }
 

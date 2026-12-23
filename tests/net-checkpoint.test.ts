@@ -54,3 +54,20 @@ test('a Battle game is rebuilt with its counters and the reload catch-up is capp
   assert.equal(restoreCatchUp(1000, 60_000), 3000)
   assert.equal(restoreCatchUp(1000, 500), 0)
 })
+
+test('B-072: how the game ended survives a reload; an unknown ending makes the checkpoint unusable', () => {
+  const storage = memory()
+  const game = createGame({ seed: 77 })
+  const counters = { received: 0, applied: 0, cancelled: 0, produced: 0, frame: 120, endedFrame: 120, opponentEnded: true }
+  const won = restoreBattle(checkpoint({ game, battle: { ...counters, ending: 'outlasted' } }), 'guest')!
+  assert.equal(won.ending, 'outlasted')
+  assert.equal(won.won, true)
+  const time = restoreBattle(checkpoint({ game, battle: { ...counters, ending: 'time' } }), 'guest')!
+  assert.equal(time.ending, 'time')
+  assert.equal(time.won, false)
+  assert.equal(restoreBattle(checkpoint({ game, battle: counters }), 'guest')!.ending, null)
+  saveNetCheckpoint(checkpoint({ game, battle: { ...counters, ending: 'nonsense' as never } }), storage)
+  assert.equal(readNetCheckpoint({ ...expected, battle: true }, storage), null)
+  saveNetCheckpoint(checkpoint({ game, battle: { ...counters, ending: 'time' } }), storage)
+  assert.equal(readNetCheckpoint({ ...expected, battle: true }, storage)?.battle?.ending, 'time')
+})

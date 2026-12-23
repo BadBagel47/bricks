@@ -20,8 +20,8 @@ export function survivalMode(mode: NetMode): boolean { return mode === 'battle' 
 
 /**
  * Seconds before Rising's first row; later rows come a little sooner each time, down to the pace's floor.
- * F-105 (owner: too hard even on Slow): calmer than at first (8/5/3 s, all down to 1.5 s, 2 % sooner each),
- * rows come in runs of six sharing their hole, and clears of 2+ lines cancel waiting rows.
+ * F-105 (owner: too hard even on Slow): first rows after 12/8/5 s, never sooner than 4/2.5/1.5 s, each 1.5 % sooner
+ * (at first 8/5/3 s, 1.5 s and 2 %); rows come in runs of six sharing their hole, and clears of 2+ lines cancel waiting rows.
  */
 export const RISING_START: Record<RisingPace, number> = { slow: 12, normal: 8, fast: 5 }
 const RISING_FLOOR: Record<RisingPace, number> = { slow: 4, normal: 2.5, fast: 1.5 }
@@ -54,6 +54,24 @@ export function modeOutcome(settings: Pick<NetSettings, 'mode' | 'target'>, own:
     if (ownReached) return own.frame < other.frame ? 'win' : own.frame > other.frame ? 'loss' : 'draw'
   }
   return battleOutcome(own.frame, other.frame)
+}
+
+/** Survival time as m:ss.s from 60 Hz frames. */
+export function survivalTime(frame: number): string {
+  // B-071: whole tenths reached (59.97 s showed as "0:60.0"), so the gap below matches the times shown.
+  const tenths = Math.floor(Math.max(0, frame) / 6), seconds = Math.floor(tenths / 10)
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}.${tenths % 10}`
+}
+
+/** B-071: how much longer one board lasted, in the tenths shown; under a tenth is said as such. */
+export function survivalGap(a: number, b: number): string {
+  const tenths = Math.abs(Math.floor(Math.max(0, a) / 6) - Math.floor(Math.max(0, b) / 6))
+  return tenths ? `${(tenths / 10).toFixed(1)}\u00a0s` : 'less than 0.1\u00a0s'
+}
+
+/** B-072: time played or survived as "1:42", in whole seconds reached (a count-up never shows a second early). */
+export function elapsedText(frames: number): string {
+  return clockText(Math.floor(Math.max(0, frames) / FRAMES_PER_SECOND) * FRAMES_PER_SECOND)
 }
 
 /** "1:42" from frames (rounded up, so a countdown shows 0:00 only at the end). */

@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-071, B-072 — 2026-12-23
+
+Run C of the review. Names in the score cards are their own shrinking span; `survivalTime` and the new `survivalGap` and `elapsedText` live in `modes.ts` (tested); Rows sent / Cancelled and the High Scores rules tag stack on narrow phones; practice: `KitRoom.practiceLevel` (BotRoom) replaces the link and room chips; the match's `--chrome` follows the chosen controls (`controls-split` / `controls-row`), not the buttons shown, so the board no longer grows when they go; five mode tiles in a row from 600 px and smaller player cards up to 860 px tall (Start Practice at 1280×800 now on screen); a long Best uses a smaller font. B-072: High Scores resets its time and pace and opens on the last played mode; Risen shows `applied`; the net checkpoint keeps `ending` (old checkpoints without it still load); Race draw text; comment. Kept: "Score Duel" on two lines in the 360 px High Scores mode row. Checked: unit 194, lint 18, build, browser 49, network 5; screenshots at 360×740 and 1280×800.
+
 ## B-069, B-070 — 2026-12-23
 
 Run B of the review. Measured before and after at 360×740, 1280×800 and 844×390 (practice Battle and Rising, 1 Player Rising, pause, game over, result, start screen). Match: Next and Hold boxes half as tall everywhere (spawn pieces are two cells tall), side by side from 901 px; the opponent's board is at most the board width minus 130 px on computers; Level and Lines give way to the Rising card; the meter is twice the board width tall; in landscape the own board had been squeezed to 250 px tall by the 1 Player rule and now keeps 1:2. 1 Player landscape with Split: board up to 340 px tall, Next and Hold side by side, Rising card as a short row. Short landscape: tighter dialogs, game over in two columns, sticky Rematch and Main Menu, a start screen without scrolling, mode names that never break. Checked: unit 192, lint 19, build, browser 49.

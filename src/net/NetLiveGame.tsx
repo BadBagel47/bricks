@@ -278,7 +278,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       const b = battleGame
       saveNetCheckpoint({
         v: 1, code: round.code, round: round.round, seed: round.seed, savedAt: room.serverNow(), game: current.current,
-        battle: b ? { received: b.received, applied: b.applied, cancelled: b.cancelled, produced: b.produced, frame: b.frame, endedFrame: b.endedFrame, opponentEnded: b.opponentEnded } : null,
+        battle: b ? { received: b.received, applied: b.applied, cancelled: b.cancelled, produced: b.produced, frame: b.frame, endedFrame: b.endedFrame, opponentEnded: b.opponentEnded, ending: b.ending } : null,
         seq: sent.current.seq, sentAttacks: sent.current.attacks, sentFinal: sent.current.final, ownFinish: ownFinishRef.current,
         opponent: opponentRef.current, otherAttacks: stream.attackTotal, otherFinish: otherFinishRef.current, otherUid: round.otherUid,
       })
@@ -415,6 +415,8 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   const status = finished ? (battleGame?.won || battleGame?.ending === 'target' || battleGame?.ending === 'beaten' ? '' : 'Waiting for opponent to finish.') : pointsMode && opponent?.status === 'gameOver' ? 'Opponent finished. Keep playing.' : ''
   const ending = battleGame?.ending
   const boardStatus = ending === 'outlasted' ? 'Winner' : ending === 'target' ? 'Finished' : ending === 'time' ? "Time's up" : 'Game over'
+  // B-071: whether this player's touch buttons belong to the layout (they are hidden only at the end).
+  const touchShown = !(controller && personal.hideTouchControlsWhenController)
   // F-100: the middle of the score row and the meter beside the board, per mode.
   const target = round.settings.target
   const raceLeft = (lines: number) => Math.max(0, target - lines)
@@ -429,22 +431,25 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   const link = paused ? { text: 'Paused', kind: 'wait' } : opponent ? opponent.status === 'gameOver' ? { text: 'Finished', kind: 'done' } : { text: 'Connected', kind: 'ok' } : countdown > 0 ? { text: 'Connected', kind: 'ok' } : { text: 'Synchronizing…', kind: 'wait' }
   const pad = (value: number) => String(value).padStart(2, '0')
   return createPortal(<>
-    <main ref={screen} className="multiplayer-game" inert={confirm} aria-label="Multiplayer game">
+    <main ref={screen} className={`multiplayer-game${touchShown ? personal.mobileControlMethod === 'dpad' ? ' controls-split' : ' controls-row' : ''}`} inert={confirm} aria-label="Multiplayer game">
       <header className="match-bar">
         <button tabIndex={-1} type="button" className="match-leave" aria-label="Leave match" onClick={() => setConfirm(true)}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 5 8 12 15 19" /></svg></button>
         <span className="match-chip">{MODE_LABEL[mode]}</span>
-        <span className={`match-chip link-${link.kind}`} title={link.text}><i aria-hidden="true" /><span className="link-text">{link.text}</span></span>
+        {/* B-071: practice has no connection or room to show; its chip says the computer's level, as on the result. */}
+        {room.practiceLevel === undefined && <span className={`match-chip link-${link.kind}`} title={link.text}><i aria-hidden="true" /><span className="link-text">{link.text}</span></span>}
         {watchers > 0 && <WatchersChip count={watchers} />}
-        <span className="match-chip match-room"><span className="room-label">Room </span><b>{round.code}</b></span>
+        {room.practiceLevel === undefined
+          ? <span className="match-chip match-room"><span className="room-label">Room </span><b>{round.code}</b></span>
+          : <span className="match-chip match-room"><span className="room-label">Practice </span><b>Level {room.practiceLevel}</b></span>}
       </header>
       <div className="score-row">
-        <div className="score-card own"><span className="score-name"><PlayerTile name={round.ownName} index={round.host ? 0 : 1} className="score-tile" />{round.ownName}</span>
+        <div className="score-card own"><span className="score-name"><PlayerTile name={round.ownName} index={round.host ? 0 : 1} className="score-tile" /><span className="name-text">{round.ownName}</span></span>
           {mode === 'race' ? <><strong aria-label={`${round.ownName}: ${raceLeft(game.lines)} lines left`}>{raceLeft(game.lines)} left</strong><span className="race-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, game.lines / target * 100)}%` }} /></span></> : <strong>{game.score.toLocaleString()}</strong>}</div>
         {mode === 'race' ? <div className="score-diff"><span>Lines</span><strong>{target}</strong></div>
           : mode === 'blitz' ? <div className="score-diff match-time"><span>Time</span><strong aria-label={`Time left ${clockText(blitzLeft)}`} className={blitzLeft <= 600 ? 'ending' : undefined}>{clockText(blitzLeft)}</strong></div>
-          : mode === 'rising' ? <div className="score-diff"><span>Risen</span><strong aria-label={`Rows risen ${risen}`}>{risen}</strong></div>
+          : mode === 'rising' ? <div className="score-diff"><span>Risen</span><strong aria-label={`Rows risen ${battleGame?.applied ?? 0}`}>{battleGame?.applied ?? 0}</strong></div>
           : <div className="score-diff"><span>Diff</span><strong aria-label="Score difference" className={difference > 0 ? 'ahead' : difference < 0 ? 'behind' : undefined}>{difference > 0 ? '+' : ''}{difference.toLocaleString()}</strong></div>}
-        <div className="score-card"><span className="score-name"><PlayerTile name={round.otherName} index={round.host ? 1 : 0} className="score-tile" />{round.otherName}</span>
+        <div className="score-card"><span className="score-name"><PlayerTile name={round.otherName} index={round.host ? 1 : 0} className="score-tile" /><span className="name-text">{round.otherName}</span></span>
           {mode === 'race' ? <><strong aria-label={`${round.otherName}: ${raceLeft(opponent?.lines ?? 0)} lines left`}>{raceLeft(opponent?.lines ?? 0)} left</strong><span className="race-bar other" aria-hidden="true"><i style={{ width: `${Math.min(100, (opponent?.lines ?? 0) / target * 100)}%` }} /></span></> : <strong>{opponent?.score.toLocaleString() ?? '0'}</strong>}</div>
       </div>
       {paused && <p className="match-note" role="status">Match paused. Waiting for reconnection…</p>}
@@ -473,7 +478,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       </div>
       {battle && battleGame && <p className="battle-stats visually-hidden" aria-label="Battle attacks">Pending: {battleGame.pending} · Sent: {sentRows} · Applied: {battleGame.applied} · Cancelled: {battleGame.cancelled}</p>}
       {!abandoned && status && <section className="duel-status" aria-label={`${MODE_LABEL[mode]} status`} role="status"><p>{status}</p></section>}
-      {!finished && !abandoned && !(controller && personal.hideTouchControlsWhenController) && <TouchControls method={personal.mobileControlMethod} buttonSize={56} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={!finished && !confirm && !paused && countdown === 0} apply={apply} />}
+      {!finished && !abandoned && touchShown && <TouchControls method={personal.mobileControlMethod} buttonSize={56} leftHanded={personal.leftHandedControls} rotateButtons={personal.rotateButtons} holdPlacement={personal.holdPlacement} repeat={repeat} holdEnabled={game.holdEnabled} holdAvailable={!game.holdUsed} dropMode={personal.dropMode} enabled={!finished && !confirm && !paused && countdown === 0} apply={apply} />}
       {/* F-086: that the match keeps running is said in the leave dialog itself. */}
       <p className="control-hint">Esc / {bindings.pause.replace('Key', '')}: leave match</p>
       <p className="visually-hidden" role="status">{announcement}</p>
