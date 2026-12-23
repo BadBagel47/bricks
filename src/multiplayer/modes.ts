@@ -1,5 +1,6 @@
 import { battleOutcome } from '../engine/battle.ts'
-import type { MatchOptions } from '../engine/battle.ts'
+import type { BattleGame, MatchOptions } from '../engine/battle.ts'
+import type { GameState, Transition } from '../engine/types.ts'
 import type { NetMode, NetSettings, RisingPace } from '../net/protocol.ts'
 
 /**
@@ -81,4 +82,13 @@ export function soloOptions(mode: 'endless' | 'blitz' | 'rising', choice: { blit
   if (mode === 'blitz') return { outgoing: false, endFrame: blitzFrames(choice.blitzMinutes) }
   if (mode === 'rising') return { outgoing: false, riseAt: n => risingFrame(n, choice.risingPace), holeRun: RISING_HOLE_RUN }
   return { outgoing: false }
+}
+
+/**
+ * B-067: Blitz's time-up ends the game without engine events, and the match screen redraws only on events;
+ * the time-up gets a game-over event so the screen shows the end (and its sound plays), as 1 Player does.
+ */
+export function withTimeUp(game: Pick<BattleGame, 'ending'> | null, previous: GameState, next: Transition): Transition {
+  if (game?.ending !== 'time' || previous.status !== 'playing' || next.state.status !== 'gameOver' || next.events.some(event => event.type === 'gameOver')) return next
+  return { ...next, events: [...next.events, { type: 'gameOver' }] }
 }

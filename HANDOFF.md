@@ -120,6 +120,7 @@ Earlier: The v1.2/v1.3 adaptation plan (items 1.1 – 4.1) was run on 2026-11-12
 
 - Live: https://bricks.trythis.one (Pages from `main`); 2 Players control on network-kit's admin page (game `bricks`, mode `duo`).
 - Latest work, newest first (older entries in `PROGRESS.md`):
+  - 2026-12-23: B-067 Blitz in 2 Players and practice ends and saves (run A of the review).
   - 2026-12-23: review (four reviewers): B-067 Blitz in 2 Players does not end (High), B-068 – B-072, T-023; runs A–E proposed.
   - 2026-12-23: F-106 Zen in 1 Player; zen track requested of the music studio (`docs/music/REQUESTS.md`).
   - 2026-12-22: F-101 the Rising card (next row, hole pips, rows waiting). F-106 Zen mode recorded as an idea.

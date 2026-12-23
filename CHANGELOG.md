@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-23, B-067)
+- Blitz in 2 Players and practice ends when the time runs out, shows the result and saves it.
+
 ### Added (2026-12-23, F-106)
 - Zen in 1 Player: a calm mode where the pieces keep the starting speed; the game ends as usual and shows your score, lines and time played, without High Scores.
 

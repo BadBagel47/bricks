@@ -82,3 +82,17 @@ test('F-105 Rising: clearing two or more lines at once removes waiting rows befo
   assert.equal(game.cancelled, 1, 'two lines hold back one row')
   assert.equal(game.applied, 1, 'the other rises')
 })
+
+test('B-067: Blitz time-up without engine events still reports a game over, once', async () => {
+  const { withTimeUp } = await import('../src/multiplayer/modes.ts')
+  const timed = new BattleGame({ ...createGame({ seed: 3 }), board: createBoard() }, 3, 'guest', { outgoing: false, endFrame: 120 })
+  // Frames 1..119 first, then the last frame alone: on most frames nothing else happens, so the end has no events.
+  timed.advanceTo(119)
+  const before = timed.game
+  const last = timed.advanceTo(120)
+  assert.equal(last.state.status, 'gameOver')
+  const shown = withTimeUp(timed, before, last)
+  assert.equal(shown.events.filter(event => event.type === 'gameOver').length, 1)
+  assert.equal(withTimeUp(timed, last.state, timed.advanceTo(200)).events.length, 0, 'not again afterwards')
+  assert.equal(withTimeUp(null, before, last), last, 'Score Duel is untouched')
+})

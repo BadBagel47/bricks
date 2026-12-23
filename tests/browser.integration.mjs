@@ -722,6 +722,24 @@ test('F-106: Zen: chosen on the start screen, ends as usual, shows time played a
   assert.equal(await page.getByRole('radiogroup', { name: '1 Player mode' }).getByRole('radio', { name: 'Zen' }).count(), 0, 'Zen has no list')
 })
 
+test('B-067: a practice Blitz runs to its end: the board says Time is up and the result shows', async () => {
+  const page = await open({ viewport: { width: 1280, height: 800 } })
+  await page.context().route(/\/rooms\/status/, route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
+  // The match clock, the computer and the screen all run on the page's own timers, so a fake clock can run two minutes quickly.
+  await page.clock.install()
+  await page.reload()
+  await page.getByRole('button', { name: '2 Players', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice vs Computer', exact: true }).click()
+  await page.getByRole('radiogroup', { name: 'Mode' }).getByRole('radio', { name: 'Blitz' }).click()
+  await page.getByRole('radio', { name: '2 min', exact: true }).click()
+  await page.getByRole('button', { name: 'Raise computer level', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Practice', exact: true }).click()
+  await page.getByLabel('Time left 2:00', { exact: true }).waitFor()
+  for (let s = 0; s < 130 && !(await page.getByRole('heading', { name: /^(You win|You lose|Draw)$/ }).count()); s += 5) await page.clock.runFor(5000)
+  await page.getByRole('heading', { name: /^(You win|You lose|Draw)$/ }).waitFor({ timeout: 10000 })
+  await page.getByText(/^(Ahead|Behind) by [\d,]+ points$|^Equal scores$/).waitFor()
+})
+
 test('a new game clears keys held during the previous Game Over', async () => {
   const page = await open()
   await start(page)

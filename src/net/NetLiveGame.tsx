@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { advanceGame, createGame, dispatch } from '../engine/index.ts'
 import type { GameAction, GameState, Transition } from '../engine/index.ts'
 import { BattleGame } from '../engine/battle.ts'
-import { blitzFrames, clockText, feedMode, framedMode, matchOptions, MODE_LABEL, modeOutcome, RISING_HOLE_RUN, risingFrame } from '../multiplayer/modes.ts'
+import { blitzFrames, clockText, feedMode, framedMode, matchOptions, MODE_LABEL, modeOutcome, RISING_HOLE_RUN, risingFrame, withTimeUp } from '../multiplayer/modes.ts'
 import { RisingCard } from '../ui/RisingCard.tsx'
 import { actionForCode } from '../input/keyboard.ts'
 import { gamepadActions } from '../input/gamepad.ts'
@@ -131,8 +131,9 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
     if (abandoned && !abandonedRef.current) { abandonedRef.current = true; held.current.clear(); audio.pauseGame() }
   }, [paused, confirm, abandoned, countdown, clock, audio, stats])
 
-  function commit(transition: Transition) {
+  function commit(next: Transition) {
     const previous = current.current
+    const transition = withTimeUp(battleGame, previous, next)
     current.current = transition.state
     if (!transition.events.length) return
     setGame(transition.state)
@@ -149,7 +150,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
       if (battleGame.applied > heard.applied) audio.cue('garbageRise', 0.06)
       heard.produced = battleGame.produced; heard.applied = battleGame.applied
     }
-    if (transition.events.some(event => event.type === 'linesCleared' || event.type === 'gameOver')) setAnnouncement(transition.state.status === 'gameOver' ? 'Game over.' : `${transition.state.score} points. ${transition.state.lines} lines.`)
+    if (transition.events.some(event => event.type === 'linesCleared' || event.type === 'gameOver')) setAnnouncement(transition.state.status === 'gameOver' ? (battleGame?.ending === 'time' ? "Time's up." : 'Game over.') : `${transition.state.score} points. ${transition.state.lines} lines.`)
   }
   /** Returns true when the piece locked (B-044: a swipe then stops). */
   function apply(action: GameAction): boolean {
@@ -362,7 +363,7 @@ export default function NetLiveGame({ room, round: startRound, options, paused, 
   const finished = game.status === 'gameOver'
   const ownFinal = finished ? { score: game.score, level: game.level, lines: game.lines } : null
   const otherFinal = opponent?.status === 'gameOver' ? { score: opponent.score, level: opponent.level, lines: opponent.lines } : null
-  const result = !abandoned && ownFinal && otherFinal && (!battle || (ownFinish && otherFinish)) ? netResult(round, ownFinal, otherFinal, ownFinish, otherFinish) : null
+  const result = !abandoned && ownFinal && otherFinal && (!framedMode(mode) || (ownFinish && otherFinish)) ? netResult(round, ownFinal, otherFinal, ownFinish, otherFinish) : null
   useEffect(() => {
     if (!result || completed) return
     setCompleted(true)

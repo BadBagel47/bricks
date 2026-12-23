@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-067 — 2026-12-23
+
+Owner: "Kör A, B och C rek" (run A). The time-up in `BattleGame` returned no events, so the match screen froze at 0:00; new `withTimeUp` (modes.ts) adds a game-over event when the time ends the game; the result guard waits for both finish messages in every frame-clocked mode, not only Battle; the board says "Time's up.". Checked: unit 192 (new: the time-up adds exactly one game-over), lint 19, build, browser 49 (practice Blitz to its end with a fake clock), network 5.
+
 ## Review — 2026-12-23
 
 Owner: away, tokens to spend, "har du någon genomgång du vill göra?". Four read-only reviewers in parallel: 2 Players modes and practice, 1 Player modes and storage, a visual sweep (344 screenshots at 360×740, 412×855, 1280×800, 844×390 in `/tmp/sweep/`, not kept), and mixed versions and network data. Checked the main findings in the code and the screenshots myself. Results: B-067 (High: Blitz in 2 Players and practice never ends on screen; results can fail to save), B-068, B-069, B-070, B-071, B-072, T-023; nothing changed in code. Proposed as runs A–E.
