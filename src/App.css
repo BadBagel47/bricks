@@ -970,3 +970,45 @@ section[aria-label="Match start"] .button-primary{min-height:var(--btn-lg);font-
 .rising-card .rising-hole,.rising-card .rising-waiting{text-transform:none;letter-spacing:0}
 .rising-card .rising-hole{font-size:12px;color:var(--soft);line-height:1.2}
 .rising-card .rising-waiting{font-size:12px;font-weight:700;color:var(--bad)}
+
+/* B-070 (review 2026-12-23): landscape phones with Split, where the buttons sit in the bottom corners:
+   the board uses the height (it stopped at 250 px), Next and Hold sit side by side and the Rising card
+   is a short row, so the boxes beside the board end above the buttons instead of under them. */
+@media(max-width:900px) and (max-height:720px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){
+  .game-shell:has(.touch-split) .playfield{height:min(calc(100svh + var(--app-dip, 0px) - 70px),340px)}
+  .game-shell:has(.touch-split) .next-panel{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  .game-shell:has(.touch-split) .next-panel>.rising-card{grid-column:1/-1}
+  .game-shell:has(.touch-split) .next-panel:not(:has(.hold-box))>.next-box{grid-column:1/-1}
+  .game-shell:has(.touch-split) .next-panel .piece-preview,.game-shell:has(.touch-split) .next-panel .empty-hold{aspect-ratio:2}
+  .game-shell:has(.touch-split) .next-panel .piece-preview-grid{height:auto!important;aspect-ratio:var(--shape)}
+  .game-shell:has(.touch-split) .next-panel .rising-card{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:12px;row-gap:2px;align-items:center}
+  .game-shell:has(.touch-split) .next-panel .rising-card>.rising-label,.game-shell:has(.touch-split) .next-panel .rising-card>.rising-waiting{grid-column:1/-1}
+  .game-shell:has(.touch-split) .next-panel .rising-card>strong{grid-row:2/4}
+}
+
+/* B-070: dialogs on landscape phones keep their buttons on screen: tighter spacing, and game over puts
+   the list beside the score with Play Again and Main Menu side by side below. */
+@media(max-height:500px) and (orientation:landscape){
+  .game-overlay{padding:8px}
+  .overlay-card{padding:16px 20px;max-height:calc(100dvh - 16px);overflow:auto}
+  .overlay-card h1{font-size:26px}
+  .pause-card{gap:8px}
+  .pause-audio .toggle-row{min-height:44px}
+  .result-card{padding:14px 18px}
+  .final-score strong{font-size:36px}
+  .result-stats{margin-bottom:10px}
+  .result-card:has(.score-cards){width:min(100%,680px);display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+  .result-card:has(.score-cards)>*{grid-column:1}
+  .result-card:has(.score-cards)>.notice{grid-column:1/-1}
+  .result-card:has(.score-cards)>.score-cards{grid-column:2;grid-row:1/4}
+  .result-card:has(.score-cards)>.button-primary{grid-row:4;margin:0}
+  .result-card:has(.score-cards)>.secondary-card[data-choice]{grid-column:2;grid-row:4;margin-top:0;min-height:var(--btn-lg)}
+}
+
+/* B-070: the start screen fits a landscape phone without scrolling, and the mode names never break. */
+.solo-modes button{white-space:nowrap;padding-inline:2px}
+@media(max-height:500px) and (orientation:landscape){
+  .menu-content{grid-template-columns:1fr 1fr;gap:32px;padding:8px 0}
+  .menu-actions{gap:10px}
+  .menu-actions .mode-card,.menu-actions .menu-secondary{min-height:54px}
+}

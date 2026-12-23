@@ -155,7 +155,7 @@
    is about two thirds as wide beside it (readable, not a thumbnail), and the bar, names and scores
    grow with the window. Touch tablets keep their layout. */
 @media (min-width:1100px) and (min-height:700px) and (hover:hover){
-  .multiplayer-game{--board:min(calc((100svh + var(--app-dip, 0px) - var(--chrome))/2),560px);--side:calc(var(--board) * .62);padding-inline:max(14px,calc((100vw - 1400px)/2))}
+  .multiplayer-game{--board:min(calc((100svh + var(--app-dip, 0px) - var(--chrome))/2),560px);--side:min(calc(var(--board) * .62),calc(var(--board) - 130px));padding-inline:max(14px,calc((100vw - 1400px)/2))}
   .match-bar{min-height:clamp(44px,3vw,60px)}
   .match-chip{height:clamp(32px,2.2vw,44px);font-size:clamp(14px,.95vw,18px);padding:0 clamp(12px,.9vw,18px)}
   .score-card{padding:clamp(6px,.6vw,12px) clamp(12px,1vw,20px)}
@@ -164,7 +164,7 @@
   .score-card .score-tile{width:clamp(20px,1.4vw,28px);height:clamp(20px,1.4vw,28px);font-size:clamp(12px,.85vw,16px)}
   .score-diff strong{font-size:clamp(18px,1.4vw,28px)}
   .live-previews .piece-preview{width:clamp(54px,4vw,96px)}
-  .live-previews .next-queue .piece-preview{width:clamp(40px,2.8vw,64px)}
+  .live-previews .next-queue .piece-preview{width:min(clamp(40px,2.8vw,64px),44%)}
   .side-stats{font-size:clamp(12px,.85vw,16px)}.side-stats dd{font-size:clamp(14px,1vw,20px)}
   .multiplayer-game>.control-hint{font-size:clamp(14px,.9vw,18px)}
 }
@@ -172,3 +172,32 @@
 .score-diff.match-time strong{color:var(--accent)}
 .score-diff.match-time strong.ending{animation:time-ending 1s ease-in-out infinite}
 .rising-meter span{background:var(--accent)}
+
+/* B-069 (review 2026-12-23): the side column ends with the own board in every size, and the meter is
+   exactly as tall as the board. Spawn pieces are at most two cells tall, so the Next and Hold boxes
+   are half as tall as wide everywhere (B-034 did this for phones in portrait); in Rising the Rising
+   card takes the place of Level and Lines. */
+.incoming-meter{align-self:flex-start;height:calc(var(--board) * 2)}
+.live-previews .next-queue{flex-direction:row;justify-content:center;gap:6px}
+.live-previews .next-queue .piece-preview{width:min(30px,44%)}
+.live-previews .piece-preview,.live-previews .empty-hold{aspect-ratio:2}
+.live-previews .piece-preview-grid{height:auto!important;aspect-ratio:var(--shape)}
+.match-side:has(.rising-card) .side-stats{display:none}
+.match-side .rising-card{padding:6px 4px}
+.match-side .rising-card .rising-label{letter-spacing:.04em;white-space:nowrap}
+/* Computers and tablets: Next and Hold side by side under the opponent's board, and the opponent's
+   board no wider than leaves room for them, the Rising card or the incoming rows and Level and Lines. */
+@media(min-width:901px) and (min-height:501px),(min-width:901px) and (orientation:portrait){
+  .multiplayer-game{--side:min(170px,calc(var(--board) - 130px))}
+  .live-previews{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .live-previews>.incoming-badge,.live-previews>.rising-card,.live-previews:not(:has(.hold-box))>.preview-card{grid-column:1/-1}
+  .live-previews>div>.hold-box{height:100%}
+}
+@media (min-width:1100px) and (min-height:700px) and (hover:hover){
+  .multiplayer-game{--side:min(calc(var(--board) * .62),calc(var(--board) - 130px))}
+}
+/* Landscape phones: the board keeps its shape (it was squeezed to 250 px tall) and the meter follows it. */
+@media(max-width:900px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){
+  .multiplayer-game{--board:min(260px,calc((100svh + var(--app-dip, 0px) - 92px)/2))}
+  .own-board .playfield{width:var(--board);height:auto}
+}

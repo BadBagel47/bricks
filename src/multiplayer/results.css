@@ -65,3 +65,15 @@
 .score-cards.compact .value{font-size:15px}
 /* F-099: what Evolve did with the computer's level. */
 .result-evolve{margin-top:6px!important;color:var(--accent)!important;font-weight:600}
+
+/* B-070: on landscape phones the result is tighter and Rematch and Main Menu stay at the bottom of the
+   screen, side by side, while the rest scrolls behind them. */
+@media(max-height:500px) and (orientation:landscape){
+  .match-results{gap:10px;padding-top:8px;padding-bottom:0}
+  .result-head h1{font-size:32px}
+  .result-players tbody{margin-top:4px}
+  .result-players tr{padding:18px 10px 12px}
+  .result-players .result-tile{width:32px;height:32px;font-size:18px}
+  .result-actions{position:sticky;bottom:0;z-index:1;grid-template-columns:1fr 1fr;margin:auto 0 0;padding:8px 0 10px;background:var(--bg)}
+  .result-actions .button,.result-actions .secondary-card{min-height:48px}
+}

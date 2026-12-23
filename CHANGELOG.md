@@ -6,6 +6,10 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Fixed (2026-12-23, B-069, B-070)
+- The match screen fits computers and small phones: the side column ends with the board and the meter is as tall as the board.
+- Landscape phones: the 1 Player board is taller and the boxes beside it stay clear of the buttons; dialogs and the match result keep their buttons on screen; the start screen fits.
+
 ### Fixed (2026-12-23, B-067)
 - Blitz in 2 Players and practice ends when the time runs out, shows the result and saves it.
 

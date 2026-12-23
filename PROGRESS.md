@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## B-069, B-070 — 2026-12-23
+
+Run B of the review. Measured before and after at 360×740, 1280×800 and 844×390 (practice Battle and Rising, 1 Player Rising, pause, game over, result, start screen). Match: Next and Hold boxes half as tall everywhere (spawn pieces are two cells tall), side by side from 901 px; the opponent's board is at most the board width minus 130 px on computers; Level and Lines give way to the Rising card; the meter is twice the board width tall; in landscape the own board had been squeezed to 250 px tall by the 1 Player rule and now keeps 1:2. 1 Player landscape with Split: board up to 340 px tall, Next and Hold side by side, Rising card as a short row. Short landscape: tighter dialogs, game over in two columns, sticky Rematch and Main Menu, a start screen without scrolling, mode names that never break. Checked: unit 192, lint 19, build, browser 49.
+
 ## B-067 — 2026-12-23
 
 Owner: "Kör A, B och C rek" (run A). The time-up in `BattleGame` returned no events, so the match screen froze at 0:00; new `withTimeUp` (modes.ts) adds a game-over event when the time ends the game; the result guard waits for both finish messages in every frame-clocked mode, not only Battle; the board says "Time's up.". Checked: unit 192 (new: the time-up adds exactly one game-over), lint 19, build, browser 49 (practice Blitz to its end with a fake clock), network 5.
