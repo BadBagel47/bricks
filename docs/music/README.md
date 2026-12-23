@@ -1,5 +1,8 @@
 # Music: game theme, proposals and test player
 
+Since 2026-12-23 new music and the player live in the private repo
+`BadBagel47/trythis-music`. The files here are the earlier copies.
+
 Candidate themes for Bricks and a shared test player. **None is wired into the
 game.** Integration is a separate task that needs owner authorization like any
 other milestone work. All themes are original compositions (no Korobeiniki or

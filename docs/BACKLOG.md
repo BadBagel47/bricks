@@ -3,7 +3,7 @@
 | ID | Type | Title | Priority | Status | Suggested model |
 | --- | --- | --- | --- | --- | --- |
 | T-022 | Task | External-screen feed: format v1 names only Battle and Score Duel, so Race and Rising are sent as Battle and Blitz as Score Duel (F-100). If Prylen should show the real mode, the format needs an optional mode name, agreed with the Prylen session first | Low | Idea | Standard |
-| F-106 | Feature | Zen mode in 1 Player (owner, 2026-12-22: "Däremot har jag sett Zen mode"). Owner's answers (2026-12-23): Q1 the game ends as usual when the board is full ("Någon form av stopp vill jag ha"); Q2 no High Scores; Q3 some kind of zen music. Proposal A: Zen as a fourth choice in the 1 Player mode row (Endless, Blitz, Rising, Zen); the falling speed stays at the starting level (levels still count up and are shown, but pieces do not fall faster), no timer; the end shows Score, Lines and time played without a list and saves nothing; the music: a calm track is asked of the music studio (F-006 workstream), and until it arrives Zen plays the normal music at the starting level's tempo, without the danger build-up | Low | Proposed | Standard |
+| F-106 | Feature | Zen mode in 1 Player (owner, 2026-12-22: "Däremot har jag sett Zen mode"). Owner's answers (2026-12-23): Q1 the game ends as usual when the board is full ("Någon form av stopp vill jag ha"); Q2 no High Scores; Q3 some kind of zen music. Proposal A: Zen as a fourth choice in the 1 Player mode row (Endless, Blitz, Rising, Zen); the falling speed stays at the starting level (levels still count up and are shown, but pieces do not fall faster), no timer; the end shows Score, Lines and time played without a list and saves nothing; the music: a calm track is made in trythis-music (three proposals, 2026-12-23: Drift, Hammock, Stillwater; waiting for the owner's choice, trythis-music F-003), and until it arrives Zen plays the normal music at the starting level's tempo, without the danger build-up | Low | Proposed | Standard |
 | F-006 | Feature | More music tracks | Low | Idea | Standard |
 | F-027 | Feature | Vivid (formerly Modern) block colors: use a piece-color assignment that differs from the Tetris guideline (I cyan, O yellow, T purple, S green, Z red, J blue, L orange), to stay clear of trade dress. Tried 2026-11-15 (I orange, O green, T red, S blue, Z purple, J yellow, L cyan) and reverted at the owner's request | Low | Parkerad 2026-11-15 | Standard |
 | T-020 | Task | Prepare Bricks for a possible open-source release (owner, 2026-12-19): choose a licence; check the vendored network-kit copy (its licence and whether it can be published, or how to fetch it instead); remove or generalise docs and config that name private infrastructure (trythis-infra, admin pages, secrets' names, hostnames); check the music and sound assets' rights; decide whether to publish the history or start a fresh repository | Low | Idea | Strong |
@@ -207,9 +207,9 @@ sketch's layout **and behavior**, not only its look. Design reference:
 
 ## Proposed runs (2026-12-23)
 
-- A: F-106, Zen mode in 1 Player (steady speed, game over as usual, no High Scores); a zen track asked of the music studio.
+- A: F-106, Zen mode in 1 Player (steady speed, game over as usual, no High Scores); the zen track is chosen in trythis-music (trythis-music F-003).
 
-Not proposed: F-006 (music studio chat); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
+Not proposed: F-006 (made in trythis-music); T-020 (open-source preparation, idea); updating the vendored network-kit from 0.17 to 0.22 (nothing in Bricks needs it yet; network-kit F-166 and F-167 from T-017 would be reasons).
 
 Parked: F-027 (alternative Vivid piece colors).
 
