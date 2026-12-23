@@ -113,3 +113,10 @@ test('F-102: Blitz time and Rising pace: remembered, old scores are 2 minutes an
   assert.deepEqual(modeRecords(records, 'blitz', '3').map(record => record.id), ['b3'])
   assert.equal(parseHighscores(serializeHighscores(records)).length, 3)
 })
+
+test('F-106: Zen keeps no High Scores', () => {
+  const zen = addHighscore([], { ...score('z', 900), mode: 'zen', option: '' })
+  assert.equal(zen.rank, null)
+  assert.equal(zen.records.length, 0)
+  assert.equal(parseSinglePlayerSettings('{"mode":"zen"}').mode, 'zen')
+})

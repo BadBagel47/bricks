@@ -48,6 +48,7 @@ export function createGame(options: GameOptions = {}): GameState {
     gravityFrames: 0,
     remainderMs: 0,
     rules: { ...rules },
+    ...(options.steadySpeed ? { steadySpeed: true } : {}),
     queue,
     lockFrames: 0,
     lockResets: 0,
@@ -202,7 +203,7 @@ export function advanceFrames(state: GameState, frames: number): Transition {
       continue
     }
     const gravityFrames = current.gravityFrames + 1
-    current = gravityFrames >= framesPerFall(current.level)
+    current = gravityFrames >= framesPerFall(current.steadySpeed ? current.startLevel : current.level)
       ? fall({ ...current, lockFrames: 0 }, events)
       : { ...current, gravityFrames, lockFrames: 0 }
   }
