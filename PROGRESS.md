@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## Music check-in — 2026-12-23
+
+Owner: a repo and session for trythis-music exist; "gör en avstämning". The music session ("Musikproduktion", repos Bricks and trythis-music) had already taken the Zen request (trythis-music F-003: *Drift*, *Hammock*, *Stillwater* as data for the game's voices, preview https://claude.ai/artifact/Ty9gJtwzeyP1CJWTrS8QpH) and put docs-only changes for the new workflow on `claude/sweet-fermat-twrbf5` (AGENTS.md, HANDOFF.md, BACKLOG, `docs/music/`); merged into `main` (fast-forward, unit 191). Check-in message sent to the music session with the owner's permission.
+
 ## F-106 — 2026-12-23
 
 Owner: Zen with a normal game over, no High Scores, zen music; "Kör A, ja på Q1". Engine option `steadySpeed` (gravity from the starting level); `SoloMode` 'zen' (listed modes exclude it, records never count); App: Zen in the mode row, no `setDanger`, game over with Played time and no list. The cycle symbol moved to the top right corner of its segment (it covered "Rising" on a 360 px phone with four modes). The music studio is a separate chat not reachable from here: request written to `docs/music/REQUESTS.md`, owner given a text to paste. Checked: unit 191 (steady speed, Zen saves nothing), lint 19, build, browser 48 (Zen flow), network 5.
