@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## Review — 2026-12-23
+
+Owner: away, tokens to spend, "har du någon genomgång du vill göra?". Four read-only reviewers in parallel: 2 Players modes and practice, 1 Player modes and storage, a visual sweep (344 screenshots at 360×740, 412×855, 1280×800, 844×390 in `/tmp/sweep/`, not kept), and mixed versions and network data. Checked the main findings in the code and the screenshots myself. Results: B-067 (High: Blitz in 2 Players and practice never ends on screen; results can fail to save), B-068, B-069, B-070, B-071, B-072, T-023; nothing changed in code. Proposed as runs A–E.
+
 ## Music check-in — 2026-12-23
 
 Owner: a repo and session for trythis-music exist; "gör en avstämning". The music session ("Musikproduktion", repos Bricks and trythis-music) had already taken the Zen request (trythis-music F-003: *Drift*, *Hammock*, *Stillwater* as data for the game's voices, preview https://claude.ai/artifact/Ty9gJtwzeyP1CJWTrS8QpH) and put docs-only changes for the new workflow on `claude/sweet-fermat-twrbf5` (AGENTS.md, HANDOFF.md, BACKLOG, `docs/music/`); merged into `main` (fast-forward, unit 191). Check-in message sent to the music session with the owner's permission.
