@@ -6,6 +6,9 @@ not publish version numbers yet; entries are grouped by deployment.
 
 ## [Unreleased]
 
+### Changed (2026-12-24, F-107)
+- Zen: the level stays at the starting level, as the speed does.
+
 ### Fixed (2026-12-23, B-071, B-072)
 - Long names end with "…" in the match bar; titles stay on one line; High Scores rows keep the rules readable on narrow phones; a seven-digit best score fits its box.
 - Survival times and "survived … longer" agree (under a tenth says "less than 0.1 s"); Rising and Zen times count whole seconds reached on screen, in the result and in High Scores.

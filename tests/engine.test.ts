@@ -543,3 +543,11 @@ test('F-106 Zen: with steady speed the pieces keep the starting level speed when
   assert.equal(fell(steady), 1, 'level 0 speed: one row in 48 frames')
   assert.ok(fell(normal) > 1, 'without it level 15 falls faster')
 })
+
+test('F-107 Zen: the level stays at the starting level when lines are cleared', () => {
+  const result = dispatch({ ...lineScenario(1, 0, 9), steadySpeed: true }, 'hardDrop')
+  assert.equal(result.state.lines, 10)
+  assert.equal(result.state.level, 0)
+  assert.equal(result.events.some((event) => event.type === 'levelChanged'), false)
+  assert.equal(result.state.score, 40)
+})

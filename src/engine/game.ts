@@ -112,7 +112,8 @@ function lockActive(state: GameState, events: GameEvent[]): GameState {
   const modern = state.rules.modernScoring ? modernClearPoints(rows, state.level, tSpin, state.backToBack, combo) : null
   const points = modern ? modern.points : lineClearPoints(rows, state.level)
   const lines = state.lines + rows
-  const level = levelForLines(state.startLevel, lines)
+  // F-107 (owner): in Zen (steady speed) the level stays at the starting level, as the speed does.
+  const level = state.steadySpeed ? state.startLevel : levelForLines(state.startLevel, lines)
   events.push({ type: 'locked', piece: piece.type })
   if (rows) events.push({ type: 'linesCleared', count: rows, points })
   if (modern && modern.bonus > 0) events.push({ type: 'bonus', tSpin, combo: Math.max(0, combo), backToBack: difficult && state.backToBack, points: modern.bonus })

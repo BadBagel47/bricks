@@ -9,6 +9,10 @@
 - **Previous milestones:** Phases 1 and 2 were accepted by the owner when approving Phase 3. Line-clear scoring is approved; manual drops award no points. Interface copy must remain direct and functional.
 
 
+## F-107 — 2026-12-24
+
+Owner was confused that Zen's level rose while the speed stayed; options A (level stays), B (no level), C (as is); owner: "F med a". The engine keeps `level` at `startLevel` when `steadySpeed` is set (no level-up event, points per line stay the same). Checked: unit 195 (new: Zen clears keep the level), lint 18, build, browser 49, network 5.
+
 ## B-071, B-072 — 2026-12-23
 
 Run C of the review. Names in the score cards are their own shrinking span; `survivalTime` and the new `survivalGap` and `elapsedText` live in `modes.ts` (tested); Rows sent / Cancelled and the High Scores rules tag stack on narrow phones; practice: `KitRoom.practiceLevel` (BotRoom) replaces the link and room chips; the match's `--chrome` follows the chosen controls (`controls-split` / `controls-row`), not the buttons shown, so the board no longer grows when they go; five mode tiles in a row from 600 px and smaller player cards up to 860 px tall (Start Practice at 1280×800 now on screen); a long Best uses a smaller font. B-072: High Scores resets its time and pace and opens on the last played mode; Risen shows `applied`; the net checkpoint keeps `ending` (old checkpoints without it still load); Race draw text; comment. Kept: "Score Duel" on two lines in the 360 px High Scores mode row. Checked: unit 194, lint 18, build, browser 49, network 5; screenshots at 360×740 and 1280×800.
